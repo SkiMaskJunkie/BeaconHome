@@ -116,31 +116,50 @@ final class Shade extends FrameLayout {
         return values[values.length - 1];
     }
 
-    private static final float[] H_STOPS = {0f, 0.42f, 0.78f};
-    private static final float[] H_ALPHA = {0.94f, 0.6f, 0.05f};
-    private static final float[] V_STOPS = {0f, 0.22f, 0.55f, 0.8f, 1f};
-    private static final float[] V_ALPHA = {0.5f, 0f, 0.5f, 0.97f, 1f};
-    /** How much darker the hero fades are than the original ramps (1 = original). */
-    private static final float HERO_SHADE_STRENGTH = 1.7f;
+    /**
+     * Hero shading (Dec 13 2026, "H5"): the art stays clear inside a rounded box that runs from about a fifth of the
+     * way in to past the right edge, between the top bar and the dock. Outside it (left side, top strip, bottom strip)
+     * a light shadow fades in across the box's edge; a second soft shadow covers the bottom half for the rows.
+     * Sizes are for a 1920x1080 screen and scale with the image.
+     */
+    private static final float BOX_X0 = 400f, BOX_Y0 = 100f, BOX_Y1 = 975f, BOX_R = 320f;
+    private static final float FADE_IN = 170f, FADE_OUT = 260f, SIDE_ALPHA = 0.62f;
+    private static final float BOTTOM_FROM = 0.48f, BOTTOM_ALPHA = 0.72f;
+
+    private static float smooth(float e0, float e1, float t) {
+        float x = Math.max(0f, Math.min(1f, (t - e0) / (e1 - e0)));
+        return x * x * (3f - 2f * x);
+    }
+
+    /** Shade opacity at (x, y) in an image of w x h. */
+    static float heroAlpha(float x, float y, int w, int h) {
+        float k = w / 1920f;
+        float px = x / k, py = y * (1080f / h);
+        float x0 = BOX_X0, y0 = BOX_Y0, y1 = BOX_Y1, r = BOX_R, x1 = 1920f + 600f;
+        float cx = Math.max(x0 + r, Math.min(x1 - r, px));
+        float cy = Math.max(y0 + r, Math.min(y1 - r, py));
+        float qx = Math.abs(px - cx), qy = Math.abs(py - cy);
+        float sd = (qx == 0f && qy == 0f)
+                ? -Math.min(px - x0, Math.min(py - y0, y1 - py))
+                : (float) Math.sqrt(qx * qx + qy * qy) - r;   // > 0 outside the clear box
+        float side = smooth(-FADE_IN, FADE_OUT, sd) * SIDE_ALPHA;
+        float bottom = smooth(BOTTOM_FROM, 1f, py / 1080f) * BOTTOM_ALPHA;
+        return 1f - (1f - side) * (1f - bottom);
+    }
+
     private static final float[] G_STOPS = {0f, 0.55f, 1f};
     private static final float[] G_ALPHA = {0.16f, 0.05f, 0f};
 
     static Bitmap bake(int w, int h, int bg, Integer glow) {
         int[] px = new int[w * h];
         Random rnd = new Random(42);
-        float[] hx = new float[w];
-        for (int x = 0; x < w; x++) hx[x] = ramp(x / (w - 1f), H_STOPS, H_ALPHA);
         float cx = w * 0.18f, cy = h * 1.02f, radius = w * 0.62f;
         float br = Color.red(bg), bgG = Color.green(bg), bb = Color.blue(bg);
         float gr = glow == null ? 0 : Color.red(glow), gg = glow == null ? 0 : Color.green(glow), gb = glow == null ? 0 : Color.blue(glow);
         for (int y = 0; y < h; y++) {
-            float va = ramp(y / (h - 1f), V_STOPS, V_ALPHA);
             float dy = y - cy;
             for (int x = 0; x < w; x++) {
-                // Darker shading behind the hero art: each fade's opacity is pushed towards solid,
-                // alpha -> 1 - (1 - alpha)^1.7. Clear stays clear and solid stays solid, so the shape of the
-                // fade is unchanged, just deeper (the curve Nuvio Beacon used for its hero, Dec 2026).
-                float a = 1f - (float) Math.pow((1f - hx[x]) * (1f - va), HERO_SHADE_STRENGTH);
+                float a = heroAlpha(x + 0.5f, y + 0.5f, w, h);
                 float r = br, g = bgG, bl = bb;
                 float outA = a;
                 if (glow != null) {

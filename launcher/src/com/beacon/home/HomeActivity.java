@@ -700,12 +700,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout mid = U.row(this);
         clock = V.text(this, "", 17, 400, V.TEXT);
         clock.setLetterSpacing(0.02f);
+        heroShadow(clock);
         mid.addView(clock);
         weatherIcon = new Icon(this, Icon.SUN);
         weatherIcon.setColor(U.alpha(V.TEXT, 0.9f));
         weatherIcon.setVisibility(View.GONE);
         mid.addView(weatherIcon, lp(V.dp(14), V.dp(14), 12, 0, 4, 0));
         weatherText = V.text(this, "", 14, 400, U.alpha(V.TEXT, 0.9f));
+        heroShadow(weatherText);
         mid.addView(weatherText);
         bar.addView(mid, U.flp(U.WRAP, U.WRAP, Gravity.CENTER));
 
@@ -3555,6 +3557,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // ------------------------------------------------------------------ hero
 
+    /** Soft dark shadow under text that sits on the hero art, so it reads on bright pictures (Dec 13 2026). */
+    private static void heroShadow(TextView t) {
+        t.setShadowLayer(V.dpf(4), 0, V.dpf(1), 0xA0000000);
+    }
+
     private void buildHero(LinearLayout col) {
         hero = new LinearLayout(this);
         hero.setOrientation(LinearLayout.VERTICAL);
@@ -3564,8 +3571,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hero.forceHasOverlappingRendering(false);
         hero.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
         heroLabel = V.caps(this, "", 10, V.accent());
+        heroShadow(heroLabel);
         hero.addView(heroLabel);
-        heroLogo = V.image(this, ImageView.ScaleType.FIT_START);
+        heroLogo = new HeroLogo(this);
+        heroLogo.setScaleType(ImageView.ScaleType.FIT_START);
         heroLogo.setAdjustViewBounds(true);
         heroLogo.setMaxHeight(V.dp(78));
         heroLogo.setMaxWidth(V.dp(420));
@@ -3574,12 +3583,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         hero.addView(heroLogo, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
         heroTitle = V.text(this, "", 44, 800, V.TEXT);
         heroTitle.setLetterSpacing(-0.03f);
+        heroShadow(heroTitle);
         heroTitle.setMaxLines(1);
         heroTitle.setEllipsize(TextUtils.TruncateAt.END);
         // one row: long titles shrink to fit instead of wrapping or being cut off
         heroTitle.setAutoSizeTextTypeUniformWithConfiguration(18, 44, 1, android.util.TypedValue.COMPLEX_UNIT_SP);
         hero.addView(heroTitle, lp(V.dp(600), U.WRAP, 0, 6, 0, 0));
         heroLine = V.text(this, "", 14, 400, U.alpha(V.TEXT, 0.85f));
+        heroShadow(heroLine);
         V.ellipsize(heroLine);
         heroLine.setMaxWidth(V.dp(560));
         hero.addView(heroLine, lp(U.WRAP, U.WRAP, 0, 8, 0, 0));
@@ -3592,6 +3603,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         track.addView(heroProgFill, new FrameLayout.LayoutParams(V.dp(120), U.MATCH));
         heroProgRow.addView(track, new LinearLayout.LayoutParams(V.dp(120), V.dp(2.5f)));
         heroRemaining = V.text(this, "", 11, 400, U.alpha(V.TEXT, 0.8f));
+        heroShadow(heroRemaining);
         heroProgRow.addView(heroRemaining, lp(U.WRAP, U.WRAP, 9, 0, 0, 0));
         hero.addView(heroProgRow, lp(U.WRAP, U.WRAP, 0, 10, 0, 0));
         col.addView(hero, new LinearLayout.LayoutParams(U.MATCH, V.dp(150)));
@@ -3837,7 +3849,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int from = V.accent();
         final int to = raw == null ? V.themeAccent : ArtColor.asAccent(raw);
         final Integer target = raw == null ? null : to;
-        shade.set(V.BG, raw == null ? null : ArtColor.asGlow(raw));
+        shade.set(V.BG, null);   // no art-colour glow since the Dec 13 shading (it muddied bright art)
         if (from == to) { V.artAccent = target; Ui.accent = V.accent(); heroLabel.setTextColor(V.accent()); paintCwHead(V.accent()); heroProgFill.setBackground(V.shape(V.accent(), 2, 0)); redrawAll(root); return; }
         final android.animation.ArgbEvaluator ev = new android.animation.ArgbEvaluator();
         accentFade = android.animation.ValueAnimator.ofFloat(0f, 1f);
@@ -3910,6 +3922,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwBlock = U.col(this);
         cwSel = V.dim(V.text(this, "", 12.5f, 400, V.TEXT), 0.72f);
         V.ellipsize(cwSel);
+        heroShadow(cwSel);
         cwSel.setPadding(V.dp(EDGE + 6), 0, V.dp(EDGE), 0);   // indented a little from the heading
         cwSel.setVisibility(View.INVISIBLE);
         cwBlock.addView(cwSel, lp(U.MATCH, U.WRAP, 0, 0, 0, 2));
@@ -3917,11 +3930,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         h.setGravity(Gravity.BOTTOM);
         h.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
         cwHead = V.text(this, "", 18, 800, V.TEXT);   // white, with the profile's name in the theme colour
+        heroShadow(cwHead);
         paintCwHead(V.accent());
         h.addView(cwHead);
         cwCount = V.text(this, "", 10, 400, U.alpha(V.TEXT, 0.6f));
+        heroShadow(cwCount);
         h.addView(cwCount, lp(U.WRAP, U.WRAP, 10, 0, 0, 4));
         cwTonight = V.text(this, "", 10, 400, U.alpha(V.TEXT, 0.6f));
+        heroShadow(cwTonight);
         h.addView(cwTonight, lp(U.WRAP, U.WRAP, 8, 0, 0, 4));
         cwBlock.addView(h);
         cwRow = row(cwBlock, 11);
