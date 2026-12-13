@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Surface on the highlighted item", "Dec 13", "The highlighted pill keeps your surface style instead of turning see-through", null,
+                    Icon.CHECK, "Frosted glass, Smoke and Slate now stay under the highlighted Continue watching title, app and button, with the coloured outline on top",
+                    Icon.CHECK, "Menu choices keep their menu colour when highlighted too"),
             new Entry("Lighter Home backdrops", "Dec 13", "The artwork behind Home is brighter, with a soft shadow around the edges", null,
                     Icon.EYE, "The middle and right of the picture stay clear; a light shadow sits along the left, the top and the bottom",
                     Icon.SUN, "No more brown haze over bright artwork",

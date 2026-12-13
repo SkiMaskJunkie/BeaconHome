@@ -192,7 +192,7 @@ final class V {
             p.setBackground(focused ? shape(TEXT, radiusDp, 0) : shape(fillColor, radiusDp, LINE));
             tint(p, focused ? INK : TEXT);
         } else {
-            p.setBackground(focused ? glowShape(radiusDp) : shape(fillColor, radiusDp, LINE));
+            p.setBackground(focused ? glowShape(radiusDp, fillColor) : shape(fillColor, radiusDp, LINE));
             tint(p, TEXT);
             if (focused) tintIcons(p, accent());
             glow(p, focused);
@@ -204,7 +204,14 @@ final class V {
 
     /** Focused look: the glass stays, with a ring in the theme colour and a soft glow drawn around it. */
     static android.graphics.drawable.Drawable glowShape(float radiusDp) {
-        return new Glow(radiusDp, 0.14f);
+        return glowShape(radiusDp, GLASS);
+    }
+
+    /** Same, keeping the item's own surface (frosted glass, smoke or slate) underneath the ring. */
+    static android.graphics.drawable.Drawable glowShape(float radiusDp, int surfaceFill) {
+        Glow g = new Glow(radiusDp, 0.14f);
+        g.base.setColor(surfaceFill);
+        return g;
     }
 
     /** A rounded ring with a blurred halo in the theme colour. Draws outside its bounds (parents must not clip). */
@@ -212,6 +219,8 @@ final class V {
         private final float r;
         private final float fillAlpha;
         private final android.graphics.Paint halo = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        /** The surface under the focused item (transparent = none). */
+        final android.graphics.Paint base = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Paint fill = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.Paint ring = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final android.graphics.RectF rect = new android.graphics.RectF();
@@ -225,6 +234,7 @@ final class V {
             this.mode = mode;
             this.r = dpf(radiusDp);
             this.fillAlpha = fillAlpha;
+            base.setColor(0);
             int a = accent();
             halo.setStyle(android.graphics.Paint.Style.STROKE);
             halo.setStrokeWidth(dpf(6));
@@ -255,6 +265,7 @@ final class V {
                 c.restore();
             }
             if (mode == 2) return;
+            if (base.getColor() != 0) c.drawRoundRect(rect, r, r, base);
             if (fillAlpha > 0f) c.drawRoundRect(rect, r, r, fill);
             c.drawRoundRect(rect, r, r, ring);
         }

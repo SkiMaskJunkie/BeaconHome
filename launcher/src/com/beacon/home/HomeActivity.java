@@ -3217,7 +3217,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Focused chip: accent glow like the rest of the menu, or the solid fill. */
     private void focusChip(TextView c) {
         if (V.glowFocus) {
-            c.setBackground(V.glowShape(15));
+            c.setBackground(V.glowShape(15, V.MENU_ROW));
             c.setTextColor(V.TEXT);
             V.glow(c, true);
         } else {
