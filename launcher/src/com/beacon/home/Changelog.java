@@ -34,7 +34,8 @@ final class Changelog {
     static final Entry[] ENTRIES = {
             new Entry("Surface on the highlighted item", "Dec 13", "The highlighted pill keeps your surface style instead of turning see-through", null,
                     Icon.CHECK, "Frosted glass, Smoke and Slate now stay under the highlighted Continue watching title, app and button, with the coloured outline on top",
-                    Icon.CHECK, "Menu choices keep their menu colour when highlighted too"),
+                    Icon.CHECK, "Menu choices keep their menu colour when highlighted too",
+                    Icon.CHECK, "Continue watching and the Pill dock are more solid in Frosted glass and Slate"),
             new Entry("Lighter Home backdrops", "Dec 13", "More of the artwork behind Home stays clear, with the original shading kept to the edges", null,
                     Icon.EYE, "The middle and right of the picture stay clear; the original shading (lighter, pre-Dec 4 strength) sits along the left, the top and the bottom",
                     Icon.SUN, "The soft glow in the artwork's colour in the lower left is still there",

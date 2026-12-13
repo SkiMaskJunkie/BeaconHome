@@ -4203,7 +4203,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (signIn != null) {
             // Nuvio is installed here but nobody has signed in to it on this TV, so there's nothing to fetch.
             // One sign-in is enough: after that the row keeps itself up to date without opening Nuvio.
-            LinearLayout p = V.pill(this, 54, 20, 20);
+            LinearLayout p = V.pill(this, 54, 20, 20, V.ROW);
             String app = "Nuvio";
             try { app = getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(signIn, 0)).toString(); } catch (Throwable ignored) {}
             p.addView(V.text(this, t(R.string.cw_sign_in, app), 12, 700, V.TEXT));
@@ -4227,7 +4227,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final boolean rings = style == 1;
             final float S = cwPillScale();
             final float padS = rings ? 3 * S : 6 * S, padE = rings ? 20 * S : 17 * S;
-            LinearLayout p = rings ? V.pill(this, 62 * S, padS, padE) : V.pill(this, 54 * S, padS, padE);
+            LinearLayout p = rings ? V.pill(this, 62 * S, padS, padE, V.ROW) : V.pill(this, 54 * S, padS, padE, V.ROW);
             if (rings) {
                 FrameLayout box = new FrameLayout(this);
                 final ProgressRing ring = new ProgressRing(this, it.progress());
@@ -4286,7 +4286,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final float r = (rings ? 31 : 27) * S;
             p.setTag(R_CW_PAD, new float[] {padS, padE});
             p.setOnFocusChangeListener((v, has) -> {
-                V.stylePill(p, has, r, null);
+                V.stylePill(p, has, r, null, V.ROW);
                 if (has) {
                     cwCount.setText(cwItems.size() > 1 ? t(R.string.x_of_y, idx + 1, cwItems.size()) : "");
                     showItem(it, "");
@@ -5278,7 +5278,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 addToRow(appsRow, it);
                 continue;
             }
-            LinearLayout p = V.pill(this, 42, 6, 16);
+            LinearLayout p = V.pill(this, 42, 6, 16, V.ROW);
             ImageView ic = V.image(this, ImageView.ScaleType.CENTER_CROP);
             ic.setImageDrawable(a.icon);
             ic.setBackground(V.shape(V.GLASS_STRONG, 15, 0));
