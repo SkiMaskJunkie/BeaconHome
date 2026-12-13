@@ -2,10 +2,13 @@ package com.beacon.home;
 
 import android.content.Context;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.util.Random;
 
 /**
@@ -34,7 +37,47 @@ final class Shade extends FrameLayout {
         b.setAlpha(0f);
         // Home is rebuilt when some settings change (surface, layout, language...). Show the last shading straight
         // away so it never vanishes while the new one is baked (baking takes a moment on TV chips).
-        synchronized (Shade.class) { if (lastBase != null) base.setImageBitmap(lastBase); }
+        // After an update or a boot nothing is in memory yet: load the copy saved on disk, so the shading is there
+        // in the very first frame instead of seconds later (baking waits behind the start-up downloads).
+        synchronized (Shade.class) {
+            if (lastBase == null) loadSaved(c, V.BG, Math.max(320, U.W / 2), Math.max(180, U.H / 2));
+            if (lastBase != null) base.setImageBitmap(lastBase);
+        }
+        appCtx = c.getApplicationContext();
+    }
+
+    private final Context appCtx;
+
+    /** Bump when the look of the fades changes, so an old saved copy is never shown. */
+    private static final int LOOK = 3;
+
+    private static File savedFile(Context c, int bg, int w, int h) {
+        return new File(c.getFilesDir(), "shade-" + LOOK + "-" + Integer.toHexString(bg) + "-" + w + "x" + h + ".png");
+    }
+
+    /** Fills lastBase from disk when a copy for this colour and size was saved before. Caller holds the lock. */
+    private static void loadSaved(Context c, int bg, int w, int h) {
+        try {
+            File f = savedFile(c, bg, w, h);
+            if (!f.isFile()) return;
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inScaled = false;
+            Bitmap bm = BitmapFactory.decodeFile(f.getPath(), o);
+            if (bm == null || bm.getWidth() != w || bm.getHeight() != h) return;
+            lastBase = bm; lastBaseBg = bg; lastBaseW = w; lastBaseH = h;
+        } catch (Throwable ignored) {}
+    }
+
+    /** Saves a freshly baked copy (and drops older ones), off the main thread. */
+    private static void save(Context c, Bitmap bm, int bg, int w, int h) {
+        try {
+            File keep = savedFile(c, bg, w, h);
+            File[] old = c.getFilesDir().listFiles();
+            if (old != null) for (File f : old) if (f.getName().startsWith("shade-") && !f.equals(keep)) f.delete();
+            File tmp = new File(keep.getPath() + ".tmp");
+            try (FileOutputStream out = new FileOutputStream(tmp)) { bm.compress(Bitmap.CompressFormat.PNG, 100, out); }
+            if (!tmp.renameTo(keep)) tmp.delete();
+        } catch (Throwable ignored) {}
     }
 
     /** The most recently baked dark fades, kept across Home rebuilds, with the colour and size they were baked for. */
@@ -62,6 +105,12 @@ final class Shade extends FrameLayout {
         synchronized (Shade.class) {
             if (newBg && lastBase != null && lastBaseBg == bg && lastBaseW == w && lastBaseH == h) cachedBase = lastBase;
         }
+        if (newBg && cachedBase == null && appCtx != null) {
+            synchronized (Shade.class) {
+                loadSaved(appCtx, bg, w, h);
+                if (lastBase != null && lastBaseBg == bg && lastBaseW == w && lastBaseH == h) cachedBase = lastBase;
+            }
+        }
         if (cachedBase != null) {
             // Same colour and size as before: no need to bake again.
             base.setImageBitmap(cachedBase);
@@ -71,7 +120,9 @@ final class Shade extends FrameLayout {
         final boolean bakeBase = newBg && cachedBase == null;
         if (!bakeBase && newGlow && (glow == null || known != null)) { swapGlow(known); return; }
         final int gw = Math.max(160, U.W / 4), gh = Math.max(90, U.H / 4);
-        U.IO.execute(() -> {
+        final Context ctx = appCtx;
+        // Its own thread: the shared pool is busy with downloads at start-up, which held the shading back for seconds.
+        Thread t = new Thread(() -> {
             final Bitmap bb = bakeBase ? bake(w, h, bg, null) : null;
             if (bb != null) synchronized (Shade.class) { lastBase = bb; lastBaseBg = bg; lastBaseW = w; lastBaseH = h; }
             final Bitmap gb = !newGlow || glow == null ? null : known != null ? known : bakeGlow(gw, gh, glow);
@@ -81,7 +132,10 @@ final class Shade extends FrameLayout {
                 if (!newGlow || tk != seq) return;
                 swapGlow(gb);
             });
-        });
+            if (bb != null && ctx != null) save(ctx, bb, bg, w, h);
+        }, "beacon-shade");
+        t.setPriority(Thread.NORM_PRIORITY + 1);
+        t.start();
     }
 
     /** The last few glows, by colour. */
