@@ -10,6 +10,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 
 - Frosted glass, Smoke and Slate now stay under the highlighted Continue watching title, app and button, with the coloured outline on top
 - Menu choices keep their menu colour when highlighted too
+- Continue watching and the Pill dock are more solid in Frosted glass and Slate
 
 ## Lighter Home backdrops
 
