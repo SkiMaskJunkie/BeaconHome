@@ -32,10 +32,11 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
-            new Entry("Lighter Home backdrops", "Dec 13", "The artwork behind Home is brighter, with only a light shadow around the edges", null,
+            new Entry("Lighter Home backdrops", "Dec 13", "The artwork behind Home is brighter, with a soft shadow around the edges", null,
                     Icon.EYE, "The middle and right of the picture stay clear; a light shadow sits along the left, the top and the bottom",
                     Icon.SUN, "No more brown haze over bright artwork",
-                    Icon.CHECK, "The time, weather, title artwork and Continue watching heading have a soft shadow so they stay readable on white backgrounds"),
+                    Icon.CHECK, "The time, weather, title artwork and Continue watching heading have a soft shadow so they stay readable on white backgrounds",
+                    Icon.CHECK, "The shading no longer disappears for a moment after you change an appearance setting"),
             new Entry("Latest title first", "Dec 11", "Whenever Continue watching updates, it goes back to the title you watched most recently", null,
                     Icon.PLAY, "The row scrolls back to the start and the left-most title is highlighted, with its backdrop behind Home",
                     Icon.EYE, "Waking the TV does the same, so you can carry on with what you last watched straight away",

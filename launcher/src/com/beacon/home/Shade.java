@@ -32,7 +32,14 @@ final class Shade extends FrameLayout {
         }
         a.setAlpha(0f);
         b.setAlpha(0f);
+        // Home is rebuilt when some settings change (surface, layout, language...). Show the last shading straight
+        // away so it never vanishes while the new one is baked (baking takes a moment on TV chips).
+        synchronized (Shade.class) { if (lastBase != null) base.setImageBitmap(lastBase); }
     }
+
+    /** The most recently baked dark fades, kept across Home rebuilds, with the colour and size they were baked for. */
+    private static Bitmap lastBase;
+    private static int lastBaseBg, lastBaseW, lastBaseH;
 
     /**
      * The dark fades are baked once per background colour and never move. Only the colour glow is a separate
@@ -51,10 +58,22 @@ final class Shade extends FrameLayout {
         // A glow seen before is reused straight away; new ones are baked at quarter size (it's a soft blur, so
         // that looks the same and takes a quarter of the time).
         final Bitmap known = glow == null ? null : glows.get(glow);
-        if (!newBg && newGlow && (glow == null || known != null)) { swapGlow(known); return; }
+        Bitmap cachedBase = null;
+        synchronized (Shade.class) {
+            if (newBg && lastBase != null && lastBaseBg == bg && lastBaseW == w && lastBaseH == h) cachedBase = lastBase;
+        }
+        if (cachedBase != null) {
+            // Same colour and size as before: no need to bake again.
+            base.setImageBitmap(cachedBase);
+            if (!newGlow) return;
+            if (glow == null || known != null) { swapGlow(known); return; }
+        }
+        final boolean bakeBase = newBg && cachedBase == null;
+        if (!bakeBase && newGlow && (glow == null || known != null)) { swapGlow(known); return; }
         final int gw = Math.max(160, U.W / 4), gh = Math.max(90, U.H / 4);
         U.IO.execute(() -> {
-            final Bitmap bb = newBg ? bake(w, h, bg, null) : null;
+            final Bitmap bb = bakeBase ? bake(w, h, bg, null) : null;
+            if (bb != null) synchronized (Shade.class) { lastBase = bb; lastBaseBg = bg; lastBaseW = w; lastBaseH = h; }
             final Bitmap gb = !newGlow || glow == null ? null : known != null ? known : bakeGlow(gw, gh, glow);
             U.MAIN.post(() -> {
                 if (bb != null) base.setImageBitmap(bb);
@@ -123,8 +142,8 @@ final class Shade extends FrameLayout {
      * Sizes are for a 1920x1080 screen and scale with the image.
      */
     private static final float BOX_X0 = 400f, BOX_Y0 = 100f, BOX_Y1 = 975f, BOX_R = 320f;
-    private static final float FADE_IN = 170f, FADE_OUT = 260f, SIDE_ALPHA = 0.62f;
-    private static final float BOTTOM_FROM = 0.48f, BOTTOM_ALPHA = 0.72f;
+    private static final float FADE_IN = 170f, FADE_OUT = 260f, SIDE_ALPHA = 0.70f;   // 0.62 until Dec 13 "a little darker"
+    private static final float BOTTOM_FROM = 0.48f, BOTTOM_ALPHA = 0.80f;   // 0.72 until Dec 13
 
     private static float smooth(float e0, float e1, float t) {
         float x = Math.max(0f, Math.min(1f, (t - e0) / (e1 - e0)));
