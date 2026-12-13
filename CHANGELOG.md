@@ -6,11 +6,12 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 
 ## Lighter Home backdrops
 
-**Dec 13** · The artwork behind Home is brighter, with only a light shadow around the edges
+**Dec 13** · The artwork behind Home is brighter, with a soft shadow around the edges
 
 - The middle and right of the picture stay clear; a light shadow sits along the left, the top and the bottom
 - No more brown haze over bright artwork
 - The time, weather, title artwork and Continue watching heading have a soft shadow so they stay readable on white backgrounds
+- The shading no longer disappears for a moment after you change an appearance setting
 
 ## Latest title first
 
