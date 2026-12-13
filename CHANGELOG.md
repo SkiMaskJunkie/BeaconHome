@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Lighter Home backdrops
+
+**Dec 13** · The artwork behind Home is brighter, with only a light shadow around the edges
+
+- The middle and right of the picture stay clear; a light shadow sits along the left, the top and the bottom
+- No more brown haze over bright artwork
+- The time, weather, title artwork and Continue watching heading have a soft shadow so they stay readable on white backgrounds
+
 ## Latest title first
 
 **Dec 11** · Whenever Continue watching updates, it goes back to the title you watched most recently
