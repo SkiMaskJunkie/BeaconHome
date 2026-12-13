@@ -19,6 +19,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 - No more brown haze over bright artwork
 - The time, weather, title artwork and Continue watching heading have a soft shadow so they stay readable on white backgrounds
 - The shading no longer disappears for a moment after you change an appearance setting
+- The shading now appears with the artwork straight after an update or a restart
 
 ## Latest title first
 
