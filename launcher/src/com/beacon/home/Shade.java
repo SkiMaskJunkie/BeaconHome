@@ -49,7 +49,7 @@ final class Shade extends FrameLayout {
     private final Context appCtx;
 
     /** Bump when the look of the fades changes, so an old saved copy is never shown. */
-    private static final int LOOK = 3;
+    private static final int LOOK = 4;
 
     private static File savedFile(Context c, int bg, int w, int h) {
         return new File(c.getFilesDir(), "shade-" + LOOK + "-" + Integer.toHexString(bg) + "-" + w + "x" + h + ".png");
@@ -190,14 +190,18 @@ final class Shade extends FrameLayout {
     }
 
     /**
-     * Hero shading (Dec 13 2026, "H5"): the art stays clear inside a rounded box that runs from about a fifth of the
-     * way in to past the right edge, between the top bar and the dock. Outside it (left side, top strip, bottom strip)
-     * a light shadow fades in across the box's edge; a second soft shadow covers the bottom half for the rows.
-     * Sizes are for a 1920x1080 screen and scale with the image.
+     * Hero shading (Dec 13 2026, "pre-Dec 4 mix, fade starts higher"): the original left and bottom fades at their
+     * pre-Dec 4 strength, kept only outside a clear box. The box runs from about a fifth of the way in to past the
+     * right edge, between the top bar and just below the Continue watching row; the shadow fades in across its edge.
+     * The art-colour glow sits on top as before. Sizes are for a 1920x1080 screen and scale with the image.
      */
-    private static final float BOX_X0 = 400f, BOX_Y0 = 100f, BOX_Y1 = 975f, BOX_R = 320f;
-    private static final float FADE_IN = 170f, FADE_OUT = 260f, SIDE_ALPHA = 0.70f;   // 0.62 until Dec 13 "a little darker"
-    private static final float BOTTOM_FROM = 0.48f, BOTTOM_ALPHA = 0.80f;   // 0.72 until Dec 13
+    private static final float[] H_STOPS = {0f, 0.42f, 0.78f};
+    private static final float[] H_ALPHA = {0.94f, 0.6f, 0.05f};
+    private static final float[] V_STOPS = {0f, 0.22f, 0.55f, 0.8f, 1f};
+    private static final float[] V_ALPHA = {0.5f, 0f, 0.5f, 0.97f, 1f};
+    private static final float BOX_X0 = 400f, BOX_Y0 = 100f, BOX_Y1 = 880f, BOX_R = 320f;
+    private static final float FADE_IN = 170f, FADE_OUT = 260f;
+    private static final float BOTTOM_FROM = 0.34f, BOTTOM_TO = 0.86f;
 
     private static float smooth(float e0, float e1, float t) {
         float x = Math.max(0f, Math.min(1f, (t - e0) / (e1 - e0)));
@@ -208,6 +212,9 @@ final class Shade extends FrameLayout {
     static float heroAlpha(float x, float y, int w, int h) {
         float k = w / 1920f;
         float px = x / k, py = y * (1080f / h);
+        // the original fades
+        float orig = 1f - (1f - ramp(px / 1920f, H_STOPS, H_ALPHA)) * (1f - ramp(py / 1080f, V_STOPS, V_ALPHA));
+        // where they are kept: outside the clear box, plus a band rising from the bottom
         float x0 = BOX_X0, y0 = BOX_Y0, y1 = BOX_Y1, r = BOX_R, x1 = 1920f + 600f;
         float cx = Math.max(x0 + r, Math.min(x1 - r, px));
         float cy = Math.max(y0 + r, Math.min(y1 - r, py));
@@ -215,9 +222,8 @@ final class Shade extends FrameLayout {
         float sd = (qx == 0f && qy == 0f)
                 ? -Math.min(px - x0, Math.min(py - y0, y1 - py))
                 : (float) Math.sqrt(qx * qx + qy * qy) - r;   // > 0 outside the clear box
-        float side = smooth(-FADE_IN, FADE_OUT, sd) * SIDE_ALPHA;
-        float bottom = smooth(BOTTOM_FROM, 1f, py / 1080f) * BOTTOM_ALPHA;
-        return 1f - (1f - side) * (1f - bottom);
+        float keep = 1f - (1f - smooth(-FADE_IN, FADE_OUT, sd)) * (1f - smooth(BOTTOM_FROM, BOTTOM_TO, py / 1080f));
+        return orig * keep;
     }
 
     private static final float[] G_STOPS = {0f, 0.55f, 1f};

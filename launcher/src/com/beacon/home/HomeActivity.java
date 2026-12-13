@@ -3849,7 +3849,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int from = V.accent();
         final int to = raw == null ? V.themeAccent : ArtColor.asAccent(raw);
         final Integer target = raw == null ? null : to;
-        shade.set(V.BG, null);   // no art-colour glow since the Dec 13 shading (it muddied bright art)
+        shade.set(V.BG, raw == null ? null : ArtColor.asGlow(raw));
         if (from == to) { V.artAccent = target; Ui.accent = V.accent(); heroLabel.setTextColor(V.accent()); paintCwHead(V.accent()); heroProgFill.setBackground(V.shape(V.accent(), 2, 0)); redrawAll(root); return; }
         final android.animation.ArgbEvaluator ev = new android.animation.ArgbEvaluator();
         accentFade = android.animation.ValueAnimator.ofFloat(0f, 1f);
