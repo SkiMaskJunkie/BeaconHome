@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Surface on the highlighted item
+
+**Dec 13** · The highlighted pill keeps your surface style instead of turning see-through
+
+- Frosted glass, Smoke and Slate now stay under the highlighted Continue watching title, app and button, with the coloured outline on top
+- Menu choices keep their menu colour when highlighted too
+
 ## Lighter Home backdrops
 
 **Dec 13** · The artwork behind Home is brighter, with a soft shadow around the edges
