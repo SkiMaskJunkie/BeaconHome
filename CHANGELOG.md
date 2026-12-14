@@ -4,6 +4,15 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Smoke touch-ups
+
+**Dec 14** · In Smoke, the beacon menu is a shade lighter and highlighted items stay neutral
+
+- The menu panel, long-press menus and their rows are one step lighter in Smoke
+- The highlighted item no longer takes on a tint of the theme colour, so it has the same Smoke fill as the rest; highlighting only adds the outline and glow
+- Smoke pills and buttons on Home are a little lighter grey, at the same see-through level
+- Frosted glass and Slate are unchanged
+
 ## Home backdrops shaded like the screensaver
 
 **Dec 14** · The artwork behind Home now has the same shading as the screensaver
