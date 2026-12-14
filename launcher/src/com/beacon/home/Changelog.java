@@ -32,16 +32,15 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Home backdrops shaded like the screensaver", "Dec 14", "The artwork behind Home now has the same shading as the screensaver", null,
+                    Icon.EYE, "A plain dark fade from the left and a stronger one rising from the bottom, the same as the screensaver",
+                    Icon.SUN, "No coloured glow, so bright artwork turns grey rather than brown",
+                    Icon.CHECK, "The time, weather and title artwork no longer have a drop shadow, as on the screensaver",
+                    Icon.CHECK, "The shading still appears straight away after an update and stays put when you change a setting"),
             new Entry("Surface on the highlighted item", "Dec 13", "The highlighted pill keeps your surface style instead of turning see-through", null,
                     Icon.CHECK, "Frosted glass, Smoke and Slate now stay under the highlighted Continue watching title, app and button, with the coloured outline on top",
                     Icon.CHECK, "Menu choices keep their menu colour when highlighted too",
                     Icon.CHECK, "Continue watching and the Pill dock are more solid in Frosted glass and Slate"),
-            new Entry("Lighter Home backdrops", "Dec 13", "More of the artwork behind Home stays clear, with the original shading kept to the edges", null,
-                    Icon.EYE, "The middle and right of the picture stay clear; the original shading (lighter, pre-Dec 4 strength) sits along the left, the top and the bottom",
-                    Icon.SUN, "The soft glow in the artwork's colour in the lower left is still there",
-                    Icon.CHECK, "The time, weather, title artwork and Continue watching heading have a soft shadow so they stay readable on white backgrounds",
-                    Icon.CHECK, "The shading no longer disappears for a moment after you change an appearance setting",
-                    Icon.CHECK, "The shading now appears with the artwork straight after an update or a restart"),
             new Entry("Latest title first", "Dec 11", "Whenever Continue watching updates, it goes back to the title you watched most recently", null,
                     Icon.PLAY, "The row scrolls back to the start and the left-most title is highlighted, with its backdrop behind Home",
                     Icon.EYE, "Waking the TV does the same, so you can carry on with what you last watched straight away",

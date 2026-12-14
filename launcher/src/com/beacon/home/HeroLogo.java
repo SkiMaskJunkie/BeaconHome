@@ -31,7 +31,7 @@ final class HeroLogo extends ImageView {
         if (bm == src) return;
         src = bm;
         tight = wide = null;
-        if (bm == null) return;
+        if (bm == null || !Shade.TEXT_SHADOWS) return;
         try {
             // Sizes follow the picture so the shadow looks the same however big the logo is shown.
             float unit = Math.max(1f, bm.getWidth() / 300f);

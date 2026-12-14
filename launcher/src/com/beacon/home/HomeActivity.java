@@ -3559,6 +3559,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Soft dark shadow under text that sits on the hero art, so it reads on bright pictures (Dec 13 2026). */
     private static void heroShadow(TextView t) {
+        if (!Shade.TEXT_SHADOWS) return;
         t.setShadowLayer(V.dpf(4), 0, V.dpf(1), 0xA0000000);
     }
 
