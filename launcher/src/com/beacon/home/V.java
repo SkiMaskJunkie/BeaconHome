@@ -78,7 +78,7 @@ final class V {
     static void loadTheme(Context c) {
         glowFocus = U.prefs(c).getBoolean("focus_glow", true);
         surface = U.prefs(c).getInt("surface", 0);
-        if (surface == 1) { GLASS = 0x9C0A0A0E; GLASS_STRONG = 0xB00A0A0E; LINE = 0; MENU_ROW = 0xFF1B1B20; }          // smoke
+        if (surface == 1) { GLASS = 0x9C17171C; GLASS_STRONG = 0xB017171C; LINE = 0; MENU_ROW = 0xFF24242A; }          // smoke
         else if (surface == 2) { GLASS = 0xA62E3544; GLASS_STRONG = 0xB8363E4E; LINE = 0; MENU_ROW = 0xFF3C4455; }      // slate (semi-transparent)
         else { GLASS = 0x14FFFFFF; GLASS_STRONG = 0x1FFFFFFF; LINE = 0x29FFFFFF; }
         ROW = surface == 1 ? GLASS : surface == 2 ? 0xC4363E4E : 0x2BFFFFFF;
@@ -91,7 +91,7 @@ final class V {
         // Panels (the beacon menu and the long-press sheets) follow the surface too.
         if (surface == 0) MENU_ROW = U.mix(BG, 0xFFFFFFFF, 0.17f); // solid, one step lighter than the panel
         // Menus are fully solid (nothing shows through), in the chosen surface's colours.
-        if (surface == 1) { MENU_PANEL = 0xFF0E0E12; MENU_PANEL_LINE = 0; }
+        if (surface == 1) { MENU_PANEL = 0xFF17171C; MENU_PANEL_LINE = 0; }
         else if (surface == 2) { MENU_PANEL = 0xFF2E3544; MENU_PANEL_LINE = 0; }
         else { MENU_PANEL = U.mix(BG, 0xFFFFFFFF, 0.10f); MENU_PANEL_LINE = 0x40FFFFFF; }
         Ui.accent = accent(); // the shared UI helpers (bars, outlines, cards) start from the same colour
@@ -218,7 +218,8 @@ final class V {
 
     /** Same, keeping the item's own surface (frosted glass, smoke or slate) underneath the ring. */
     static android.graphics.drawable.Drawable glowShape(float radiusDp, int surfaceFill) {
-        Glow g = new Glow(radiusDp, 0.14f);
+        // Smoke stays neutral: no theme-colour tint inside, so the focused item has the same fill as the rest.
+        Glow g = new Glow(radiusDp, surface == 1 ? 0f : 0.14f);
         g.base.setColor(surfaceFill);
         return g;
     }
