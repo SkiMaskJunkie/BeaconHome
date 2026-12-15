@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Live TV only with streaming services
+
+**Dec 15** · The Live TV tile now shows in the streaming row only when Contents is set to Streaming services
+
+- An app's Home screen row, like SmartTube's, and Nuvio collections now fill the row on their own
+- Pick Streaming services again and Live TV is back in its usual place
+
 ## Uninstalled apps leave the dock
 
 **Dec 15** · An app you uninstall now disappears from the dock and Home rows straight away
