@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("\"See all\" at the end of app rows", "Dec 15", "When an app's Home screen row has more titles than the streaming row shows, a last tile opens the app to see them all", null,
+                    Icon.APPS, "The tile shows the next title's picture, darker toward the right, with \"See all ›\" on the right",
+                    Icon.CHECK, "Selecting it opens the app, straight to that row when the app links to it",
+                    Icon.EYE, "App rows now show 14 titles (12 in Reduced memory mode), so SmartTube's usual 15th title becomes the See all tile"),
             new Entry("Other apps' rows in the streaming row", "Dec 15", "The streaming row can now show a row another app puts on the Home screen, like SmartTube's Recommended", null,
                     Icon.APPS, "Features > Streaming row > Contents has a new choice, Apps on the Home screen, listing every row apps publish to the TV's Home screen",
                     Icon.CHECK, "Pick one and its titles fill the streaming row after Live TV, in the app's own order, and open straight in their app",

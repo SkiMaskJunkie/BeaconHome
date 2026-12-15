@@ -4681,7 +4681,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             svcHead.setText(TextUtils.isEmpty(title) ? t(R.string.svc_header) : title);
         }
         if (!liveHidden()) addLiveTile(tw, th);
-        if (row != null && row.channel != null) for (Nuvio.Item it : row.items) addChannelTile(row.channel, it, tw, th);
+        if (row != null && row.channel != null) {
+            for (Nuvio.Item it : row.items) addChannelTile(row.channel, it, tw, th);
+            if (row.more > 0) addMoreTile(row, tw, th);
+        }
         if (liveHidden()) addPlusTile(tw, th);
     }
 
@@ -4720,6 +4723,51 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }
         });
         t.setOnClickListener(v -> Nuvio.open(this, it));
+        addToRow(svcRow, t);
+    }
+
+    /**
+     * Last tile when the app has more titles than the row shows: the first hidden title's picture, darker toward
+     * the right, with "See all ›" on the right. Opens the app (at that row when it links to it), which starts from
+     * the first title, hence "all" rather than a count (Anthony, Dec 15: SmartTube keeps loading more anyway).
+     */
+    private void addMoreTile(final HomeChannels.Row row, int tw, int th) {
+        final HomeChannels.Channel ch = row.channel;
+        final FrameLayout t = new FrameLayout(this);
+        t.setTag("ch:more");
+        t.setOnLongClickListener(v -> { pickSvcRow(); return true; });
+        t.setFocusable(true);
+        t.setFocusableInTouchMode(true);
+        t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
+        V.round(t, 12);
+        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF20242E, 0xFF08090C}));
+        final ImageView pic = V.image(this, ImageView.ScaleType.CENTER_CROP);
+        t.addView(pic, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        final String art = row.moreArt.isEmpty() ? null : row.moreArt.get(0);
+        if (art != null) Img.load(this, art, tw, b -> { if (b != null) pic.setImageBitmap(b); });
+        View shade = new View(this);
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[] {0x730A0A10, 0xD90A0A10}));
+        t.addView(shade, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        TextView label = V.text(this, t(R.string.see_all), 12, 800, V.TEXT);
+        label.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        t.addView(label, U.flp(U.WRAP, U.WRAP, Gravity.END | Gravity.CENTER_VERTICAL, 0, 0, 7, 0));
+        final View ring = new View(this);
+        ring.setBackground(new V.Glow(11, 0f, 1));
+        ring.setAlpha(0f);
+        t.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        final String desc = t(R.string.see_all_in, ch.app);
+        t.setContentDescription(desc);
+        t.setOnFocusChangeListener((v, has) -> {
+            t.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f)
+                    .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
+            ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
+            V.tileGlow(t, has, 12, 1.08f);
+            if (has) {
+                if (gifHost != null) stopGif();
+                setHero("ch:more:" + ch.src(), ch.title(), desc, null, t(R.string.opens_in, ch.app), 0, null, svcArt(art));
+            }
+        });
+        t.setOnClickListener(v -> HomeChannels.open(this, ch));
         addToRow(svcRow, t);
     }
 
