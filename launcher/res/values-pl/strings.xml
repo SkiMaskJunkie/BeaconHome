@@ -373,6 +373,9 @@
     <string name="coll_none">Ten profil Nuvio Beacon nie ma jeszcze kolekcji</string>
     <string name="coll_failed">Wymaga najnowszej wersji Nuvio Beacon</string>
     <string name="coll_hero_sub">Otwiera się w Nuvio Beacon</string>
+    <string name="home_rows">Aplikacje na ekranie głównym</string>
+    <string name="home_rows_none">Żadna aplikacja nie dodała jeszcze rzędów na ekran główny</string>
+    <string name="opens_in">Otwiera się w %1$s</string>
     <string name="adb_gtv_title">Raz otwórz port debugowania</string>
     <string name="adb_gtv_msg">Google TV i Android 11+ mają tylko debugowanie bezprzewodowe, którego beacon nie może użyć sam. Raz, z komputera w tej samej sieci Wi-Fi: sparuj z telewizorem (Opcje programisty > Debugowanie bezprzewodowe > Sparuj urządzenie), połącz się i uruchom  adb tcpip 5555. Potem spróbuj tu ponownie i wybierz Zawsze zezwalaj. Port jest otwarty do ponownego uruchomienia telewizora; zmiana ekranu głównego zostaje też po restarcie.</string>
     <string name="hb_label">Przycisk Home dla beacon</string>

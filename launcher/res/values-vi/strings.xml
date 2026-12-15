@@ -367,6 +367,9 @@
     <string name="coll_none">Hồ sơ Nuvio Beacon này chưa có bộ sưu tập nào</string>
     <string name="coll_failed">Cần phiên bản Nuvio Beacon mới nhất</string>
     <string name="coll_hero_sub">Mở trong Nuvio Beacon</string>
+    <string name="home_rows">Ứng dụng trên màn hình chính</string>
+    <string name="home_rows_none">Chưa có ứng dụng nào đưa hàng lên màn hình chính</string>
+    <string name="opens_in">Mở trong %1$s</string>
     <string name="adb_gtv_title">Mở cổng gỡ lỗi một lần</string>
     <string name="adb_gtv_msg">Google TV và Android 11+ chỉ có Gỡ lỗi không dây, beacon không tự dùng được. Một lần, từ máy tính cùng Wi-Fi: ghép nối với TV (Tùy chọn cho nhà phát triển > Gỡ lỗi không dây > Ghép nối thiết bị), kết nối rồi chạy  adb tcpip 5555. Sau đó thử lại ở đây và chọn Luôn cho phép. Cổng mở cho đến khi TV khởi động lại; việc đổi màn hình chính vẫn giữ sau khi khởi động lại.</string>
     <string name="hb_label">Nút Home của beacon</string>

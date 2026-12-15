@@ -371,6 +371,9 @@
     <string name="coll_none">Ce profil Nuvio Beacon n’a pas encore de collections</string>
     <string name="coll_failed">Nécessite la dernière version de Nuvio Beacon</string>
     <string name="coll_hero_sub">S’ouvre dans Nuvio Beacon</string>
+    <string name="home_rows">Applis de l’écran d’accueil</string>
+    <string name="home_rows_none">Aucune appli n’a encore ajouté de rangée à l’écran d’accueil</string>
+    <string name="opens_in">S’ouvre dans %1$s</string>
     <string name="adb_gtv_title">Ouvrez le port de débogage une fois</string>
     <string name="adb_gtv_msg">Google TV et Android 11+ n\'ont que le débogage sans fil, que beacon ne peut pas utiliser seul. Une fois, depuis un ordinateur sur le même Wi-Fi : associez la TV (Options pour les développeurs > Débogage sans fil > Associer l\'appareil), connectez-vous et lancez  adb tcpip 5555. Réessayez ensuite ici et choisissez Toujours autoriser. Le port reste ouvert jusqu\'au redémarrage de la TV ; le changement d\'écran d\'accueil, lui, reste après un redémarrage.</string>
     <string name="hb_label">Bouton Accueil de beacon</string>

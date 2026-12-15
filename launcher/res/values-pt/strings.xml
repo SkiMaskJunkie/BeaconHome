@@ -369,6 +369,9 @@
     <string name="coll_none">Este perfil do Nuvio Beacon ainda não tem coleções</string>
     <string name="coll_failed">Requer a versão mais recente do Nuvio Beacon</string>
     <string name="coll_hero_sub">Abre no Nuvio Beacon</string>
+    <string name="home_rows">Apps na tela inicial</string>
+    <string name="home_rows_none">Nenhum app colocou fileiras na tela inicial ainda</string>
+    <string name="opens_in">Abre no %1$s</string>
     <string name="adb_gtv_title">Abra a porta de depuração uma vez</string>
     <string name="adb_gtv_msg">Google TV e Android 11+ só têm Depuração por Wi-Fi, que o beacon não consegue usar sozinho. Uma vez, num computador na mesma Wi-Fi: emparelhe com a TV (Opções do programador > Depuração por Wi-Fi > Emparelhar dispositivo), ligue-se e execute  adb tcpip 5555. Depois tente de novo aqui e escolha Permitir sempre. A porta fica aberta até a TV reiniciar; a troca de ecrã inicial mantém-se após reiniciar.</string>
     <string name="hb_label">Botão Início do beacon</string>

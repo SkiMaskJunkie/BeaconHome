@@ -117,7 +117,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * Nuvio rewrites its home-screen rows in the TV provider when you switch profile. Watching that
      * provider lets Continue Watching follow the change at once, with no need to reopen Nuvio first.
      */
-    private final Runnable nuvioReload = () -> loadNuvio(true);
+    private final Runnable nuvioReload = () -> { loadNuvio(true); loadChannelRow(); };
     private final android.database.ContentObserver nuvioObserver = new android.database.ContentObserver(U.MAIN) {
         @Override public void onChange(boolean selfChange) {
             nuvioAt = 0; // stale: reload now if Home is showing, otherwise as soon as it comes back
@@ -269,6 +269,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (wakePending) refreshAfterWake(); else NuvioProfiles.requestCwRefresh(this);
         NuvioProfiles.sendBadgeDefault(this);
         loadCollections();
+        loadChannelRow();
         observeProfiles();
         refreshProfilesAfresh(0);
         refreshUpdatePill();
@@ -487,7 +488,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if ("theme_mode".equals(key)) { applyThemeMode(); return; }
         if ("theme".equals(key)) { applyThemeInstant(); return; }
         if (U.P_LOW_MEM.equals(key)) { applyLowMem(); return; }
-        if (NuvioCollections.P_SRC.equals(key)) { refillServicesKeepingFocus(); loadCollections(); if (menuOpen) refreshMenuValues(); return; }
+        if (NuvioCollections.P_SRC.equals(key)) { refillServicesKeepingFocus(); loadCollections(); loadChannelRow(); if (menuOpen) refreshMenuValues(); return; }
         if (NuvioCollections.P_SRC_TITLE.equals(key)) return;
         if (L.P_LANG.equals(key)) { L.reset(); Streaming.forgetRows(); }
         if (L.P_LANG.equals(key) || U.P_MODE.equals(key) || "edge".equals(key) || "svc_off".equals(key) || "theme".equals(key) || "focus_glow".equals(key) || "surface".equals(key) || "app_style".equals(key)) {
@@ -4579,6 +4580,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // Not heard from Nuvio Beacon yet: the row waits for it. A collection that's gone: the services come back.
             if (coll != null || list == null) { fillCollection(coll, tw, th); return; }
         }
+        if (chMode()) {
+            String src = prefs.getString(NuvioCollections.P_SRC, "");
+            // Not read yet: the row waits for it. An app (or its row) that's gone: the services come back.
+            if (chRow == null || !src.equals(chRowSrc)) { fillChannel(null, tw, th); loadChannelRow(); return; }
+            if (chRow.channel != null) { fillChannel(chRow, tw, th); return; }
+        }
         if (svcHead != null) svcHead.setText(t(R.string.svc_header));
         prefetchServiceLogos();
         for (final String key : homeServiceKeys()) {
@@ -4631,7 +4638,107 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** The streaming row is set to a Nuvio collection rather than the streaming services. */
     private boolean collMode() {
-        return !prefs.getBoolean("svc_off", false) && !TextUtils.isEmpty(prefs.getString(NuvioCollections.P_SRC, ""));
+        String src = prefs.getString(NuvioCollections.P_SRC, "");
+        return !prefs.getBoolean("svc_off", false) && !TextUtils.isEmpty(src) && !HomeChannels.isChannel(src);
+    }
+
+    /** The streaming row is set to a row another app publishes to the Home screen (SmartTube's Recommended, say). */
+    private boolean chMode() {
+        return !prefs.getBoolean("svc_off", false) && HomeChannels.isChannel(prefs.getString(NuvioCollections.P_SRC, ""));
+    }
+
+    // --- another app's Home screen row in the streaming row (Features > Streaming row > Apps on the Home screen)
+
+    private HomeChannels.Row chRow;   // last read, for chRowSrc
+    private String chRowSrc, chSig = "";
+
+    /** Reads the chosen row from the TV provider and redraws the streaming row if anything in it changed. */
+    private void loadChannelRow() {
+        if (!chMode()) return;
+        final String src = prefs.getString(NuvioCollections.P_SRC, "");
+        final int max = U.lowMem(this) ? HomeChannels.MAX_LOW_MEM : HomeChannels.MAX;
+        final Context ac = getApplicationContext();
+        U.IO.execute(() -> {
+            final HomeChannels.Row r = HomeChannels.load(ac, src, max);
+            final String sig = src + "@" + r.sig();
+            U.MAIN.post(() -> {
+                if (isFinishing() || !src.equals(prefs.getString(NuvioCollections.P_SRC, ""))) return;
+                if (sig.equals(chSig) && src.equals(chRowSrc)) return; // nothing new
+                chSig = sig;
+                chRow = r;
+                chRowSrc = src;
+                if (chMode()) refillServicesKeepingFocus();
+            });
+        });
+    }
+
+    /** The row's titles, after the Live TV tile. [row] null: not read yet. */
+    private void fillChannel(HomeChannels.Row row, int tw, int th) {
+        svcShowsCollection = true;
+        svcDrawnFor = activeProfileId;
+        if (svcHead != null) {
+            String title = row != null && row.channel != null ? row.channel.name : prefs.getString(NuvioCollections.P_SRC_TITLE, "");
+            svcHead.setText(TextUtils.isEmpty(title) ? t(R.string.svc_header) : title);
+        }
+        if (!liveHidden()) addLiveTile(tw, th);
+        if (row != null && row.channel != null) for (Nuvio.Item it : row.items) addChannelTile(row.channel, it, tw, th);
+        if (liveHidden()) addPlusTile(tw, th);
+    }
+
+    private void addChannelTile(final HomeChannels.Channel ch, final Nuvio.Item it, int tw, int th) {
+        // 16:9, 3:2 and 4:3 pictures as wide as a service tile; square and poster ones square
+        final int w = it.posterAspect <= 2 ? tw : th;
+        final FrameLayout t = new FrameLayout(this);
+        t.setTag("ch:" + it.key());
+        t.setOnLongClickListener(v -> { pickSvcRow(); return true; });
+        t.setFocusable(true);
+        t.setFocusableInTouchMode(true);
+        t.setLayoutParams(new LinearLayout.LayoutParams(w, th));
+        V.round(t, 12);
+        t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[] {0xFF20242E, 0xFF08090C}));
+        final TextView name = V.text(this, it.title, 11, 800, V.TEXT);
+        name.setGravity(Gravity.CENTER);
+        name.setMaxLines(2);
+        t.addView(name, U.flp(U.MATCH, U.WRAP, Gravity.CENTER, 4, 0, 4, 0));
+        final ImageView cover = V.image(this, ImageView.ScaleType.CENTER_CROP);
+        t.addView(cover, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        Img.load(this, it.cardArt(), w, b -> { if (b != null) { cover.setImageBitmap(b); name.setVisibility(View.GONE); } });
+        final View ring = new View(this);
+        ring.setBackground(new V.Glow(11, 0f, 1));
+        ring.setAlpha(0f);
+        t.addView(ring, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+        t.setContentDescription(it.title);
+        t.setOnFocusChangeListener((v, has) -> {
+            t.animate().scaleX(has ? 1.08f : 1f).scaleY(has ? 1.08f : 1f)
+                    .setDuration(170).setInterpolator(new DecelerateInterpolator()).start();
+            ring.animate().alpha(has ? 1f : 0f).setDuration(150).start();
+            V.tileGlow(t, has, 12, 1.08f);
+            if (has) {
+                if (gifHost != null) stopGif();
+                String line = !TextUtils.isEmpty(it.episode) ? it.episode : t(R.string.opens_in, ch.app);
+                setHero("ch:" + it.key(), ch.title(), it.title, null, line, it.progress(), null, svcArt(it.art()));
+            }
+        });
+        t.setOnClickListener(v -> Nuvio.open(this, it));
+        addToRow(svcRow, t);
+    }
+
+    /** Lists the rows apps publish to the Home screen, to pick one for the streaming row. */
+    private void chooseChannel() {
+        final Context ac = getApplicationContext();
+        U.IO.execute(() -> {
+            final List<HomeChannels.Channel> list = HomeChannels.list(ac);
+            U.MAIN.post(() -> {
+                if (isFinishing()) return;
+                if (list.isEmpty()) { Toast.makeText(this, t(R.string.home_rows_none), Toast.LENGTH_LONG).show(); return; }
+                String cur = chMode() ? prefs.getString(NuvioCollections.P_SRC, "") : "";
+                ActionSheet sh = new ActionSheet(this, t(R.string.home_rows));
+                for (final HomeChannels.Channel c : list) {
+                    sh.add((c.src().equals(cur) ? "\u2713 " : "") + c.title(), Icon.APPS, () -> setSvcRow(false, c.src(), c.title()));
+                }
+                sh.show();
+            });
+        });
     }
 
     /** The collection's folders, after the Live TV tile. [coll] null: Nuvio Beacon hasn't answered yet. */
@@ -4712,7 +4819,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** After a profile switch: a row showing a collection shows the new profile's (its own choice, from its own list). */
     private void syncCollectionProfile() {
-        if (svcShowsCollection ? svcDrawnFor != activeProfileId : collMode()) refillServicesKeepingFocus();
+        if (svcShowsCollection ? svcDrawnFor != activeProfileId : collMode() || chMode()) refillServicesKeepingFocus();
     }
 
     /** Redraws the streaming row; focus stays on the same tile when it was in the row. */
@@ -4734,17 +4841,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** What Features > Streaming row shows: Off, Streaming services, or the collection's name. */
     private String svcRowLabel() {
         if (prefs.getBoolean("svc_off", false)) return t(R.string.off);
-        if (!collMode()) return t(R.string.svc_header);
+        if (!collMode() && !chMode()) return t(R.string.svc_header);
         String title = prefs.getString(NuvioCollections.P_SRC_TITLE, "");
         return TextUtils.isEmpty(title) ? t(R.string.collection) : title;
     }
 
     private void pickSvcRow() {
-        boolean off = prefs.getBoolean("svc_off", false), coll = collMode();
+        boolean off = prefs.getBoolean("svc_off", false), coll = collMode(), chan = chMode();
         ActionSheet sh = new ActionSheet(this, t(R.string.svc_row));
         sh.add((off ? "\u2713 " : "") + t(R.string.off), Icon.EYE, () -> setSvcRow(true, null, null));
-        sh.add((!off && !coll ? "\u2713 " : "") + t(R.string.svc_header), Icon.NUVIO, () -> setSvcRow(false, "", ""));
+        sh.add((!off && !coll && !chan ? "\u2713 " : "") + t(R.string.svc_header), Icon.NUVIO, () -> setSvcRow(false, "", ""));
         sh.add((coll ? "\u2713 " + svcRowLabel() + "  \u00b7  " : "") + t(R.string.choose_collection), Icon.APPS, this::chooseCollection);
+        sh.add((chan ? "\u2713 " + svcRowLabel() + "  \u00b7  " : "") + t(R.string.home_rows), Icon.APPS, this::chooseChannel);
         sh.show();
     }
 

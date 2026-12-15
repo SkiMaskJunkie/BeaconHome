@@ -371,6 +371,9 @@
     <string name="coll_none">Questo profilo di Nuvio Beacon non ha ancora raccolte</string>
     <string name="coll_failed">Richiede l’ultima versione di Nuvio Beacon</string>
     <string name="coll_hero_sub">Si apre in Nuvio Beacon</string>
+    <string name="home_rows">App nella schermata Home</string>
+    <string name="home_rows_none">Nessuna app ha ancora messo righe nella schermata Home</string>
+    <string name="opens_in">Si apre in %1$s</string>
     <string name="adb_gtv_title">Apri la porta di debug una volta</string>
     <string name="adb_gtv_msg">Google TV e Android 11+ hanno solo il Debug wireless, che beacon non può usare da solo. Una volta, da un computer sulla stessa Wi-Fi: associa la TV (Opzioni sviluppatore > Debug wireless > Associa dispositivo), collegati ed esegui  adb tcpip 5555. Poi riprova qui e scegli Consenti sempre. La porta resta aperta fino al riavvio della TV; il cambio di schermata Home resta anche dopo il riavvio.</string>
     <string name="hb_label">Tasto Home di beacon</string>

@@ -369,6 +369,9 @@
     <string name="coll_none">Bu Nuvio Beacon profilinde henüz koleksiyon yok</string>
     <string name="coll_failed">Nuvio Beacon\'ın en son sürümü gerekli</string>
     <string name="coll_hero_sub">Nuvio Beacon\'da açılır</string>
+    <string name="home_rows">Ana ekrandaki uygulamalar</string>
+    <string name="home_rows_none">Henüz hiçbir uygulama ana ekrana satır eklemedi</string>
+    <string name="opens_in">%1$s içinde açılır</string>
     <string name="adb_gtv_title">Hata ayıklama bağlantı noktasını bir kez açın</string>
     <string name="adb_gtv_msg">Google TV ve Android 11+ yalnızca Kablosuz hata ayıklama sunar ve beacon bunu kendi başına kullanamaz. Bir kez, aynı Wi-Fi\'deki bir bilgisayardan: TV ile eşleyin (Geliştirici seçenekleri > Kablosuz hata ayıklama > Cihaz eşle), bağlanın ve  adb tcpip 5555  çalıştırın. Sonra burada tekrar deneyin ve Her zaman izin ver\'i seçin. Bağlantı noktası TV yeniden başlayana kadar açık kalır; ana ekran değişikliği yeniden başlatmadan sonra da kalır.</string>
     <string name="hb_label">beacon Ana ekran tuşu</string>

@@ -367,6 +367,9 @@
     <string name="coll_none">Profil Nuvio Beacon ini belum punya koleksi</string>
     <string name="coll_failed">Memerlukan Nuvio Beacon versi terbaru</string>
     <string name="coll_hero_sub">Dibuka di Nuvio Beacon</string>
+    <string name="home_rows">Aplikasi di layar utama</string>
+    <string name="home_rows_none">Belum ada aplikasi yang menaruh baris di layar utama</string>
+    <string name="opens_in">Dibuka di %1$s</string>
     <string name="adb_gtv_title">Buka port debugging sekali</string>
     <string name="adb_gtv_msg">Google TV dan Android 11+ hanya punya Debugging nirkabel, yang tidak bisa dipakai beacon sendiri. Sekali saja, dari komputer di Wi-Fi yang sama: sambungkan dengan TV (Opsi developer > Debugging nirkabel > Sambungkan perangkat), hubungkan, lalu jalankan  adb tcpip 5555. Lalu coba lagi di sini dan pilih Selalu izinkan. Port tetap terbuka sampai TV dimulai ulang; pergantian layar utama tetap ada setelah mulai ulang.</string>
     <string name="hb_label">Tombol Beranda beacon</string>

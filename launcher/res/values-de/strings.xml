@@ -369,6 +369,9 @@
     <string name="coll_none">Dieses Nuvio-Beacon-Profil hat noch keine Sammlungen</string>
     <string name="coll_failed">Benötigt die neueste Version von Nuvio Beacon</string>
     <string name="coll_hero_sub">Öffnet in Nuvio Beacon</string>
+    <string name="home_rows">Apps auf dem Startbildschirm</string>
+    <string name="home_rows_none">Noch keine App hat Reihen auf dem Startbildschirm</string>
+    <string name="opens_in">Öffnet in %1$s</string>
     <string name="adb_gtv_title">Debugging-Port einmal öffnen</string>
     <string name="adb_gtv_msg">Google TV und Android 11+ haben nur kabelloses Debugging, das beacon nicht allein nutzen kann. Einmal von einem Computer im selben WLAN: mit dem Fernseher koppeln (Entwickleroptionen > Kabelloses Debugging > Gerät koppeln), verbinden und  adb tcpip 5555  ausführen. Dann hier erneut versuchen und Immer zulassen wählen. Der Port bleibt bis zum Neustart offen; der Wechsel des Startbildschirms bleibt auch nach einem Neustart.</string>
     <string name="hb_label">beacon Home-Taste</string>

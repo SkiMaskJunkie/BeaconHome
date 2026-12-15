@@ -32,6 +32,11 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Other apps' rows in the streaming row", "Dec 15", "The streaming row can now show a row another app puts on the Home screen, like SmartTube's Recommended", null,
+                    Icon.APPS, "Features > Streaming row > Contents has a new choice, Apps on the Home screen, listing every row apps publish to the TV's Home screen",
+                    Icon.CHECK, "Pick one and its titles fill the streaming row after Live TV, in the app's own order, and open straight in their app",
+                    Icon.EYE, "Up to 20 titles, or 12 in Reduced memory mode, so the row stays light",
+                    Icon.CHECK, "If the app is removed, the row goes back to the streaming services"),
             new Entry("Smoke touch-ups", "Dec 14", "In Smoke, the beacon menu is a shade lighter and highlighted items stay neutral", null,
                     Icon.EYE, "The menu panel, long-press menus and their rows are one step lighter in Smoke",
                     Icon.CHECK, "The highlighted item no longer takes on a tint of the theme colour, so it has the same Smoke fill as the rest; highlighting only adds the outline and glow",

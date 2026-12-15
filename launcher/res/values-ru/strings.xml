@@ -382,6 +382,9 @@
     <string name="coll_none">В этом профиле Nuvio Beacon пока нет коллекций</string>
     <string name="coll_failed">Нужна последняя версия Nuvio Beacon</string>
     <string name="coll_hero_sub">Открывается в Nuvio Beacon</string>
+    <string name="home_rows">Приложения на главном экране</string>
+    <string name="home_rows_none">Пока ни одно приложение не добавило ряды на главный экран</string>
+    <string name="opens_in">Откроется в %1$s</string>
     <string name="adb_gtv_title">Один раз откройте порт отладки</string>
     <string name="adb_gtv_msg">На Google TV и Android 11+ есть только отладка по Wi-Fi, которой beacon не может воспользоваться сам. Один раз с компьютера в той же сети Wi-Fi: выполните сопряжение с ТВ (Для разработчиков > Отладка по Wi-Fi > Подключить устройство), подключитесь и выполните  adb tcpip 5555. Затем повторите здесь и выберите «Всегда разрешать». Порт открыт до перезагрузки ТВ; смена главного экрана сохраняется и после перезагрузки.</string>
     <string name="hb_label">Кнопка «Домой» для beacon</string>

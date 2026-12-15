@@ -380,6 +380,9 @@
     <string name="coll_none">This Nuvio Beacon profile has no collections yet</string>
     <string name="coll_failed">Needs the latest Nuvio Beacon</string>
     <string name="coll_hero_sub">Opens in Nuvio Beacon</string>
+    <string name="home_rows">Apps on the Home screen</string>
+    <string name="home_rows_none">No apps have put rows on the Home screen yet</string>
+    <string name="opens_in">Opens in %1$s</string>
     <string name="adb_gtv_title">Open the debugging port once</string>
     <string name="adb_gtv_msg">Google TV and Android 11+ only have Wireless debugging, which beacon can\'t use by itself. Once, from a computer on the same Wi-Fi: pair with the TV (Developer options > Wireless debugging > Pair device), connect, and run  adb tcpip 5555. Then try again here and choose Always allow. The port stays open until the TV restarts; the home screen switch itself stays after a restart.</string>
     <string name="hb_label">beacon Home button</string>

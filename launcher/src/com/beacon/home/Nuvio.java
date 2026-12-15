@@ -179,7 +179,7 @@ final class Nuvio {
         list.addAll(out);
     }
 
-    private static Item read(Cursor c, boolean watchNext) {
+    static Item read(Cursor c, boolean watchNext) {
         Item it = new Item();
         it.watchNext = watchNext;
         it.pkg = get(c, "package_name");
@@ -240,7 +240,7 @@ final class Nuvio {
         try { return c.getString(i); } catch (Throwable t) { return null; }
     }
 
-    private static long getLong(Cursor c, String col) {
+    static long getLong(Cursor c, String col) {
         int i = c.getColumnIndex(col);
         if (i < 0) return 0;
         try { return c.isNull(i) ? 0 : c.getLong(i); } catch (Throwable t) { return 0; }

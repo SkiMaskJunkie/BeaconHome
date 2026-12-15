@@ -369,6 +369,9 @@
     <string name="coll_none">इस Nuvio Beacon प्रोफ़ाइल में अभी कोई कलेक्शन नहीं है</string>
     <string name="coll_failed">Nuvio Beacon का नवीनतम संस्करण चाहिए</string>
     <string name="coll_hero_sub">Nuvio Beacon में खुलता है</string>
+    <string name="home_rows">होम स्क्रीन वाले ऐप्स</string>
+    <string name="home_rows_none">अभी तक किसी ऐप ने होम स्क्रीन पर पंक्तियाँ नहीं जोड़ीं</string>
+    <string name="opens_in">%1$s में खुलता है</string>
     <string name="adb_gtv_title">डिबगिंग पोर्ट एक बार खोलें</string>
     <string name="adb_gtv_msg">Google TV और Android 11+ में सिर्फ़ वायरलेस डिबगिंग है, जिसे beacon खुद इस्तेमाल नहीं कर सकता। एक बार, उसी Wi-Fi पर किसी कंप्यूटर से: TV से पेयर करें (डेवलपर विकल्प > वायरलेस डिबगिंग > डिवाइस पेयर करें), कनेक्ट करें और  adb tcpip 5555  चलाएँ। फिर यहाँ दोबारा कोशिश करें और हमेशा अनुमति दें चुनें। पोर्ट TV के रीस्टार्ट होने तक खुला रहता है; होम स्क्रीन का बदलाव रीस्टार्ट के बाद भी बना रहता है।</string>
     <string name="hb_label">beacon होम बटन</string>
