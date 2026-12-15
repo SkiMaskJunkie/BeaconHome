@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Uninstalled apps leave the dock", "Dec 15", "An app you uninstall now disappears from the dock and Home rows straight away", null,
+                    Icon.APPS, "beacon only noticed apps being removed while Home was on screen, so an app uninstalled from Settings stayed on the dock until beacon restarted",
+                    Icon.CHECK, "Home now keeps listening while it's out of sight and catches up as soon as you come back"),
             new Entry("SmartTube beacon", "Dec 15", "Our SmartTube is now its own app, SmartTube beacon, so it installs next to the official SmartTube", null,
                     Icon.DOWNLOAD, "Download SmartTube in Updates & downloads now installs SmartTube beacon. Android sees it as a new app, so the older build doesn't update into it",
                     Icon.GEAR, "Sign in again, or restore a backup from SmartTube's settings, then uninstall the older SmartTube if you don't want both",

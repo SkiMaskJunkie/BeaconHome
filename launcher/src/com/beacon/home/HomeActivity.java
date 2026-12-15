@@ -189,18 +189,40 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final BroadcastReceiver timeRx = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { updateClock(); }
     };
+    /** An app was installed or removed while Home was out of sight: the rows are refreshed when it comes back. */
+    private boolean appsStale;
+    private final java.util.Set<String> stalePkgs = new java.util.HashSet<>();
+    /**
+     * Listens for the whole life of Home, not just while it shows: apps are usually uninstalled from Settings,
+     * with Home out of sight, and a listener that only ran while Home showed missed it, leaving the app on the dock.
+     */
     private final BroadcastReceiver pkgRx = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
-            loadApps();
-            if (menuOpen) refreshMenuValues();   // e.g. the Live TV row after an update installs
             String pkg = i.getData() == null ? null : i.getData().getSchemeSpecificPart();
-            if (pkg != null && (pkg.equals(U.nuvio()) || U.beaconBuild(pkg))) {
-                profilePkg = null;            // observe it again
-                observeProfiles();
-                refreshProfilesAfresh(1500);  // give the new version a moment to start
-            }
+            if (!started) { appsStale = true; if (pkg != null) stalePkgs.add(pkg); return; }
+            onPackagesChanged(pkg);
         }
     };
+
+    private void onPackagesChanged(String pkg) {
+        loadApps();
+        if (menuOpen) refreshMenuValues();   // e.g. the Live TV row after an update installs
+        if (pkg != null && (pkg.equals(U.nuvio()) || U.beaconBuild(pkg))) {
+            profilePkg = null;            // observe it again
+            observeProfiles();
+            refreshProfilesAfresh(1500);  // give the new version a moment to start
+        }
+    }
+
+    /** Catch up on apps installed or removed while Home was out of sight. */
+    private void catchUpPackages() {
+        if (!appsStale) return;
+        appsStale = false;
+        String nuvio = null;
+        for (String p : stalePkgs) if (p.equals(U.nuvio()) || U.beaconBuild(p)) nuvio = p;
+        stalePkgs.clear();
+        onPackagesChanged(nuvio);
+    }
 
     // ================================================================== lifecycle
 
@@ -222,6 +244,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         V.unclipAll(root);
         askPermissions();
         build();
+        watchPackages();
         loadApps();
         observeNuvio();
         watchWake();
@@ -251,6 +274,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         lastInput = System.currentTimeMillis();
         if (picturesFreed) restorePictures();
         registerReceivers();
+        catchUpPackages();
         updateClock();
         loadWeather();
         startBackground();
@@ -380,6 +404,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.removeCallbacks(nuvioReload);
         prefs.unregisterOnSharedPreferenceChangeListener(this);
         try { unregisterReceiver(wakeRx); } catch (Throwable ignored) {}
+        try { unregisterReceiver(pkgRx); } catch (Throwable ignored) {}
     }
 
     // ------------------------------------------------------------------ wake refresh
@@ -5854,13 +5879,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tf.addAction(Intent.ACTION_TIME_CHANGED);
         tf.addAction(Intent.ACTION_TIMEZONE_CHANGED);
         registerReceiver(timeRx, tf);
-        IntentFilter pf = new IntentFilter();
-        pf.addAction(Intent.ACTION_PACKAGE_ADDED);
-        pf.addAction(Intent.ACTION_PACKAGE_REMOVED);
-        pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
-        pf.addAction(Intent.ACTION_PACKAGE_REPLACED);
-        pf.addDataScheme("package");
-        registerReceiver(pkgRx, pf);
         try {
             ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
             netCb = new ConnectivityManager.NetworkCallback() {
@@ -5872,11 +5890,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } catch (Throwable ignored) {}
     }
 
+    /** Apps installed, removed or updated: listened for from start to finish (see pkgRx). */
+    private void watchPackages() {
+        IntentFilter pf = new IntentFilter();
+        pf.addAction(Intent.ACTION_PACKAGE_ADDED);
+        pf.addAction(Intent.ACTION_PACKAGE_REMOVED);
+        pf.addAction(Intent.ACTION_PACKAGE_FULLY_REMOVED);
+        pf.addAction(Intent.ACTION_PACKAGE_CHANGED);
+        pf.addAction(Intent.ACTION_PACKAGE_REPLACED);
+        pf.addDataScheme("package");
+        registerReceiver(pkgRx, pf);
+    }
+
     private void unregisterReceivers() {
         if (!receiversOn) return;
         receiversOn = false;
         try { unregisterReceiver(timeRx); } catch (Throwable ignored) {}
-        try { unregisterReceiver(pkgRx); } catch (Throwable ignored) {}
         try { if (netCb != null) ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(netCb); } catch (Throwable ignored) {}
         netCb = null;
     }
