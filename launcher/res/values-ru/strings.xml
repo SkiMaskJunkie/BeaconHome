@@ -182,6 +182,7 @@
     <string name="on_caps">ВКЛ</string>
     <string name="on_now_left">Сейчас в эфире  ·  осталось %1$d мин</string>
     <string name="on_nuvio">в Nuvio</string>
+    <string name="on_app">в %1$s</string>
     <string name="on_nuvio_caps">В Nuvio</string>
     <string name="open">Открыть</string>
     <string name="open_failed">Не удалось открыть %1$s</string>

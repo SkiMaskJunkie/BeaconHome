@@ -182,6 +182,7 @@
     <string name="on_caps">SÍ</string>
     <string name="on_now_left">En emisión  ·  quedan %1$d min</string>
     <string name="on_nuvio">en Nuvio</string>
+    <string name="on_app">en %1$s</string>
     <string name="on_nuvio_caps">En Nuvio</string>
     <string name="open">Abrir</string>
     <string name="open_failed">No se pudo abrir %1$s</string>

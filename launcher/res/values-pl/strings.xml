@@ -176,6 +176,7 @@
     <string name="on_caps">WŁ.</string>
     <string name="on_now_left">Teraz na antenie  ·  zostało %1$d min</string>
     <string name="on_nuvio">w Nuvio</string>
+    <string name="on_app">w %1$s</string>
     <string name="on_nuvio_caps">W Nuvio</string>
     <string name="open">Otwórz</string>
     <string name="open_failed">Nie udało się otworzyć %1$s</string>

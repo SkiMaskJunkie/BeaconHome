@@ -176,6 +176,7 @@
     <string name="on_caps">AÇIK</string>
     <string name="on_now_left">Şimdi yayında  ·  %1$d dk kaldı</string>
     <string name="on_nuvio">Nuvio’da</string>
+    <string name="on_app">%1$s’da</string>
     <string name="on_nuvio_caps">Nuvio’da</string>
     <string name="open">Aç</string>
     <string name="open_failed">%1$s açılamadı</string>

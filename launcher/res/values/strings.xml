@@ -182,6 +182,7 @@
     <string name="on_caps">ON</string>
     <string name="on_now_left">On now  ·  %1$d min left</string>
     <string name="on_nuvio">on Nuvio</string>
+    <string name="on_app">on %1$s</string>
     <string name="on_nuvio_caps">On Nuvio</string>
     <string name="open">Open</string>
     <string name="open_failed">Couldn\'t open %1$s</string>

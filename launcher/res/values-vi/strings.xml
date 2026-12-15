@@ -176,6 +176,7 @@
     <string name="on_caps">BẬT</string>
     <string name="on_now_left">Đang phát  ·  còn %1$d phút</string>
     <string name="on_nuvio">trên Nuvio</string>
+    <string name="on_app">trên %1$s</string>
     <string name="on_nuvio_caps">Trên Nuvio</string>
     <string name="open">Mở</string>
     <string name="open_failed">Không mở được %1$s</string>

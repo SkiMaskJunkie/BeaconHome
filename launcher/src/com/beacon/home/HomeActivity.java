@@ -3964,6 +3964,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout block = U.col(this);
         TextView svcExtra = header(block, t(R.string.svc_header));
         svcExtra.setText(t(R.string.on_nuvio));
+        svcSub = svcExtra;
         svcHead = (TextView) ((LinearLayout) svcExtra.getParent()).getChildAt(0);
         svcRow = row(block, 12);
         if (prefs.getBoolean("svc_off", false)) block.setVisibility(View.GONE); // gone, not just invisible: the rows above move down
@@ -4572,6 +4573,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void fillServices() {
         svcRow.removeAllViews();
         svcShowsCollection = false;
+        if (svcSub != null) svcSub.setText(t(R.string.on_nuvio));
         if (prefs.getBoolean("svc_off", false)) return;
         int th = V.dp(63), tw = V.dp(112);
         if (collMode()) {
@@ -4649,6 +4651,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     // --- another app's Home screen row in the streaming row (Features > Streaming row > Apps on the Home screen)
 
+    private TextView svcSub;          // "on Nuvio" next to the streaming row's heading
     private HomeChannels.Row chRow;   // last read, for chRowSrc
     private String chRowSrc, chSig = "";
 
@@ -4680,6 +4683,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             String title = row != null && row.channel != null ? row.channel.name : prefs.getString(NuvioCollections.P_SRC_TITLE, "");
             svcHead.setText(TextUtils.isEmpty(title) ? t(R.string.svc_header) : title);
         }
+        // "on SmartTube", not "on Nuvio"
+        if (svcSub != null) svcSub.setText(row != null && row.channel != null ? t(R.string.on_app, row.channel.app) : "");
         if (!liveHidden()) addLiveTile(tw, th);
         if (row != null && row.channel != null) {
             for (Nuvio.Item it : row.items) addChannelTile(row.channel, it, tw, th);

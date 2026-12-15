@@ -176,6 +176,7 @@
     <string name="on_caps">LIG.</string>
     <string name="on_now_left">No ar  ·  faltam %1$d min</string>
     <string name="on_nuvio">no Nuvio</string>
+    <string name="on_app">no %1$s</string>
     <string name="on_nuvio_caps">No Nuvio</string>
     <string name="open">Abrir</string>
     <string name="open_failed">Não foi possível abrir %1$s</string>

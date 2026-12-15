@@ -176,6 +176,7 @@
     <string name="on_caps">AN</string>
     <string name="on_now_left">Läuft gerade  ·  noch %1$d Min.</string>
     <string name="on_nuvio">in Nuvio</string>
+    <string name="on_app">in %1$s</string>
     <string name="on_nuvio_caps">In Nuvio</string>
     <string name="open">Öffnen</string>
     <string name="open_failed">%1$s konnte nicht geöffnet werden</string>

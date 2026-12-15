@@ -176,6 +176,7 @@
     <string name="on_caps">OUI</string>
     <string name="on_now_left">En direct  ·  encore %1$d min</string>
     <string name="on_nuvio">sur Nuvio</string>
+    <string name="on_app">sur %1$s</string>
     <string name="on_nuvio_caps">Sur Nuvio</string>
     <string name="open">Ouvrir</string>
     <string name="open_failed">Impossible d’ouvrir %1$s</string>

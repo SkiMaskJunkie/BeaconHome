@@ -176,6 +176,7 @@
     <string name="on_caps">AKTIF</string>
     <string name="on_now_left">Sedang tayang  ·  sisa %1$d mnt</string>
     <string name="on_nuvio">di Nuvio</string>
+    <string name="on_app">di %1$s</string>
     <string name="on_nuvio_caps">Di Nuvio</string>
     <string name="open">Buka</string>
     <string name="open_failed">Tidak bisa membuka %1$s</string>

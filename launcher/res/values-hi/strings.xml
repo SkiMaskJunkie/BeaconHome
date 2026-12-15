@@ -176,6 +176,7 @@
     <string name="on_caps">चालू</string>
     <string name="on_now_left">अभी चल रहा है  ·  %1$d मिनट बाकी</string>
     <string name="on_nuvio">Nuvio पर</string>
+    <string name="on_app">%1$s पर</string>
     <string name="on_nuvio_caps">Nuvio पर</string>
     <string name="open">खोलें</string>
     <string name="open_failed">%1$s नहीं खुल सका</string>

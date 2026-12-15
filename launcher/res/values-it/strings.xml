@@ -176,6 +176,7 @@
     <string name="on_caps">SÌ</string>
     <string name="on_now_left">In onda  ·  mancano %1$d min</string>
     <string name="on_nuvio">su Nuvio</string>
+    <string name="on_app">su %1$s</string>
     <string name="on_nuvio_caps">Su Nuvio</string>
     <string name="open">Apri</string>
     <string name="open_failed">Impossibile aprire %1$s</string>
