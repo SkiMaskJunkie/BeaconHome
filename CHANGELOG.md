@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## "See all" at the end of app rows
+
+**Dec 15** · When an app's Home screen row has more titles than the streaming row shows, a last tile opens the app to see them all
+
+- The tile shows the next title's picture, darker toward the right, with "See all ›" on the right
+- Selecting it opens the app, straight to that row when the app links to it
+- App rows now show 14 titles (12 in Reduced memory mode), so SmartTube's usual 15th title becomes the See all tile
+
 ## Other apps' rows in the streaming row
 
 **Dec 15** · The streaming row can now show a row another app puts on the Home screen, like SmartTube's Recommended
