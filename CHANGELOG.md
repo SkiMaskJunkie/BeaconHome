@@ -4,6 +4,15 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Other apps' rows in the streaming row
+
+**Dec 15** · The streaming row can now show a row another app puts on the Home screen, like SmartTube's Recommended
+
+- Features > Streaming row > Contents has a new choice, Apps on the Home screen, listing every row apps publish to the TV's Home screen
+- Pick one and its titles fill the streaming row after Live TV, in the app's own order, and open straight in their app
+- Up to 20 titles, or 12 in Reduced memory mode, so the row stays light
+- If the app is removed, the row goes back to the streaming services
+
 ## Smoke touch-ups
 
 **Dec 14** · In Smoke, the beacon menu is a shade lighter and highlighted items stay neutral
