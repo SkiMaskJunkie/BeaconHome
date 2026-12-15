@@ -49,9 +49,10 @@ final class NuvioBeaconInstaller {
     /**
      * SmartTube (antgash/SmartTube-Beacon): official SmartTube (yuliskov/SmartTube), YouTube for TV with no ads,
      * rebuilt every 6 hours and signed with beacon's key. Each release has arm64-v8a, armeabi-v7a, x86 and universal
-     * APKs, picked by processor. Its tags are v{SmartTube version}-beacon.{build}.
+     * APKs, picked by processor. Its tags are v{SmartTube version}-beacon.{build}. Since Dec 15 its app id is
+     * org.smarttube.beacon ("SmartTube beacon"), so it installs next to the official SmartTube (org.smarttube.stable).
      */
-    static final Target SMARTTUBE = new Target("antgash/SmartTube-Beacon", "org.smarttube.stable", "SmartTube", "smarttube.apk");
+    static final Target SMARTTUBE = new Target("antgash/SmartTube-Beacon", "org.smarttube.beacon", "SmartTube", "smarttube.apk");
 
     /**
      * TizenTube (reisxd/TizenTubeCobalt): YouTube for TV built on Cobalt. Its releases hold only cobalt-arm.apk and

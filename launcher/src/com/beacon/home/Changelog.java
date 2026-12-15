@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("SmartTube beacon", "Dec 15", "Our SmartTube is now its own app, SmartTube beacon, so it installs next to the official SmartTube", null,
+                    Icon.DOWNLOAD, "Download SmartTube in Updates & downloads now installs SmartTube beacon. Android sees it as a new app, so the older build doesn't update into it",
+                    Icon.GEAR, "Sign in again, or restore a backup from SmartTube's settings, then uninstall the older SmartTube if you don't want both",
+                    Icon.APPS, "If the streaming row showed a SmartTube row, pick it again under Features > Streaming row > Contents"),
             new Entry("\"See all\" at the end of app rows", "Dec 15", "When an app's Home screen row has more titles than the streaming row shows, a last tile opens the app to see them all", null,
                     Icon.APPS, "The tile shows the next title's picture, darker toward the right, with \"See all ›\" on the right",
                     Icon.CHECK, "Selecting it opens the app, straight to that row when the app links to it",

@@ -60,7 +60,7 @@ final class Apps {
                 "com.google.android.videos", "com.ted.android.tv", "net.gtvbox.videoplayer", "com.netflix.ninja",
                 "com.graymatrix.did", "com.sonyliv", "com.jio.jioplay.tv", "com.disney.disneyplus",
                 "com.plexapp.android", "org.xbmc.kodi", "org.videolan.vlc", "com.mxtech.videoplayer.ad",
-                "com.liskovsoft.smarttubetv.beta", "com.teamsmart.videomanager.tv", "org.jellyfin.androidtv",
+                "com.liskovsoft.smarttubetv.beta", "org.smarttube.stable", "org.smarttube.beacon", "com.teamsmart.videomanager.tv", "org.jellyfin.androidtv",
                 "com.apple.atve.androidtv.appletv", "com.zee5.tv", "com.sonyliv.tv"};
         String[] play = {"com.nvidia.geforcenow", "com.redphx.betterxc", "com.google.android.play.games",
                 "com.microsoft.xcloud", "com.valvesoftware.steamlink", "com.retroarch", "com.moonlight_stream.moonlight"};
