@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Uninstalled apps leave the dock
+
+**Dec 15** · An app you uninstall now disappears from the dock and Home rows straight away
+
+- beacon only noticed apps being removed while Home was on screen, so an app uninstalled from Settings stayed on the dock until beacon restarted
+- Home now keeps listening while it's out of sight and catches up as soon as you come back
+
 ## SmartTube beacon
 
 **Dec 15** · Our SmartTube is now its own app, SmartTube beacon, so it installs next to the official SmartTube
