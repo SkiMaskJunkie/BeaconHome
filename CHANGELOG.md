@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## SmartTube beacon
+
+**Dec 15** · Our SmartTube is now its own app, SmartTube beacon, so it installs next to the official SmartTube
+
+- Download SmartTube in Updates & downloads now installs SmartTube beacon. Android sees it as a new app, so the older build doesn't update into it
+- Sign in again, or restore a backup from SmartTube's settings, then uninstall the older SmartTube if you don't want both
+- If the streaming row showed a SmartTube row, pick it again under Features > Streaming row > Contents
+
 ## "See all" at the end of app rows
 
 **Dec 15** · When an app's Home screen row has more titles than the streaming row shows, a last tile opens the app to see them all
