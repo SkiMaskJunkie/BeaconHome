@@ -4700,7 +4700,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    /** The row's titles, after the Live TV tile. [row] null: not read yet. */
+    /** The row's titles. [row] null: not read yet. */
     private void fillChannel(HomeChannels.Row row, int tw, int th) {
         svcShowsCollection = true;
         svcDrawnFor = activeProfileId;
@@ -4710,12 +4710,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         // "on SmartTube", not "on Nuvio"
         if (svcSub != null) svcSub.setText(row != null && row.channel != null ? t(R.string.on_app, row.channel.app) : "");
-        if (!liveHidden()) addLiveTile(tw, th);
+        // Live TV belongs to the streaming services view only.
         if (row != null && row.channel != null) {
             for (Nuvio.Item it : row.items) addChannelTile(row.channel, it, tw, th);
             if (row.more > 0) addMoreTile(row, tw, th);
         }
-        if (liveHidden()) addPlusTile(tw, th);
     }
 
     private void addChannelTile(final HomeChannels.Channel ch, final Nuvio.Item it, int tw, int th) {
@@ -4819,7 +4818,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    /** The collection's folders, after the Live TV tile. [coll] null: Nuvio Beacon hasn't answered yet. */
+    /** The collection's folders. [coll] null: Nuvio Beacon hasn't answered yet. */
     private void fillCollection(NuvioCollections.Collection coll, int tw, int th) {
         svcShowsCollection = true;
         svcDrawnFor = activeProfileId;
@@ -4827,9 +4826,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             String title = coll != null ? coll.title : prefs.getString(NuvioCollections.P_SRC_TITLE, "");
             svcHead.setText(TextUtils.isEmpty(title) ? t(R.string.svc_header) : title);
         }
-        if (!liveHidden()) addLiveTile(tw, th);
+        // Live TV belongs to the streaming services view only.
         if (coll != null) for (NuvioCollections.Folder f : coll.folders) addFolderTile(coll, f, tw, th);
-        if (liveHidden()) addPlusTile(tw, th);
     }
 
     private void addFolderTile(final NuvioCollections.Collection coll, final NuvioCollections.Folder f, int tw, int th) {

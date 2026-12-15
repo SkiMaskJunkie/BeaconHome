@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Live TV only with streaming services", "Dec 15", "The Live TV tile now shows in the streaming row only when Contents is set to Streaming services", null,
+                    Icon.APPS, "An app's Home screen row, like SmartTube's, and Nuvio collections now fill the row on their own",
+                    Icon.CHECK, "Pick Streaming services again and Live TV is back in its usual place"),
             new Entry("Uninstalled apps leave the dock", "Dec 15", "An app you uninstall now disappears from the dock and Home rows straight away", null,
                     Icon.APPS, "beacon only noticed apps being removed while Home was on screen, so an app uninstalled from Settings stayed on the dock until beacon restarted",
                     Icon.CHECK, "Home now keeps listening while it's out of sight and catches up as soon as you come back"),
