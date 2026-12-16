@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Steady progress bars
+
+**Dec 16** · Continue watching progress now always shows in one warm ivory
+
+- Progress bars and rings no longer change colour with the artwork, so every card matches
+- The progress bar above the row uses the same colour
+
 ## A tidier menu
 
 **Dec 16** · The beacon menu now has six short pages, each about one thing
