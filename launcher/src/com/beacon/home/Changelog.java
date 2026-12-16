@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Rows stay put", "Dec 16", "Holding left or right on a Home row now stops at the end of that row", null,
+                    Icon.GRID4, "Focus no longer jumps into the row above or below when you reach the first or last tile"),
             new Entry("Steady progress bars", "Dec 16", "Continue watching progress now always shows in one soft silver", null,
                     Icon.PLAY, "Progress bars and rings no longer change colour with the artwork, so every card matches",
                     Icon.EYE, "The progress bar above the row uses the same colour"),

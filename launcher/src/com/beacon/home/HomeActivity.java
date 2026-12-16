@@ -500,6 +500,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (rearrangeView != null && handleRearrangeKey(e)) return true;
         if (!menuOpen && e.getAction() == KeyEvent.ACTION_DOWN && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN)
                 && moveBetweenRows(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : -1)) return true;
+        if (!menuOpen && e.getAction() == KeyEvent.ACTION_DOWN && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_LEFT || e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT)
+                && atRowEnd(e.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT ? View.FOCUS_RIGHT : View.FOCUS_LEFT)) return true;
         if (wall != null && e.getAction() == KeyEvent.ACTION_DOWN) {
             wall.pause();
             U.MAIN.removeCallbacks(resumeWall);
@@ -4276,6 +4278,20 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             v.requestFocus();
             if (appsRow.getParent() instanceof HorizontalScrollView) ((HorizontalScrollView) appsRow.getParent()).smoothScrollTo(0, 0);
         });
+    }
+
+    /**
+     * Left/Right on a Home row never leave it: at the first or last tile (or when the row has nothing further
+     * that way) the key is swallowed. Covers held keys and tiles added after the row was built, which the
+     * per-tile nextFocus ids in stopAtEdges can miss.
+     */
+    private boolean atRowEnd(int dir) {
+        View f = getCurrentFocus();
+        if (f == null || ambient) return false;
+        LinearLayout row = null;
+        for (LinearLayout r : new LinearLayout[] {cwRow, svcRow, appsRow}) if (r != null && f.getParent() == r) row = r;
+        if (row == null) return false;
+        return android.view.FocusFinder.getInstance().findNextFocus(row, f, dir) == null;
     }
 
     /** Left/Right stop at the first and last item of a row instead of jumping to another row. */
