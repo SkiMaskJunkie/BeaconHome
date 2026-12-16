@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Fewer, bigger updates
+
+**Dec 16** · beacon and its apps now update less often, with several changes at once
+
+- New builds are tried out first and reach everyone together, so Update beacon and the app rows offer updates less often
+- Applies to beacon, Nuvio Beacon, Live TV and SmartTube beacon
+
 ## Up goes to the beacon menu
 
 **Dec 16** · Up from the top row of Home now goes to the beacon menu, not the nearest button on the right
