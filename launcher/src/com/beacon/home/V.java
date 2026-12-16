@@ -56,9 +56,6 @@ final class V {
             {"gilded", "Gilded", "#0F1116", "#F2C94C"},
     };
 
-    /** Watch progress (Continue watching bars and rings, the hero bar): one fixed silver, whatever the accent. */
-    static final int PROGRESS = 0xFFC4CAD4;
-
     static int themeAccent = 0xFFFFA45C;
     /** Accent picked from the current artwork (null = theme accent). */
     static Integer artAccent;
@@ -225,6 +222,25 @@ final class V {
         Glow g = new Glow(radiusDp, surface == 1 ? 0f : 0.14f);
         g.base.setColor(surfaceFill);
         return g;
+    }
+
+    /**
+     * Watch progress fill (Continue watching bars, the hero bar): a rounded bar that paints in the accent as it is
+     * at draw time, so every bar follows the theme colour (and its fades) without being rebuilt.
+     */
+    static final class AccentBar extends android.graphics.drawable.Drawable {
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF rect = new android.graphics.RectF();
+        private final float r;
+        AccentBar(float radiusDp) { r = dpf(radiusDp); }
+        @Override public void draw(android.graphics.Canvas c) {
+            p.setColor(accent());
+            rect.set(getBounds());
+            c.drawRoundRect(rect, r, r, p);
+        }
+        @Override public void setAlpha(int a) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
     }
 
     /** A rounded ring with a blurred halo in the theme colour. Draws outside its bounds (parents must not clip). */

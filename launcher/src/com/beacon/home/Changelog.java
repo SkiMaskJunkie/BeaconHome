@@ -34,9 +34,9 @@ final class Changelog {
     static final Entry[] ENTRIES = {
             new Entry("Rows stay put", "Dec 16", "Holding left or right on a Home row now stops at the end of that row", null,
                     Icon.GRID4, "Focus no longer jumps into the row above or below when you reach the first or last tile"),
-            new Entry("Steady progress bars", "Dec 16", "Continue watching progress now always shows in one soft silver", null,
-                    Icon.PLAY, "Progress bars and rings no longer change colour with the artwork, so every card matches",
-                    Icon.EYE, "The progress bar above the row uses the same colour"),
+            new Entry("Matching progress bars", "Dec 16", "Continue watching progress now always shows in the current theme colour", null,
+                    Icon.PLAY, "Every progress bar and ring changes together when the colour changes, so the cards always match",
+                    Icon.EYE, "The progress bar above the row matches them too"),
             new Entry("A tidier menu", "Dec 16", "The beacon menu now has six short pages, each about one thing", null,
                     Icon.GRID4, "New Home rows page: Continue watching (its look and which apps it shows, together), Streaming row, Dock style, Weather",
                     Icon.MOON, "Screensaver has its own page again, and Nuvio app, profile settings and badges sit on a new Nuvio page",

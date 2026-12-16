@@ -3303,7 +3303,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             FrameLayout bar = new FrameLayout(this);
             bar.setBackground(V.shape(0x59FFFFFF, 2, 0));
             View fill = new View(this);
-            fill.setBackground(V.shape(V.PROGRESS, 2, 0));
+            fill.setBackground(new V.AccentBar(2));
             fill.setPivotX(0);
             fill.setScaleX(it.progress());
             bar.addView(fill, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
@@ -3722,7 +3722,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout track = new FrameLayout(this);
         track.setBackground(V.shape(0x40FFFFFF, 2, 0));
         heroProgFill = new View(this);
-        heroProgFill.setBackground(V.shape(V.PROGRESS, 2, 0));
+        heroProgFill.setBackground(new V.AccentBar(2));
         heroProgFill.setPivotX(0);
         track.addView(heroProgFill, new FrameLayout.LayoutParams(V.dp(120), U.MATCH));
         heroProgRow.addView(track, new LinearLayout.LayoutParams(V.dp(120), V.dp(2.5f)));
@@ -4399,7 +4399,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 FrameLayout bar = new FrameLayout(this);
                 bar.setBackground(V.shape(0x59FFFFFF, 2, 0));
                 View fill = new View(this);
-                fill.setBackground(V.shape(V.PROGRESS, 2, 0));
+                fill.setBackground(new V.AccentBar(2));
                 fill.setPivotX(0);
                 fill.setScaleX(it.progress());
                 bar.addView(fill, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
@@ -4667,13 +4667,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             this.frac = frac;
             float w = V.dpf(2.5f);
             track.setStyle(android.graphics.Paint.Style.STROKE); track.setStrokeWidth(w); track.setColor(0x3CFFFFFF);
-            arc.setStyle(android.graphics.Paint.Style.STROKE); arc.setStrokeWidth(w); arc.setColor(V.PROGRESS);
+            arc.setStyle(android.graphics.Paint.Style.STROKE); arc.setStrokeWidth(w);
             arc.setStrokeCap(android.graphics.Paint.Cap.ROUND);
         }
         @Override protected void onDraw(android.graphics.Canvas c) {
             float in = V.dpf(2.5f);
             box.set(in, in, getWidth() - in, getHeight() - in);
             c.drawOval(box, track);
+            arc.setColor(V.accent());   // the accent as it is now, so rings follow the theme colour and its fades
             if (frac > 0) c.drawArc(box, -90, 360f * frac, false, arc);
         }
     }
