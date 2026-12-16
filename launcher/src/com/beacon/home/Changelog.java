@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Steady progress bars", "Dec 16", "Continue watching progress now always shows in one warm ivory", null,
+                    Icon.PLAY, "Progress bars and rings no longer change colour with the artwork, so every card matches",
+                    Icon.EYE, "The progress bar above the row uses the same colour"),
             new Entry("A tidier menu", "Dec 16", "The beacon menu now has six short pages, each about one thing", null,
                     Icon.GRID4, "New Home rows page: Continue watching (its look and which apps it shows, together), Streaming row, Dock style, Weather",
                     Icon.MOON, "Screensaver has its own page again, and Nuvio app, profile settings and badges sit on a new Nuvio page",

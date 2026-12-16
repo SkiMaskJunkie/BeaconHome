@@ -3301,7 +3301,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             FrameLayout bar = new FrameLayout(this);
             bar.setBackground(V.shape(0x59FFFFFF, 2, 0));
             View fill = new View(this);
-            fill.setBackground(V.shape(V.accent(), 2, 0));
+            fill.setBackground(V.shape(V.PROGRESS, 2, 0));
             fill.setPivotX(0);
             fill.setScaleX(it.progress());
             bar.addView(fill, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
@@ -3516,7 +3516,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (shade != null) shade.set(V.BG, null);
         if (heroLabel != null) heroLabel.setTextColor(V.accent());
         paintCwHead(V.accent());
-        if (heroProgFill != null) heroProgFill.setBackground(V.shape(V.accent(), 2, 0));
         redrawAll(root);
         if (menuOpen && menuHost != null) { // rebuild the open menu in the new colours, swapping it in the same frame
             ui.removeView(menuHost);
@@ -3721,7 +3720,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout track = new FrameLayout(this);
         track.setBackground(V.shape(0x40FFFFFF, 2, 0));
         heroProgFill = new View(this);
-        heroProgFill.setBackground(V.shape(V.accent(), 2, 0));
+        heroProgFill.setBackground(V.shape(V.PROGRESS, 2, 0));
         heroProgFill.setPivotX(0);
         track.addView(heroProgFill, new FrameLayout.LayoutParams(V.dp(120), U.MATCH));
         heroProgRow.addView(track, new LinearLayout.LayoutParams(V.dp(120), V.dp(2.5f)));
@@ -3973,7 +3972,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final int to = raw == null ? V.themeAccent : ArtColor.asAccent(raw);
         final Integer target = raw == null ? null : to;
         shade.set(V.BG, raw == null ? null : ArtColor.asGlow(raw));
-        if (from == to) { V.artAccent = target; Ui.accent = V.accent(); heroLabel.setTextColor(V.accent()); paintCwHead(V.accent()); heroProgFill.setBackground(V.shape(V.accent(), 2, 0)); redrawAll(root); return; }
+        if (from == to) { V.artAccent = target; Ui.accent = V.accent(); heroLabel.setTextColor(V.accent()); paintCwHead(V.accent()); redrawAll(root); return; }
         final android.animation.ArgbEvaluator ev = new android.animation.ArgbEvaluator();
         accentFade = android.animation.ValueAnimator.ofFloat(0f, 1f);
         accentFade.setDuration(260);
@@ -3981,7 +3980,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             V.artAccent = (Integer) ev.evaluate(a.getAnimatedFraction(), from, to);
             heroLabel.setTextColor(V.artAccent);
             paintCwHead(V.artAccent);
-            heroProgFill.setBackground(V.shape(V.artAccent, 2, 0));
             Ui.accent = V.artAccent;
             redrawAll(root);
         });
@@ -4385,7 +4383,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 FrameLayout bar = new FrameLayout(this);
                 bar.setBackground(V.shape(0x59FFFFFF, 2, 0));
                 View fill = new View(this);
-                fill.setBackground(V.shape(V.accent(), 2, 0));
+                fill.setBackground(V.shape(V.PROGRESS, 2, 0));
                 fill.setPivotX(0);
                 fill.setScaleX(it.progress());
                 bar.addView(fill, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
@@ -4653,7 +4651,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             this.frac = frac;
             float w = V.dpf(2.5f);
             track.setStyle(android.graphics.Paint.Style.STROKE); track.setStrokeWidth(w); track.setColor(0x3CFFFFFF);
-            arc.setStyle(android.graphics.Paint.Style.STROKE); arc.setStrokeWidth(w); arc.setColor(V.accent());
+            arc.setStyle(android.graphics.Paint.Style.STROKE); arc.setStrokeWidth(w); arc.setColor(V.PROGRESS);
             arc.setStrokeCap(android.graphics.Paint.Cap.ROUND);
         }
         @Override protected void onDraw(android.graphics.Canvas c) {
