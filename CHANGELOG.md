@@ -6,7 +6,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 
 ## Steady progress bars
 
-**Dec 16** · Continue watching progress now always shows in one warm ivory
+**Dec 16** · Continue watching progress now always shows in one soft silver
 
 - Progress bars and rings no longer change colour with the artwork, so every card matches
 - The progress bar above the row uses the same colour
