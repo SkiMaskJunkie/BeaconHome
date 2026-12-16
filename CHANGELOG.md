@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Up goes to the beacon menu
+
+**Dec 16** · Up from the top row of Home now goes to the beacon menu, not the nearest button on the right
+
+- Pressing Up far along Continue watching no longer lands on the profile or settings buttons
+- If you last came down from another top button, Up takes you back to that one
+
 ## Sharper app banners
 
 **Dec 15** · App banners on the dock and in All apps look crisp, not jagged
