@@ -427,4 +427,12 @@
     <string name="input_component">Component</string>
     <string name="input_composite">Composite</string>
     <string name="input_app">Channels app</string>
+    <string name="page_rows">Home rows</string>
+    <string name="page_nuvio">Nuvio</string>
+    <string name="page_apps">Updates &amp; apps</string>
+    <string name="get_apps">Get apps</string>
+    <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="whats_new">What\'s new</string>
+    <string name="sounds">Sounds</string>
+    <string name="hidden_apps">Hidden apps</string>
 </resources>

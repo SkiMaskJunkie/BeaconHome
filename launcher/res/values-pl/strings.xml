@@ -420,4 +420,12 @@
     <string name="input_component">Komponentowe</string>
     <string name="input_composite">Kompozytowe</string>
     <string name="input_app">Aplikacja z kanałami</string>
+    <string name="page_rows">Rzędy ekranu głównego</string>
+    <string name="page_nuvio">Nuvio</string>
+    <string name="page_apps">Aktualizacje i aplikacje</string>
+    <string name="get_apps">Pobierz aplikacje</string>
+    <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="whats_new">Co nowego</string>
+    <string name="sounds">Dźwięki</string>
+    <string name="hidden_apps">Ukryte aplikacje</string>
 </resources>

@@ -429,4 +429,12 @@
     <string name="input_component">Компонентный</string>
     <string name="input_composite">Композитный</string>
     <string name="input_app">Приложение каналов</string>
+    <string name="page_rows">Строки главного экрана</string>
+    <string name="page_nuvio">Nuvio</string>
+    <string name="page_apps">Обновления и приложения</string>
+    <string name="get_apps">Скачать приложения</string>
+    <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="whats_new">Что нового</string>
+    <string name="sounds">Звуки</string>
+    <string name="hidden_apps">Скрытые приложения</string>
 </resources>

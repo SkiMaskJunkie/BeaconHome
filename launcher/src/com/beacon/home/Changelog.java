@@ -32,6 +32,11 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("A tidier menu", "Dec 16", "The beacon menu now has six short pages, each about one thing", null,
+                    Icon.GRID4, "New Home rows page: Continue watching (its look and which apps it shows, together), Streaming row, Dock style, Weather",
+                    Icon.MOON, "Screensaver has its own page again, and Nuvio app, profile settings and badges sit on a new Nuvio page",
+                    Icon.SPEAKER, "Sounds moved into System, and every download is under Updates & apps > Get apps",
+                    Icon.INFO, "The changelog moved to its own What's new page, and each page's line in the menu shows what it's set to now"),
             new Entry("Fewer, bigger updates", "Dec 16", "beacon and its apps now update less often, with several changes at once", null,
                     Icon.DOWNLOAD, "New builds are tried out first and reach everyone together, so Update beacon and the app rows offer updates less often",
                     Icon.CHECK, "Applies to beacon, Nuvio Beacon, Live TV and SmartTube beacon"),

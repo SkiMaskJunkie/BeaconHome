@@ -1650,7 +1650,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private ScrollView menuScroll;
     private int menuMaxH;
-    private String menuPage; // null = the hub; otherwise "look", "sound", "features", "system" or "updates"
+    private String menuPage; // null = the hub; otherwise "look", "rows", "ss", "nuvio", "system", "updates" or "news" (What's new)
     private View menuFirst;
     /** Rows that can be selected again by name: the hub's page rows (so Back lands on the page you left) and a few others. */
     private final java.util.Map<String, View> menuKeyed = new java.util.HashMap<>();
@@ -2590,10 +2590,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Back inside the menu: closes an open section (Features, Youtube no-ads) first, otherwise returns to the hub on the page's row. */
     private void menuBack() {
-        if (("features".equals(menuPage) || "updates".equals(menuPage)) && openSection != null) {
+        if (("rows".equals(menuPage) || "system".equals(menuPage) || "updates".equals(menuPage)) && openSection != null) {
             Runnable tg = sectionToggles.get(openSection);
             if (tg != null) { tg.run(); return; }
         }
+        if ("news".equals(menuPage)) { menuFocusKey = "news"; openMenuPage("updates"); return; }
         menuFocusKey = menuPage;
         openMenuPage(null);
     }
@@ -2646,6 +2647,68 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private String ssSub() {
         int mins = prefs.getInt(U.P_AMBIENT_MIN, 3);
         return t(R.string.hub_ss_sub, mins == 0 ? t(R.string.off) : t(R.string.after_min, mins));
+    }
+
+    private String capWord(String s) {
+        java.util.Locale loc = getResources().getConfiguration().locale;
+        String a = s.toLowerCase(loc);
+        return a.isEmpty() ? a : a.substring(0, 1).toUpperCase(loc) + a.substring(1);
+    }
+
+    /** Hub line for Appearance: surface · focus · theme colours, as set now. */
+    private String lookSub() {
+        String[] surf = {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_slate)};
+        String mode = V.themeMode(this);
+        int th = 1;
+        for (int i = 0; i < THEME_MODES.length; i++) if (THEME_MODES[i].equals(mode)) th = i;
+        String[] themes = {t(R.string.theme_nuvio), t(R.string.theme_art), t(R.string.theme_choose)};
+        return capWord(surf[Math.max(0, Math.min(2, prefs.getInt("surface", 0)))]) + " \u00b7 "
+                + capWord(t(prefs.getBoolean("focus_glow", true) ? R.string.focus_glow : R.string.focus_fill)) + " \u00b7 " + capWord(themes[th]);
+    }
+
+    /** Hub line for Home rows: Continue watching style · streaming row contents · dock style. */
+    private String rowsSub() {
+        return capWord(styleNames()[cwStyle()]) + " \u00b7 " + svcRowLabel() + " \u00b7 "
+                + capWord(styleNames()[Math.max(0, Math.min(2, prefs.getInt("app_style", 0)))]);
+    }
+
+    private String nuvioSub() {
+        ProfilePrefs pp = ProfilePrefs.get(this);
+        String s = nuvioLabel();
+        if (pp.hasProfile() && !TextUtils.isEmpty(cwOwner)) s += " \u00b7 " + t(pp.ownCount() > 0 ? R.string.prof_own : R.string.prof_shared);
+        return s;
+    }
+
+    private String systemSub() {
+        return L.name(this, L.code(this)) + " \u00b7 " + t(Sfx.isEnabled() ? R.string.nav_sounds_on : R.string.nav_sounds_off);
+    }
+
+    /** Updates & apps > Get apps: Nuvio Beacon, Nuvio Beacon + IPTV, Live TV, then SmartTube and TizenTube. */
+    private void addGetAppsRows(LinearLayout into) {
+        if (!nbBusy) nbState = t(R.string.nb_sub);
+        LinearLayout nb = menuButton(Icon.DOWNLOAD, t(R.string.nb_download), nbState, this::downloadNuvioBeacon);
+        nbSub = (TextView) ((LinearLayout) nb.getChildAt(1)).getChildAt(1);
+        final TextView nbMark = V.text(this, NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
+        trail(nb, nbMark, U.WRAP, U.WRAP);
+        menuRefreshers.add(() -> nbMark.setText(NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : ""));
+        into.addView(nb, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        if (!nbiBusy) nbiState = t(R.string.nbi_sub);
+        LinearLayout nbi = menuButton(Icon.DOWNLOAD, t(R.string.nbi_download), nbiState, this::downloadNuvioBeaconIptv);
+        nbiSub = (TextView) ((LinearLayout) nbi.getChildAt(1)).getChildAt(1);
+        final TextView nbiMark = V.text(this, NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
+        trail(nbi, nbiMark, U.WRAP, U.WRAP);
+        menuRefreshers.add(() -> nbiMark.setText(NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : ""));
+        into.addView(nbi, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        LinearLayout lt = menuButton(Icon.DOWNLOAD, t(R.string.lt_download), ltBusy ? ltState : t(R.string.lt_sub), this::downloadLiveTv);
+        ltTitle = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(0);
+        ltSub = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(1);
+        ltMark = V.text(this, "", 10, 800, V.TEXT);
+        trail(lt, ltMark, U.WRAP, U.WRAP);
+        refreshLiveTvRow();
+        menuRefreshers.add(this::refreshLiveTvRow);
+        into.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(menuLabel(t(R.string.yt_title)));
+        addYoutubeRows(into);
     }
 
     private String wxSub() {
@@ -2725,7 +2788,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildMenuPage(String page) {
         if (menuPanel == null) return;
-        if (!"features".equals(page) && !"updates".equals(page)) openSection = null;
+        if (!"rows".equals(page) && !"system".equals(page) && !"updates".equals(page)) openSection = null;
         menuPage = page;
         menuPanel.removeAllViews();
         menuFirst = null;
@@ -2733,35 +2796,35 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         changelogClosers.clear();
         menuKeyed.clear();
         sectionToggles.clear();
-        String[] titles = {"look", t(R.string.page_look), "sound", t(R.string.page_sound), "features", t(R.string.page_features), "system", t(R.string.page_system), "updates", t(R.string.page_updates)};
+        String[] titles = {"look", t(R.string.page_look), "rows", t(R.string.page_rows), "ss", t(R.string.page_screensaver), "nuvio", t(R.string.page_nuvio),
+                "system", t(R.string.page_system), "updates", t(R.string.page_apps), "news", t(R.string.whats_new)};
         String title = "beacon";
         for (int i = 0; i < titles.length; i += 2) if (titles[i].equals(page)) title = titles[i + 1];
         menuPanel.addView(V.text(this, title, 24, 800, V.TEXT));
         menuPanel.addView(V.dim(V.caps(this, page == null ? t(R.string.homescreen_settings) : "beacon", 9, V.TEXT), 0.55f), lp(U.WRAP, U.WRAP, 0, 2, 0, 14));
 
         if (page == null) {
-            addHubRow("look", Icon.SLIDERS, t(R.string.page_look), t(R.string.hub_look_sub), 8);
-            addHubRow("sound", Icon.SPEAKER, t(R.string.page_sound), t(R.string.hub_sound_sub, t(Sfx.isEnabled() ? R.string.nav_sounds_on : R.string.nav_sounds_off)), 8);
-            addHubRow("features", Icon.GRID4, t(R.string.page_features), t(R.string.hub_features_sub), 8);
-            addHubRow("system", Icon.GEAR, t(R.string.page_system), t(R.string.hub_system_sub), 8);
-            addHubRow("updates", Icon.CHECK, t(R.string.page_updates), t(Updater.pending(this) ? R.string.hub_updates_pending : R.string.hub_updates_sub), 14);
+            // Six pages, one subject each; the line under each says what it's set to now
+            addHubRow("look", Icon.SLIDERS, t(R.string.page_look), lookSub(), 8);
+            addHubRow("rows", Icon.GRID4, t(R.string.page_rows), rowsSub(), 8);
+            addHubRow("ss", Icon.MOON, t(R.string.page_screensaver), ssSub(), 8);
+            addHubRow("nuvio", Icon.NUVIO, t(R.string.page_nuvio), nuvioSub(), 8);
+            addHubRow("system", Icon.GEAR, t(R.string.page_system), systemSub(), 8);
+            addHubRow("updates", Icon.DOWNLOAD, t(R.string.page_apps), Updater.pending(this) ? t(R.string.hub_updates_pending) : t(R.string.version_x, versionName()), 14);
             menuFirst = menuKeyed.get("look");
-            menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  \u00b7  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
+            menuPanel.addView(V.dim(V.text(this, "beacon " + versionName() + "  ·  " + t(R.string.ad_free), 9, 500, V.TEXT), 0.5f), lp(U.WRAP, U.WRAP, 4, 0, 0, 12));
             menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back_to_close), null, this::closeMenu), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
             return;
         }
 
         if ("look".equals(page)) {
+            // Only how beacon looks; the theme colours still peek out half hidden above their row
             View themeBlock = buildThemeColors();
             menuPanel.addView(themeBlock, lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             menuFirst = menuFocusDot ? selectedThemeDot() : themeOption;
             menuFocusDot = false;
             menuPanel.addView(focusStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(surfaceToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(appStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            // Continue watching opens in place: Style (Pills / Circles / Cards), Titles (Text / White logo / Color logo), Animations
-            menuPanel.addView(section("cw", Icon.BEACON, t(R.string.cw), this::cwSub, this::addCwRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
-            if ("cw".equals(openSection) && menuKeyed.get("cw") != null) menuFirst = menuKeyed.get("cw");
             final int[] edges = {48, 64, 80};
             View edgeRow = cycleRow(Icon.SLIDERS, t(R.string.edge_margin), new String[] {t(R.string.size_small), t(R.string.size_medium), t(R.string.size_large)}, () -> {
                 int v = Math.min(80, prefs.getInt("edge", 48));
@@ -2769,87 +2832,79 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 return 0;
             }, i -> prefs.edit().putInt("edge", edges[i]).apply(), true);
             menuPanel.addView(edgeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
-        } else if ("features".equals(page)) {
-            menuPanel.addView(section("ss", Icon.MOON, t(R.string.page_screensaver), this::ssSub, this::addScreensaverRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
-            menuFirst = menuKeyed.get("ss");
-            menuPanel.addView(section("wx", Icon.SUN, t(R.string.page_weather), this::wxSub, this::addWeatherRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+        } else if ("rows".equals(page)) {
+            // Home's rows top to bottom. Continue watching holds its look and its sources together.
+            menuPanel.addView(section("cw", Icon.PLAY, t(R.string.cw), this::cwSub, into -> {
+                addCwRows(into);
+                into.addView(new View(this), lp(U.MATCH, V.dp(8), 0, 0, 0, 0));
+                addCwSourceRows(into);
+            }), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            menuFirst = menuKeyed.get("cw");
+            menuPanel.addView(section("svcrow", Icon.EYE, t(R.string.svc_row), this::svcRowSub, this::addSvcRowRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            menuPanel.addView(appStyleToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(section("wx", Icon.SUN, t(R.string.page_weather), this::wxSub, this::addWeatherRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
+            if (openSection != null && menuKeyed.get(openSection) != null) menuFirst = menuKeyed.get(openSection);
+        } else if ("ss".equals(page)) {
+            LinearLayout ss = U.col(this);
+            addScreensaverRows(ss);
+            menuPanel.addView(ss, lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
+            menuFirst = ss.getChildAt(0);
+        } else if ("nuvio".equals(page)) {
+            menuFirst = valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio);
+            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            if (ProfilePrefs.get(this).hasProfile() && !TextUtils.isEmpty(cwOwner))
+                menuPanel.addView(profileSettingsRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             // Nuvio Beacon shows beacon's Slate badges on streams when a profile has no badge link of its own
             menuPanel.addView(toggleButton(Icon.NUVIO, t(R.string.beacon_badges), t(R.string.beacon_badges_sub), NuvioProfiles.P_BADGES, true),
-                    lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            // Continue watching sources: Nuvio only, or the chosen apps in priority order (Apps opens their list)
-            menuPanel.addView(section("cwsrc", Icon.PLAY, t(R.string.cw_row), this::cwSrcSub, this::addCwSourceRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
-            if ("cwsrc".equals(openSection) && menuFocusKey == null && menuKeyed.get("cwsrc") != null) menuFirst = menuKeyed.get("cwsrc");
-            // Streaming row opens in place: Contents (Off / Streaming services / a collection), then Wallpaper art
-            menuPanel.addView(section("svcrow", Icon.EYE, t(R.string.svc_row), this::svcRowSub, this::addSvcRowRows), lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
-            if (openSection != null && menuKeyed.get(openSection) != null) menuFirst = menuKeyed.get(openSection);
-        } else if ("sound".equals(page)) {
-            menuFirst = soundToggle();
-            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            volumeRow = buildVolumeRow();
-            volumeRow.setAlpha(Sfx.isEnabled() ? 1f : 0.45f);
-            menuPanel.addView(volumeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+                    lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         } else if ("system".equals(page)) {
-            if (ProfilePrefs.get(this).hasProfile() && !TextUtils.isEmpty(cwOwner)) {
-                menuFirst = profileSettingsRow();
-                menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            }
-            View lowMem = toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false);
-            if (menuFirst == null) menuFirst = lowMem;
-            menuPanel.addView(lowMem, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.COMPASS, t(R.string.home_screen), () -> beaconIsHome() || HomeButtonService.helperOn(this) ? "beacon" : "Google TV", this::switchHomeScreen), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.NUVIO, t(R.string.nuvio_app), this::nuvioLabel, this::pickNuvio), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(valueRow(Icon.APPS, t(R.string.show_hidden), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
+            menuFirst = valueRow(Icon.COMPASS, t(R.string.home_screen), () -> beaconIsHome() || HomeButtonService.helperOn(this) ? "beacon" : "Google TV", this::switchHomeScreen);
+            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(languageRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(section("sounds", Icon.SPEAKER, t(R.string.sounds),
+                    () -> t(Sfx.isEnabled() ? R.string.nav_sounds_on : R.string.nav_sounds_off), into -> {
+                into.addView(soundToggle(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+                volumeRow = buildVolumeRow();
+                volumeRow.setAlpha(Sfx.isEnabled() ? 1f : 0.45f);
+                into.addView(volumeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+            }), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            View hidden = valueRow(Icon.APPS, t(R.string.hidden_apps), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
                 android.content.SharedPreferences.Editor e = prefs.edit();
                 for (String k : new ArrayList<>(prefs.getAll().keySet())) if (k.startsWith("hide_")) e.remove(k);
                 e.apply();
                 Toast.makeText(this, t(R.string.apps_back), Toast.LENGTH_SHORT).show();
-            }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            menuPanel.addView(languageRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            });
+            menuPanel.addView(hidden, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            if ("sounds".equals(openSection) && menuKeyed.get("sounds") != null) menuFirst = menuKeyed.get("sounds");
         } else if ("updates".equals(page)) {
-            menuFirst = toggleButton(Icon.CHECK, t(R.string.check_updates), Updater.P_AUTO, true);
-            menuPanel.addView(menuFirst, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             LinearLayout ur = menuButton(Icon.CHECK, t(R.string.update_beacon), updateState != null ? updateState : t(R.string.update_tap), this::checkOrInstallUpdate);
             updateSub = (TextView) ((LinearLayout) ur.getChildAt(1)).getChildAt(1);
+            menuFirst = ur;
             menuPanel.addView(ur, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            if (!nbBusy) nbState = t(R.string.nb_sub);
-            LinearLayout nb = menuButton(Icon.DOWNLOAD, t(R.string.nb_download), nbState, this::downloadNuvioBeacon);
-            nbSub = (TextView) ((LinearLayout) nb.getChildAt(1)).getChildAt(1);
-            final TextView nbMark = V.text(this, NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
-            trail(nb, nbMark, U.WRAP, U.WRAP);
-            menuRefreshers.add(() -> nbMark.setText(NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : ""));
-            menuPanel.addView(nb, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            if (!nbiBusy) nbiState = t(R.string.nbi_sub);
-            LinearLayout nbi = menuButton(Icon.DOWNLOAD, t(R.string.nbi_download), nbiState, this::downloadNuvioBeaconIptv);
-            nbiSub = (TextView) ((LinearLayout) nbi.getChildAt(1)).getChildAt(1);
-            final TextView nbiMark = V.text(this, NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
-            trail(nbi, nbiMark, U.WRAP, U.WRAP);
-            menuRefreshers.add(() -> nbiMark.setText(NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : ""));
-            menuPanel.addView(nbi, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-            LinearLayout lt = menuButton(Icon.DOWNLOAD, t(R.string.lt_download), ltBusy ? ltState : t(R.string.lt_sub), this::downloadLiveTv);
-            ltTitle = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(0);
-            ltSub = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(1);
-            ltMark = V.text(this, "", 10, 800, V.TEXT);
-            trail(lt, ltMark, U.WRAP, U.WRAP);
-            refreshLiveTvRow();
-            menuRefreshers.add(this::refreshLiveTvRow);
-            menuPanel.addView(lt, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(toggleButton(Icon.CHECK, t(R.string.check_updates), Updater.P_AUTO, true), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            // Every download in one section: Nuvio Beacon, + IPTV, Live TV, then the YouTube apps
+            menuPanel.addView(section("apps", Icon.DOWNLOAD, t(R.string.get_apps), () -> t(R.string.get_apps_sub), this::addGetAppsRows),
+                    lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             checkLiveTvUpdate(false);
-            // Youtube no-ads: one row that opens in place to show the SmartTube and TizenTube downloads
-            menuPanel.addView(section("yt", Icon.DOWNLOAD, t(R.string.yt_title), () -> t(R.string.yt_sub), this::addYoutubeRows),
-                    lp(U.MATCH, U.WRAP, 0, 0, 0, 14));
-            if ("yt".equals(openSection) && menuKeyed.get("yt") != null) menuFirst = menuKeyed.get("yt");
             checkSmartTubeUpdate(false);
             checkTizenTubeUpdate(false);
-            menuPanel.addView(menuLabel(t(R.string.changelog)));
+            View news = hubRow(Icon.INFO, t(R.string.whats_new), Changelog.ENTRIES.length > 0 ? Changelog.ENTRIES[0].title + " · " + Changelog.ENTRIES[0].date : null,
+                    () -> openMenuPage("news"));
+            menuKeyed.put("news", news);
+            menuPanel.addView(news, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            if ("apps".equals(openSection) && menuKeyed.get("apps") != null) menuFirst = menuKeyed.get("apps");
+        } else if ("news".equals(page)) {
             // The latest 10 updates, then a QR code to the full list on GitHub (CHANGELOG.md, built from Changelog.java)
-            for (int i = 0; i < Math.min(Changelog.SHOWN, Changelog.ENTRIES.length); i++)
-                menuPanel.addView(changelogEntry(Changelog.ENTRIES[i]), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            for (int i = 0; i < Math.min(Changelog.SHOWN, Changelog.ENTRIES.length); i++) {
+                View e = changelogEntry(Changelog.ENTRIES[i]);
+                if (menuFirst == null) menuFirst = e;
+                menuPanel.addView(e, lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            }
             View full = changelogQr();
             if (full != null) menuPanel.addView(full, lp(U.MATCH, U.WRAP, 0, 6, 0, 0));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));
-            final LinearLayout about = menuButton(Icon.INFO, t(R.string.about), aboutSub(), this::aboutPressed);
-            aboutSub = (TextView) ((LinearLayout) about.getChildAt(1)).getChildAt(1);
-            menuPanel.addView(about, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            menuPanel.addView(menuButton(Icon.INFO, t(R.string.about), t(R.string.version_x, versionName()) + "  ·  " + t(R.string.ad_free), () -> {}), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         }
         menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back), null, this::menuBack), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
     }

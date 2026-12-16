@@ -414,4 +414,12 @@
     <string name="input_component">Komponen</string>
     <string name="input_composite">Komposit</string>
     <string name="input_app">Aplikasi saluran</string>
+    <string name="page_rows">Baris beranda</string>
+    <string name="page_nuvio">Nuvio</string>
+    <string name="page_apps">Pembaruan &amp; aplikasi</string>
+    <string name="get_apps">Dapatkan aplikasi</string>
+    <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="whats_new">Yang baru</string>
+    <string name="sounds">Suara</string>
+    <string name="hidden_apps">Aplikasi tersembunyi</string>
 </resources>

@@ -416,4 +416,12 @@
     <string name="input_component">कंपोनेंट</string>
     <string name="input_composite">कंपोज़िट</string>
     <string name="input_app">चैनल ऐप</string>
+    <string name="page_rows">होम पंक्तियाँ</string>
+    <string name="page_nuvio">Nuvio</string>
+    <string name="page_apps">अपडेट और ऐप्स</string>
+    <string name="get_apps">ऐप्स पाएँ</string>
+    <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="whats_new">नया क्या है</string>
+    <string name="sounds">ध्वनियाँ</string>
+    <string name="hidden_apps">छिपे हुए ऐप्स</string>
 </resources>

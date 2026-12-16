@@ -416,4 +416,12 @@
     <string name="input_component">Komponent</string>
     <string name="input_composite">Kompozit</string>
     <string name="input_app">Kanal uygulaması</string>
+    <string name="page_rows">Ana ekran satırları</string>
+    <string name="page_nuvio">Nuvio</string>
+    <string name="page_apps">Güncellemeler ve uygulamalar</string>
+    <string name="get_apps">Uygulama edin</string>
+    <string name="get_apps_sub">Nuvio Beacon, IPTV, Live TV, YouTube</string>
+    <string name="whats_new">Yenilikler</string>
+    <string name="sounds">Sesler</string>
+    <string name="hidden_apps">Gizli uygulamalar</string>
 </resources>
