@@ -118,6 +118,63 @@ final class Apps {
         map.put(pkg, a);
     }
 
+    /** Smoothly shrunk banners, by app + card size, so redrawing a row doesn't shrink them again. */
+    private static final android.util.LruCache<String, Bitmap> SMALL = new android.util.LruCache<String, Bitmap>(6 * 1024 * 1024) {
+        @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
+    };
+
+    /**
+     * The app's TV banner shrunk to exactly w x h pixels (centre-cropped), for a card of that size.
+     * Apps often ship banners 3-4x bigger than a card (SmartTube 640x360, Live TV 960x540); the GPU then
+     * skips pixels when it shrinks them, so thin lines and text look jagged next to a banner that's
+     * already near card size (Nuvio Beacon's 320x180). Halving step by step averages every pixel instead.
+     */
+    static Drawable bannerFor(Context c, App a, int w, int h) {
+        Drawable d = a.banner;
+        if (d == null || w <= 0 || h <= 0) return d;
+        // A little bigger than the card, so the focused card (scaled up ~8%) stays sharp too.
+        w = Math.round(w * 1.1f); h = Math.round(h * 1.1f);
+        String key = a.pkg + "@" + w + "x" + h + "#" + System.identityHashCode(d);
+        Bitmap out = SMALL.get(key);
+        if (out == null) {
+            try { out = shrink(d, w, h); } catch (Throwable e) { return d; }
+            if (out == null) return d;
+            SMALL.put(key, out);
+        }
+        return new android.graphics.drawable.BitmapDrawable(c.getResources(), out);
+    }
+
+    private static Bitmap shrink(Drawable d, int w, int h) {
+        int iw = d.getIntrinsicWidth(), ih = d.getIntrinsicHeight();
+        if (iw <= 0 || ih <= 0) return null;
+        // Too small to need it: the card scales it up anyway.
+        if (iw <= w * 1.25f && ih <= h * 1.25f) return null;
+        Bitmap src;
+        if (d instanceof android.graphics.drawable.BitmapDrawable && ((android.graphics.drawable.BitmapDrawable) d).getBitmap() != null) {
+            src = ((android.graphics.drawable.BitmapDrawable) d).getBitmap();
+        } else {
+            src = Bitmap.createBitmap(iw, ih, Bitmap.Config.ARGB_8888);
+            Canvas cv = new Canvas(src);
+            d.setBounds(0, 0, iw, ih);
+            d.draw(cv);
+        }
+        if (src.getConfig() == Bitmap.Config.HARDWARE) src = src.copy(Bitmap.Config.ARGB_8888, false);
+        // Centre crop to the card's shape first, like CENTER_CROP would.
+        int sw = src.getWidth(), sh = src.getHeight();
+        int cw = sw, ch = sh;
+        if ((long) sw * h > (long) sh * w) cw = Math.round(sh * (float) w / h); else ch = Math.round(sw * (float) h / w);
+        Bitmap cur = (cw == sw && ch == sh) ? src : Bitmap.createBitmap(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch);
+        // Halve while still at least twice the target: each step averages 2x2 pixels.
+        while (cur.getWidth() >= w * 2 && cur.getHeight() >= h * 2) {
+            Bitmap next = Bitmap.createScaledBitmap(cur, cur.getWidth() / 2, cur.getHeight() / 2, true);
+            if (cur != src && cur != next) cur.recycle();
+            cur = next;
+        }
+        Bitmap fin = Bitmap.createScaledBitmap(cur, w, h, true);
+        if (cur != src && cur != fin) cur.recycle();
+        return fin;
+    }
+
     static String guess(ApplicationInfo ai, String pkg) {
         String k = KNOWN.get(pkg);
         if (k != null) return k;

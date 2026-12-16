@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Sharper app banners", "Dec 15", "App banners on the dock and in All apps look crisp, not jagged", null,
+                    Icon.APPS, "Big banners like SmartTube beacon's and Live TV's are now shrunk smoothly to the card's size",
+                    Icon.CHECK, "They now look as sharp as Nuvio Beacon's"),
             new Entry("Live TV only with streaming services", "Dec 15", "The Live TV tile now shows in the streaming row only when Contents is set to Streaming services", null,
                     Icon.APPS, "An app's Home screen row, like SmartTube's, and Nuvio collections now fill the row on their own",
                     Icon.CHECK, "Pick Streaming services again and Live TV is back in its usual place"),

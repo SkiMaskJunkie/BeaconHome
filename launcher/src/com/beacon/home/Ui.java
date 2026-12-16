@@ -67,7 +67,7 @@ final class Ui {
         if (a.banner != null) {
             ImageView iv = new ImageView(c);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            iv.setImageDrawable(a.banner);
+            iv.setImageDrawable(Apps.bannerFor(c, a, w, h));
             card.setBackgroundColor(0xFF15171C);
             card.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         } else {

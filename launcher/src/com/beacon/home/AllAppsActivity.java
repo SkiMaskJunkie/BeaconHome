@@ -173,7 +173,7 @@ public class AllAppsActivity extends Activity {
         if (a.banner != null) {
             t.setBackgroundColor(0xFF1A1C22);
             ImageView iv = V.image(this, ImageView.ScaleType.CENTER_CROP);
-            iv.setImageDrawable(a.banner);
+            iv.setImageDrawable(Apps.bannerFor(this, a, w, h));
             t.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         } else {
             t.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
