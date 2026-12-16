@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Sharper app banners
+
+**Dec 15** · App banners on the dock and in All apps look crisp, not jagged
+
+- Big banners like SmartTube beacon's and Live TV's are now shrunk smoothly to the card's size
+- They now look as sharp as Nuvio Beacon's
+
 ## Live TV only with streaming services
 
 **Dec 15** · The Live TV tile now shows in the streaming row only when Contents is set to Streaming services
