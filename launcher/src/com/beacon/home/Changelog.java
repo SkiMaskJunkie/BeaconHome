@@ -32,7 +32,7 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
-            new Entry("Steady progress bars", "Dec 16", "Continue watching progress now always shows in one warm ivory", null,
+            new Entry("Steady progress bars", "Dec 16", "Continue watching progress now always shows in one soft silver", null,
                     Icon.PLAY, "Progress bars and rings no longer change colour with the artwork, so every card matches",
                     Icon.EYE, "The progress bar above the row uses the same colour"),
             new Entry("A tidier menu", "Dec 16", "The beacon menu now has six short pages, each about one thing", null,

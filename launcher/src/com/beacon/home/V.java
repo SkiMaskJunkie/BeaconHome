@@ -56,8 +56,8 @@ final class V {
             {"gilded", "Gilded", "#0F1116", "#F2C94C"},
     };
 
-    /** Watch progress (Continue watching bars and rings, the hero bar): one fixed warm ivory, whatever the accent. */
-    static final int PROGRESS = 0xFFF0E2C8;
+    /** Watch progress (Continue watching bars and rings, the hero bar): one fixed silver, whatever the accent. */
+    static final int PROGRESS = 0xFFC4CAD4;
 
     static int themeAccent = 0xFFFFA45C;
     /** Accent picked from the current artwork (null = theme accent). */
