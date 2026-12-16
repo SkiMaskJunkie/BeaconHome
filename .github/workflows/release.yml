@@ -1,0 +1,32 @@
+name: Release to everyone
+
+# Turns the newest test build (a pre-release made by build-apk.yml) into the latest release, which is what
+# beacon's updater, Downloader and first installs get. Only builds made from a commit on main can be released,
+# so an unmerged branch never reaches everyone. Run it by hand (Actions > Release to everyone > Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Test build to release (leave empty for the newest one built from main)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-to-everyone
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Release the test build
+        run: bash .github/scripts/release-test-build.sh "${{ inputs.tag }}"

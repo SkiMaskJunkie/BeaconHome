@@ -277,6 +277,9 @@
     <string name="ver_select">Version %1$s · zum Suchen nach Updates auswählen</string>
     <string name="ver_uptodate">Version %1$s · aktuell</string>
     <string name="version_x">Version %1$s</string>
+    <string name="test_builds">Testversionen an</string>
+    <string name="test_builds_on">Testversionen an · beacon bietet jetzt auch Versionen an, die noch nicht für alle veröffentlicht sind</string>
+    <string name="test_builds_off">Testversionen aus · wieder die Updates, die alle bekommen</string>
     <string name="volume">Lautstärke</string>
     <string name="watch_full">▶  Im Vollbild ansehen</string>
     <string name="which_nuvio">Welche Nuvio-App?</string>

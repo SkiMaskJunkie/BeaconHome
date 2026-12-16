@@ -277,6 +277,9 @@
     <string name="ver_select">वर्शन %1$s · अपडेट देखने के लिए चुनें</string>
     <string name="ver_uptodate">वर्शन %1$s · अप-टू-डेट</string>
     <string name="version_x">वर्शन %1$s</string>
+    <string name="test_builds">टेस्ट बिल्ड चालू</string>
+    <string name="test_builds_on">टेस्ट बिल्ड चालू · beacon अब ऐसे बिल्ड भी देगा जो अभी सबके लिए जारी नहीं हुए</string>
+    <string name="test_builds_off">टेस्ट बिल्ड बंद · फिर से वही अपडेट जो सबको मिलते हैं</string>
     <string name="volume">आवाज़</string>
     <string name="watch_full">▶  पूरी स्क्रीन पर देखें</string>
     <string name="which_nuvio">कौन-सा Nuvio ऐप?</string>

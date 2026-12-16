@@ -285,6 +285,9 @@
     <string name="ver_select">Версия %1$s · выберите, чтобы проверить обновления</string>
     <string name="ver_uptodate">Версия %1$s · актуальная</string>
     <string name="version_x">Версия %1$s</string>
+    <string name="test_builds">Тестовые сборки включены</string>
+    <string name="test_builds_on">Тестовые сборки включены · beacon теперь предлагает и сборки, ещё не выпущенные для всех</string>
+    <string name="test_builds_off">Тестовые сборки выключены · снова обычные обновления для всех</string>
     <string name="volume">Громкость</string>
     <string name="watch_full">▶  Смотреть на весь экран</string>
     <string name="which_nuvio">Какое приложение Nuvio?</string>

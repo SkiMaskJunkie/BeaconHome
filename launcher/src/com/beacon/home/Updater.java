@@ -65,46 +65,36 @@ final class Updater {
             Info found = null;
             boolean ok = false;
             boolean apiAnswered = false;
+            final boolean tests = testBuilds(app);
             try {
-                HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO + "/releases/latest").openConnection();
+                // Test builds are GitHub pre-releases, which releases/latest never returns: with them on, the newest
+                // few releases are listed and the highest build number wins.
+                HttpURLConnection h = (HttpURLConnection) new URL("https://api.github.com/repos/" + REPO
+                        + (tests ? "/releases?per_page=15" : "/releases/latest")).openConnection();
                 h.setConnectTimeout(8000);
                 h.setReadTimeout(10000);
                 h.setRequestProperty("Accept", "application/vnd.github+json");
                 h.setRequestProperty("User-Agent", "beacon-updater");
                 if (h.getResponseCode() == 200) {
-                    JSONObject j = new JSONObject(readAll(h.getInputStream()));
+                    String body = readAll(h.getInputStream());
+                    JSONArray list = tests ? new JSONArray(body) : new JSONArray().put(new JSONObject(body));
                     ok = true;
                     apiAnswered = true;
-                    String notes = j.optString("body", "");
-                    JSONArray assets = j.optJSONArray("assets");
-                    JSONObject apk = null;
-                    for (int i = 0; assets != null && i < assets.length(); i++) {
-                        JSONObject a = assets.optJSONObject(i);
-                        if (a != null && a.optString("name").endsWith(".apk")) { apk = a; break; }
+                    Info best = null;
+                    for (int r = 0; r < list.length(); r++) {
+                        Info i = fromRelease(list.optJSONObject(r));
+                        if (i != null && (best == null || i.code > best.code || (i.code == best.code && i.published > best.published))) best = i;
                     }
-                    if (apk != null) {
-                        long code = 0;
-                        long published = parseDate(j.optString("published_at", ""));
-                        Matcher m = Pattern.compile("versionCode:\\s*(\\d+)").matcher(notes);
-                        if (m.find()) code = Long.parseLong(m.group(1));
-                        PackageInfo me = self(app);
+                    PackageInfo me = self(app);
+                    if (best != null && me != null) {
                         boolean newer;
-                        if (code > 0 && me != null) {
-                            newer = code > longCode(me);
+                        if (best.code > 0) {
+                            newer = best.code > longCode(me);
                         } else {
                             // no number in the notes: compare dates (with slack for the time it takes to install)
-                            newer = me != null && published > 0 && published > me.lastUpdateTime + 10 * 60 * 1000L;
+                            newer = best.published > 0 && best.published > me.lastUpdateTime + 10 * 60 * 1000L;
                         }
-                        if (newer) {
-                            Info i = new Info();
-                            i.code = code;
-                            i.published = published;
-                            i.name = j.optString("name", "latest");
-                            i.notes = notes;
-                            i.url = apk.optString("browser_download_url");
-                            i.size = apk.optLong("size");
-                            found = i;
-                        }
+                        if (newer) found = best;
                     }
                 }
                 h.disconnect();
@@ -133,6 +123,37 @@ final class Updater {
             U.MAIN.post(() -> cb.done(f, good));
         });
     }
+
+    /** A release from the API as an Info (null for drafts and releases without an APK). */
+    private static Info fromRelease(JSONObject j) {
+        if (j == null || j.optBoolean("draft")) return null;
+        String notes = j.optString("body", "");
+        JSONArray assets = j.optJSONArray("assets");
+        JSONObject apk = null;
+        for (int i = 0; assets != null && i < assets.length(); i++) {
+            JSONObject a = assets.optJSONObject(i);
+            if (a != null && a.optString("name").endsWith(".apk")) { apk = a; break; }
+        }
+        if (apk == null) return null;
+        Info i = new Info();
+        Matcher m = Pattern.compile("versionCode:\\s*(\\d+)").matcher(notes);
+        if (m.find()) i.code = Long.parseLong(m.group(1));
+        i.published = parseDate(j.optString("published_at", ""));
+        i.name = j.optString("name", "latest");
+        i.notes = notes;
+        i.url = apk.optString("browser_download_url");
+        i.size = apk.optLong("size");
+        return i;
+    }
+
+    /**
+     * Test builds: every build is first published as a GitHub pre-release, which nobody's updater offers. This hidden
+     * switch (press OK 7 times on Menu > Updates & downloads > About) makes beacon offer them, for beacon itself and
+     * for the apps it installs (Nuvio Beacon, Live TV, SmartTube beacon). Device-wide, off by default.
+     */
+    static final String P_TEST = "test_builds";
+
+    static boolean testBuilds(Context c) { return U.prefs(c).getBoolean(P_TEST, false); }
 
     /**
      * The newest release found without the API: github.com/.../releases/latest redirects to .../tag/v3.3.N, and the

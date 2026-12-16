@@ -285,6 +285,9 @@
     <string name="ver_select">Version %1$s · select to check for updates</string>
     <string name="ver_uptodate">Version %1$s · up to date</string>
     <string name="version_x">Version %1$s</string>
+    <string name="test_builds">Test builds on</string>
+    <string name="test_builds_on">Test builds on · beacon now also offers builds that haven\'t been released to everyone yet</string>
+    <string name="test_builds_off">Test builds off · back to the updates everyone gets</string>
     <string name="volume">Volume</string>
     <string name="watch_full">▶  Watch full screen</string>
     <string name="which_nuvio">Which Nuvio app?</string>

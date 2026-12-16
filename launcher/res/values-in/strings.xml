@@ -277,6 +277,9 @@
     <string name="ver_select">Versi %1$s · pilih untuk mencari pembaruan</string>
     <string name="ver_uptodate">Versi %1$s · terbaru</string>
     <string name="version_x">Versi %1$s</string>
+    <string name="test_builds">Build uji aktif</string>
+    <string name="test_builds_on">Build uji aktif · beacon kini juga menawarkan build yang belum dirilis untuk semua orang</string>
+    <string name="test_builds_off">Build uji nonaktif · kembali ke pembaruan untuk semua orang</string>
     <string name="volume">Volume</string>
     <string name="watch_full">▶  Tonton layar penuh</string>
     <string name="which_nuvio">Aplikasi Nuvio yang mana?</string>

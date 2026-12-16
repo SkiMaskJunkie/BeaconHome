@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Fewer, bigger updates", "Dec 16", "beacon and its apps now update less often, with several changes at once", null,
+                    Icon.DOWNLOAD, "New builds are tried out first and reach everyone together, so Update beacon and the app rows offer updates less often",
+                    Icon.CHECK, "Applies to beacon, Nuvio Beacon, Live TV and SmartTube beacon"),
             new Entry("Up goes to the beacon menu", "Dec 16", "Up from the top row of Home now goes to the beacon menu, not the nearest button on the right", null,
                     Icon.BEACON, "Pressing Up far along Continue watching no longer lands on the profile or settings buttons",
                     Icon.CHECK, "If you last came down from another top button, Up takes you back to that one"),

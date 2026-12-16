@@ -143,11 +143,14 @@ final class NuvioBeaconInstaller {
     /**
      * Finds the newest stable release and the APK for this device; a beta (GitHub pre-release) only when the repo has
      * no stable release with an APK for it. Nuvio Beacon publishes both channels: a first install gets the stable one,
-     * and Nuvio Beacon's own Settings > About > Update channel moves it to the beta.
+     * and Nuvio Beacon's own Settings > About > Update channel moves it to the beta. With test builds on
+     * ({@link Updater#testBuilds}), unreleased test builds count too.
      */
     static void latest(Context c, Found cb) { latest(c, NUVIO, cb); }
 
     static void latest(Context c, final Target t, Found cb) {
+        final boolean tests = Updater.testBuilds(c);
+        final String have = installed(c, t);
         U.IO.execute(() -> {
             Release r = null;
             boolean ok = false;
@@ -166,11 +169,30 @@ final class NuvioBeaconInstaller {
                     }
                     JSONArray all = new JSONArray(sb.toString());
                     ok = true;
+                    if (tests) {
+                        // Test builds (pre-releases nobody else is offered): the highest version of any release. For
+                        // Nuvio Beacon on the stable channel, only stable versions, so it doesn't jump to the beta.
+                        boolean stableOnly = t == NUVIO && !TextUtils.isEmpty(have) && !have.contains("-");
+                        for (int i = 0; i < all.length(); i++) {
+                            JSONObject rel = all.getJSONObject(i);
+                            if (rel.optBoolean("draft")) continue;
+                            String tag = rel.optString("tag_name");
+                            if (stableOnly && tag.replaceAll("^[^0-9]+", "").contains("-")) continue;
+                            JSONObject apk = pickApk(rel.optJSONArray("assets"), t.asset);
+                            if (apk == null) continue;
+                            if (r != null && !newer(tagVersion(t, tag), tagVersion(t, r.tag).replaceAll("^[^0-9]+", ""))) continue;
+                            r = new Release();
+                            r.tag = tag;
+                            r.url = apk.optString("browser_download_url");
+                            r.size = apk.optLong("size");
+                        }
+                    }
                     // First pass: stable releases only. Second pass (none found): betas too.
                     for (int i = 0; i < 2 * all.length() && r == null; i++) {
                         JSONObject rel = all.getJSONObject(i % all.length());
                         if (rel.optBoolean("draft")) continue;
                         if (i < all.length() && rel.optBoolean("prerelease")) continue;
+                        if (rel.optString("tag_name").startsWith("test-")) continue; // Nuvio Beacon's test builds
                         JSONObject apk = pickApk(rel.optJSONArray("assets"), t.asset);
                         if (apk == null) continue;
                         r = new Release();

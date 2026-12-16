@@ -277,6 +277,9 @@
     <string name="ver_select">Sürüm %1$s · güncelleme aramak için seçin</string>
     <string name="ver_uptodate">Sürüm %1$s · güncel</string>
     <string name="version_x">Sürüm %1$s</string>
+    <string name="test_builds">Test sürümleri açık</string>
+    <string name="test_builds_on">Test sürümleri açık · beacon artık herkese henüz yayınlanmamış sürümleri de sunuyor</string>
+    <string name="test_builds_off">Test sürümleri kapalı · herkesin aldığı güncellemelere dönüldü</string>
     <string name="volume">Ses düzeyi</string>
     <string name="watch_full">▶  Tam ekran izle</string>
     <string name="which_nuvio">Hangi Nuvio uygulaması?</string>

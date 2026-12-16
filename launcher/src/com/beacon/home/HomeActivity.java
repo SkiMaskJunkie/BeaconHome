@@ -2154,13 +2154,21 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** Downloads and installs Nuvio Beacon when it isn't installed yet; does nothing once it is (it updates itself). */
     private void downloadNuvioBeacon() {
-        if (nbBusy || NuvioBeaconInstaller.installed(this) != null) return;
+        // Once installed, Nuvio Beacon updates itself; with test builds on, this row also installs its test builds,
+        // which Nuvio Beacon's own updater never offers.
+        final String have = NuvioBeaconInstaller.installed(this);
+        if (nbBusy || (have != null && !Updater.testBuilds(this))) return;
         nbBusy = true;
         setNbState(t(R.string.checking_github));
         NuvioBeaconInstaller.latest(this, (r, ok) -> {
             if (!ok || r == null) {
                 nbBusy = false;
                 setNbState(t(!ok ? R.string.github_retry : R.string.no_build));
+                return;
+            }
+            if (have != null && !NuvioBeaconInstaller.newer(r.tag, have)) {
+                nbBusy = false;
+                setNbState(t(R.string.ver_uptodate, have));
                 return;
             }
             setNbState(t(R.string.downloading, 0));
@@ -2497,6 +2505,37 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return box;
     }
 
+    private TextView aboutSub;
+    private int aboutPresses;
+    private long aboutPressedAt;
+
+    private String aboutSub() {
+        return t(R.string.version_x, versionName()) + "  ·  " + (Updater.testBuilds(this) ? t(R.string.test_builds) : t(R.string.ad_free));
+    }
+
+    /**
+     * Hidden: OK pressed 7 times in a row on About switches test builds on or off (like Android's developer options).
+     * With them on, beacon offers builds that haven't been released to everyone yet (see {@link Updater#P_TEST}).
+     */
+    private void aboutPressed() {
+        long now = System.currentTimeMillis();
+        aboutPresses = now - aboutPressedAt < 1500 ? aboutPresses + 1 : 1;
+        aboutPressedAt = now;
+        if (aboutPresses < 7) return;
+        aboutPresses = 0;
+        boolean on = !Updater.testBuilds(this);
+        prefs.edit().putBoolean(Updater.P_TEST, on).apply();
+        // forget what was found so far, so every row looks again with the new setting
+        pendingUpdate = null;
+        updateState = null;
+        if (updateSub != null) updateSub.setText(t(R.string.update_tap));
+        ltLatest = null;
+        stLatest = null;
+        prefs.edit().remove(Updater.P_PEND_CODE).remove(Updater.P_PEND_PUB).apply();
+        if (aboutSub != null) aboutSub.setText(aboutSub());
+        Toast.makeText(this, t(on ? R.string.test_builds_on : R.string.test_builds_off), Toast.LENGTH_LONG).show();
+    }
+
     private void checkOrInstallUpdate() {
         if (pendingUpdate != null) { downloadAndInstall(pendingUpdate); return; }
         setUpdateState(t(R.string.checking));
@@ -2808,7 +2847,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             View full = changelogQr();
             if (full != null) menuPanel.addView(full, lp(U.MATCH, U.WRAP, 0, 6, 0, 0));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));
-            menuPanel.addView(menuButton(Icon.INFO, t(R.string.about), t(R.string.version_x, versionName()) + "  ·  " + t(R.string.ad_free), () -> {}), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            final LinearLayout about = menuButton(Icon.INFO, t(R.string.about), aboutSub(), this::aboutPressed);
+            aboutSub = (TextView) ((LinearLayout) about.getChildAt(1)).getChildAt(1);
+            menuPanel.addView(about, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         }
         menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back), null, this::menuBack), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
     }
