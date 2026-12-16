@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Rows stay put
+
+**Dec 16** · Holding left or right on a Home row now stops at the end of that row
+
+- Focus no longer jumps into the row above or below when you reach the first or last tile
+
 ## Steady progress bars
 
 **Dec 16** · Continue watching progress now always shows in one soft silver
