@@ -4,6 +4,15 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## A tidier menu
+
+**Dec 16** · The beacon menu now has six short pages, each about one thing
+
+- New Home rows page: Continue watching (its look and which apps it shows, together), Streaming row, Dock style, Weather
+- Screensaver has its own page again, and Nuvio app, profile settings and badges sit on a new Nuvio page
+- Sounds moved into System, and every download is under Updates & apps > Get apps
+- The changelog moved to its own What's new page, and each page's line in the menu shows what it's set to now
+
 ## Fewer, bigger updates
 
 **Dec 16** · beacon and its apps now update less often, with several changes at once
