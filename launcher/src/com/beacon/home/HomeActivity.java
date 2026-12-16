@@ -4124,6 +4124,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * (instead of the nearest one by position). Returns false when there's nothing remembered yet.
      */
     private int lastRowIdx = -1; // the row we last left going up to the top bar
+    private View lastTop; // the top-bar button we last left going down to the rows
 
     private boolean inTopBar(View v) {
         for (android.view.ViewParent p = v.getParent(); p != null; p = p.getParent()) if (p == topBar) return true;
@@ -4136,6 +4137,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (f == null || ambient) return false;
         if (dir > 0 && topBar != null && inTopBar(f)) {
             // Down from the top bar goes back to the row we came from, at the place we left it
+            lastTop = f; // Up from the rows comes back to this button
             int li = lastRowIdx;
             if (li < 0 || rows[li] == null || rows[li].getChildCount() == 0 || memIdx(li) < 0) return false;
             View t = rows[li].getChildAt(Math.min(memIdx(li), rows[li].getChildCount() - 1));
@@ -4151,7 +4153,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (dir < 0) {
             boolean rowAbove = false;
             for (int to = from - 1; to >= 0; to--) if (rows[to] != null && rows[to].getChildCount() > 0) rowAbove = true;
-            if (!rowAbove) lastRowIdx = from; // Up from the first row heads to the top bar
+            if (!rowAbove) {
+                lastRowIdx = from; // Up from the first row heads to the top bar
+                // ...to the button you were last on there, else the beacon menu pill (not whichever button sits nearest)
+                View t = lastTop != null && lastTop.isAttachedToWindow() && lastTop.isShown() && lastTop.isFocusable() ? lastTop : menuPill;
+                if (t != null && t.isShown()) { t.requestFocus(); return true; }
+                return false;
+            }
         }
         for (int to = from + dir; to >= 0 && to < rows.length; to += dir) {
             LinearLayout r = rows[to];

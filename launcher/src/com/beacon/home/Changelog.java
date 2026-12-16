@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Up goes to the beacon menu", "Dec 16", "Up from the top row of Home now goes to the beacon menu, not the nearest button on the right", null,
+                    Icon.BEACON, "Pressing Up far along Continue watching no longer lands on the profile or settings buttons",
+                    Icon.CHECK, "If you last came down from another top button, Up takes you back to that one"),
             new Entry("Sharper app banners", "Dec 15", "App banners on the dock and in All apps look crisp, not jagged", null,
                     Icon.APPS, "Big banners like SmartTube beacon's and Live TV's are now shrunk smoothly to the card's size",
                     Icon.CHECK, "They now look as sharp as Nuvio Beacon's"),
