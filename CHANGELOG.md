@@ -10,12 +10,12 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 
 - Focus no longer jumps into the row above or below when you reach the first or last tile
 
-## Steady progress bars
+## Matching progress bars
 
-**Dec 16** · Continue watching progress now always shows in one soft silver
+**Dec 16** · Continue watching progress now always shows in the current theme colour
 
-- Progress bars and rings no longer change colour with the artwork, so every card matches
-- The progress bar above the row uses the same colour
+- Every progress bar and ring changes together when the colour changes, so the cards always match
+- The progress bar above the row matches them too
 
 ## A tidier menu
 
