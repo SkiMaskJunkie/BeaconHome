@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("NextDNS from your phone", "Dec 17", "Picking My NextDNS now shows the phone QR code straight away", null,
+                    Icon.SHIELD, "Scan it and paste your ID and API key on your phone. Enter manually is there if you'd rather type on the remote",
+                    Icon.GEAR, "Works the same from the ad blocker button on Home and in the setup wizard"),
             new Entry("Back to Home from All apps", "Dec 17", "Pressing up from the top row of All apps goes back to Home again after you uninstall an app", null,
                     Icon.APPS, "Before, up stopped working there until you left All apps with Back or Home"),
             new Entry("Setup wizard", "Dec 17", "A short setup now greets new installs, and can be run again any time", null,

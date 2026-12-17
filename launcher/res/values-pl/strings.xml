@@ -344,6 +344,7 @@
     <string name="adguard_id_hint">Identyfikator serwera, np. a1b2c3d4</string>
     <string name="adguard_need_id">Wpisz identyfikator serwera AdGuard DNS</string>
     <string name="use_phone">Użyj telefonu</string>
+    <string name="enter_manually">Wpisz ręcznie</string>
     <string name="phone_scan">Zeskanuj aparatem telefonu (ta sama sieć Wi-Fi co TV), wklej identyfikator i klucz API na otwartej stronie i dotknij Zastosuj.</string>
     <string name="phone_saved">Zapisano. Sprawdź TV.</string>
     <string name="phone_no_network">TV nie jest w sieci domowej, więc telefon nie może się z nim połączyć.</string>

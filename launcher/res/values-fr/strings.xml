@@ -342,6 +342,7 @@
     <string name="adguard_id_hint">ID du serveur, ex. a1b2c3d4</string>
     <string name="adguard_need_id">Saisissez l\'ID de votre serveur AdGuard DNS</string>
     <string name="use_phone">Utiliser mon téléphone</string>
+    <string name="enter_manually">Saisir manuellement</string>
     <string name="phone_scan">Scannez avec l\'appareil photo du téléphone (même Wi-Fi que le téléviseur), collez l\'ID et la clé API sur la page qui s\'ouvre, puis touchez Appliquer.</string>
     <string name="phone_saved">Enregistré. Regardez votre téléviseur.</string>
     <string name="phone_no_network">Le téléviseur n\'est pas sur un réseau domestique, le téléphone ne peut donc pas le joindre.</string>

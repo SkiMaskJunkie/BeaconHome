@@ -340,6 +340,7 @@
     <string name="adguard_id_hint">Sunucu kimliği, ör. a1b2c3d4</string>
     <string name="adguard_need_id">AdGuard DNS sunucu kimliğini girin</string>
     <string name="use_phone">Telefonumu kullan</string>
+    <string name="enter_manually">Elle gir</string>
     <string name="phone_scan">Telefon kamerasıyla tarayın (TV ile aynı Wi-Fi), açılan sayfaya kimliği ve API anahtarını yapıştırıp Uygula\'ya dokunun.</string>
     <string name="phone_saved">Kaydedildi. TV\'nize bakın.</string>
     <string name="phone_no_network">TV bir ev ağında değil, bu yüzden telefon ona ulaşamıyor.</string>

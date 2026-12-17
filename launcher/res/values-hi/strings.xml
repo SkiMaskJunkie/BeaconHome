@@ -340,6 +340,7 @@
     <string name="adguard_id_hint">सर्वर ID, जैसे a1b2c3d4</string>
     <string name="adguard_need_id">अपना AdGuard DNS सर्वर ID डालें</string>
     <string name="use_phone">मेरा फ़ोन इस्तेमाल करें</string>
+    <string name="enter_manually">मैन्युअल रूप से डालें</string>
     <string name="phone_scan">फ़ोन के कैमरे से स्कैन करें (टीवी वाला ही Wi-Fi), खुलने वाले पेज पर ID और API कुंजी चिपकाएँ और लागू करें दबाएँ।</string>
     <string name="phone_saved">सेव हो गया। अपना टीवी देखें।</string>
     <string name="phone_no_network">टीवी किसी घरेलू नेटवर्क पर नहीं है, इसलिए फ़ोन उस तक नहीं पहुँच सकता।</string>

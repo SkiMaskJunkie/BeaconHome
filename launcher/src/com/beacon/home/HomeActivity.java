@@ -1890,22 +1890,27 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
 
+    /** My NextDNS: the phone QR code comes first; "Enter manually" opens the typing form. */
     void editNextDns() {
+        nextDnsFromPhone(prefs.getString(AdBlock.P_ID, ""), prefs.getString(AdBlock.P_KEY, ""));
+    }
+
+    private void editNextDnsManual(String curId, String curKey) {
         final EditText id = new EditText(this), key = new EditText(this);
         id.setSingleLine(true);
         id.setHint(t(R.string.nextdns_id_hint));
-        id.setText(prefs.getString(AdBlock.P_ID, ""));
+        id.setText(curId);
         key.setSingleLine(true);
         key.setHint(t(R.string.nextdns_key_hint));
         key.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        key.setText(prefs.getString(AdBlock.P_KEY, ""));
+        key.setText(curKey);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(V.dp(20), V.dp(4), V.dp(20), 0);
         box.addView(id);
         box.addView(key);
         new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(t(R.string.nextdns_name))
+                .setTitle(t(R.string.setup_ad_nextdns))
                 .setMessage(t(R.string.nextdns_msg))
                 .setView(box)
                 .setPositiveButton(t(R.string.apply), (d, w) -> {
@@ -1934,7 +1939,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 });
         String url = pe.start(this);
         android.graphics.Bitmap qr = url == null ? null : Qr.bitmap(url, V.dp(240));
-        if (qr == null) { pe.stop(); Toast.makeText(this, t(R.string.phone_no_network), Toast.LENGTH_LONG).show(); return; }
+        if (qr == null) {
+            // No home network, so the phone can't reach us: go straight to typing.
+            pe.stop();
+            Toast.makeText(this, t(R.string.phone_no_network), Toast.LENGTH_LONG).show();
+            editNextDnsManual(curId, curKey);
+            return;
+        }
         // Shown pixel for pixel (no smoothing), so every module stays a crisp square for the phone's camera.
         android.graphics.drawable.BitmapDrawable qd = new android.graphics.drawable.BitmapDrawable(getResources(), qr);
         qd.setFilterBitmap(false);
@@ -1953,13 +1964,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         box.addView(status, lp(U.WRAP, U.WRAP, 0, 6, 0, 0));
         pe.onOpened(() -> status.setText(t(R.string.phone_opened)));
         dlg[0] = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(t(R.string.use_phone))
+                .setTitle(t(R.string.setup_ad_nextdns))
                 .setMessage(t(R.string.phone_scan))
                 .setView(box)
+                .setNeutralButton(t(R.string.enter_manually), (d, w) -> editNextDnsManual(curId, curKey))
                 .setNegativeButton(t(R.string.cancel), null)
                 .setOnDismissListener(d -> pe.stop())
                 .create();
         dlg[0].show();
+        // Enter manually starts focused: OK goes to typing, Back still cancels.
+        android.widget.Button man = dlg[0].getButton(android.content.DialogInterface.BUTTON_NEUTRAL);
+        if (man != null) man.requestFocus();
     }
 
     void editAdGuard() {

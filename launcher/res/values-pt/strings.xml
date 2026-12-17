@@ -340,6 +340,7 @@
     <string name="adguard_id_hint">ID do servidor, ex. a1b2c3d4</string>
     <string name="adguard_need_id">Digite o ID do seu servidor AdGuard DNS</string>
     <string name="use_phone">Usar meu celular</string>
+    <string name="enter_manually">Digitar manualmente</string>
     <string name="phone_scan">Escaneie com a câmera do celular (mesmo Wi-Fi da TV), cole o ID e a chave de API na página que abrir e toque em Aplicar.</string>
     <string name="phone_saved">Salvo. Veja sua TV.</string>
     <string name="phone_no_network">A TV não está em uma rede doméstica, então o celular não consegue acessá-la.</string>

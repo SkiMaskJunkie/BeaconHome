@@ -353,6 +353,7 @@
     <string name="adguard_id_hint">ID сервера, напр. a1b2c3d4</string>
     <string name="adguard_need_id">Введите ID сервера AdGuard DNS</string>
     <string name="use_phone">С телефона</string>
+    <string name="enter_manually">Ввести вручную</string>
     <string name="phone_scan">Отсканируйте камерой телефона (та же Wi-Fi, что у ТВ), вставьте ID и API-ключ на открывшейся странице и нажмите «Применить».</string>
     <string name="phone_saved">Сохранено. Посмотрите на ТВ.</string>
     <string name="phone_no_network">ТВ не подключён к домашней сети, телефон не может до него достучаться.</string>

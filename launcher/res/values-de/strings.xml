@@ -340,6 +340,7 @@
     <string name="adguard_id_hint">Server-ID, z. B. a1b2c3d4</string>
     <string name="adguard_need_id">Gib deine AdGuard-DNS-Server-ID ein</string>
     <string name="use_phone">Mit dem Handy</string>
+    <string name="enter_manually">Manuell eingeben</string>
     <string name="phone_scan">Mit der Handykamera scannen (gleiches WLAN wie der TV), ID und API-Schlüssel auf der Seite einfügen und auf Übernehmen tippen.</string>
     <string name="phone_saved">Gespeichert. Schau auf deinen TV.</string>
     <string name="phone_no_network">Der TV ist in keinem Heimnetz, daher erreicht ihn das Handy nicht.</string>

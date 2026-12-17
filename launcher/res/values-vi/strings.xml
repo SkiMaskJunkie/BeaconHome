@@ -338,6 +338,7 @@
     <string name="adguard_id_hint">ID máy chủ, vd. a1b2c3d4</string>
     <string name="adguard_need_id">Nhập ID máy chủ AdGuard DNS</string>
     <string name="use_phone">Dùng điện thoại</string>
+    <string name="enter_manually">Nhập thủ công</string>
     <string name="phone_scan">Quét bằng camera điện thoại (cùng Wi-Fi với TV), dán ID và khóa API vào trang vừa mở rồi nhấn Áp dụng.</string>
     <string name="phone_saved">Đã lưu. Hãy xem TV của bạn.</string>
     <string name="phone_no_network">TV không ở trong mạng gia đình nên điện thoại không kết nối được.</string>

@@ -338,6 +338,7 @@
     <string name="adguard_id_hint">ID server, mis. a1b2c3d4</string>
     <string name="adguard_need_id">Masukkan ID server AdGuard DNS</string>
     <string name="use_phone">Pakai ponsel saya</string>
+    <string name="enter_manually">Masukkan manual</string>
     <string name="phone_scan">Pindai dengan kamera ponsel (Wi-Fi sama dengan TV), tempel ID dan kunci API di halaman yang terbuka, lalu ketuk Terapkan.</string>
     <string name="phone_saved">Tersimpan. Lihat TV Anda.</string>
     <string name="phone_no_network">TV tidak terhubung ke jaringan rumah, jadi ponsel tidak dapat menjangkaunya.</string>
