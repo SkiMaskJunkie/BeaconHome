@@ -164,7 +164,7 @@ final class Setup {
                 if (ev.getAction() == KeyEvent.ACTION_UP) armed[0] = true;
                 return true;
             });
-            d.setOnDismissListener(x -> { showing = false; h.setupClosed(); });
+            d.setOnDismissListener(x -> { showing = false; h.setupSamples(false); h.setupClosed(); });
             showing = true;
             h.setupTopBar();
             root.getViewTreeObserver().addOnWindowFocusChangeListener(has -> {
@@ -198,6 +198,7 @@ final class Setup {
 
         void go(String step) {
             cur = step;
+            h.setupSamples(VIEW.equals(step));
             prefs.edit().putString(P_STEP, step).apply();
             build();
         }

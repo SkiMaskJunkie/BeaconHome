@@ -564,6 +564,40 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     CharSequence weatherTemp() { return weatherText == null ? "" : weatherText.getText(); }
 
+    /** Stand-in Continue watching items (package name), shown only while the setup wizard's Customize view step is up. */
+    static final String SAMPLE_PKG = "beacon.sample";
+    private boolean cwSamples;
+
+    /**
+     * The setup wizard's Customize view step: with nothing in Continue watching yet (no Nuvio, or nothing watched), Home
+     * shows four sample titles in the row so the shapes can be tried. Gone again once the step closes.
+     */
+    void setupSamples(boolean on) {
+        if (cwSamples == on || cwRow == null) { cwSamples = on; return; }
+        cwSamples = on;
+        cwSig = "";
+        fillContinue();
+    }
+
+    private List<Nuvio.Item> sampleItems() {
+        List<Nuvio.Item> out = new ArrayList<>();
+        // made-up titles, each with its own logo (assets/cw-sample-logo-N.png) on art of a contrasting colour
+        String[] names = {"Night Train", "The Long Road", "Harbour Lights", "Quiet Hours"};
+        long[][] times = {{42, 118}, {12, 54}, {75, 96}, {20, 140}};
+        for (int i = 0; i < 4; i++) {
+            Nuvio.Item it = new Nuvio.Item();
+            it.pkg = SAMPLE_PKG;
+            it.title = names[i];
+            if (i == 1) it.episode = "S2 E3";
+            it.poster = it.thumb = "asset:cw-sample-" + (i + 1) + ".jpg";
+            it.logo = "asset:cw-sample-logo-" + (i + 1) + ".png";
+            it.positionMs = times[i][0] * 60000L;
+            it.durationMs = times[i][1] * 60000L;
+            out.add(it);
+        }
+        return out;
+    }
+
     void setupChangedCw() { cwSig = ""; fillContinue(); }
 
     /** The setup wizard closed: count it as input, so the screensaver doesn't start straight away. */
@@ -671,6 +705,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void rememberWall(Nuvio.Item it, String art) {
+        if (SAMPLE_PKG.equals(it.pkg)) return;
         if (TextUtils.isEmpty(art) || art.equals(prefs.getString(P_WALL_ART, null)) && it.key().equals(prefs.getString(P_WALL_KEY, null))) return;
         prefs.edit().putString(P_WALL_KEY, it.key()).putString(P_WALL_ART, art).apply();
     }
@@ -684,7 +719,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         String key = prefs.getString(P_WALL_KEY, null);
         Nuvio.Item pick = null;
         for (Nuvio.Item it : cwItems) if (it.key().equals(key)) { pick = it; break; }
-        if (pick == null && !cwItems.isEmpty()) pick = cwItems.get(0);
+        if (pick == null && !cwItems.isEmpty() && !SAMPLE_PKG.equals(cwItems.get(0).pkg)) pick = cwItems.get(0);
         String a = pick == null ? null : Img.sized(pick.art(), "w1280");
         return !TextUtils.isEmpty(a) ? a : prefs.getString(P_WALL_ART, null);
     }
@@ -4376,6 +4411,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         cwRow.removeAllViews();
         cwItems.clear();
         if (nuvio != null) for (Nuvio.Item it : CwSources.mix(this, nuvio.continueWatching, nuvio.otherContinue)) { if (cwItems.size() < cwMax()) cwItems.add(it); }
+        if (cwItems.isEmpty() && cwSamples) cwItems.addAll(sampleItems());
         final String signIn = cwItems.isEmpty() ? NuvioProfiles.cwSignedOut : null;
         cwBlock.setVisibility(cwItems.isEmpty() && signIn == null ? View.GONE : View.VISIBLE);
         if (signIn != null) {
