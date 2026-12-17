@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## NextDNS from your phone
+
+**Dec 17** · Picking My NextDNS now shows the phone QR code straight away
+
+- Scan it and paste your ID and API key on your phone. Enter manually is there if you'd rather type on the remote
+- Works the same from the ad blocker button on Home and in the setup wizard
+
 ## Back to Home from All apps
 
 **Dec 17** · Pressing up from the top row of All apps goes back to Home again after you uninstall an app
