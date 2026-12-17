@@ -299,6 +299,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         observeProfiles();
         refreshProfilesAfresh(0);
         refreshUpdatePill();
+        refreshCheckDot();
         if (menuOpen) refreshMenuValues();
         if (Updater.due(this)) U.MAIN.postDelayed(() -> Updater.check(this, (info, ok) -> refreshUpdatePill()), 6000);
     }
@@ -636,7 +637,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void build() {
         mode = U.mode(this);
         EDGE = V.edge(this);
-        wallArt = null; memPanel = null; scrim = null; menuPanel = null; menuHost = null; menuOpen = false;
+        wallArt = null; memPanel = null; topHint = null; scrim = null; menuPanel = null; menuHost = null; menuOpen = false;
         root.removeAllViews();
         root.setBackgroundColor(V.BG);
         player = null;
@@ -817,10 +818,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         adStatsBtn = V.iconButton(this, adIcon, t(R.string.ad_block));
         adStatsBtn.setOnClickListener(v -> showAdStats());
         right.addView(adStatsBtn, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
-        // TV inputs: Select lists the device's inputs (HDMI, DisplayPort, antenna...) to switch to, like the profile button.
-        inputBtn = V.iconButton(this, new Icon(this, Icon.INPUT), t(R.string.inputs));
-        inputBtn.setOnClickListener(v -> showInputMenu());
-        right.addView(inputBtn, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
+        // The choosable button: Device check-up, TV inputs or Network (hold OK, or Menu > System > Top bar button)
+        right.addView(buildTopButton(), lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         View gear = roundButton(Icon.GEAR, t(R.string.projector_settings), v -> openProjectorSettings());
         right.addView(gear, lp(V.dp(30), V.dp(30), 9, 0, 0, 0));
         bar.addView(right, U.flp(U.WRAP, U.WRAP, Gravity.END | Gravity.CENTER_VERTICAL));
@@ -1498,6 +1497,229 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else {
             Toast.makeText(this, t(R.string.open_nuvio_failed), Toast.LENGTH_SHORT).show();
         }
+    }
+
+    // ------------------------------------------------------------------ top bar button (check-up / TV inputs / network)
+
+    static final String P_TOP_BTN = "top_btn";   // per device: "checkup", "inputs", "network"; unset = picked for the device
+    static final String TB_CHECKUP = "checkup", TB_INPUTS = "inputs", TB_NETWORK = "network";
+    private static final String[] TB_ALL = {TB_CHECKUP, TB_INPUTS, TB_NETWORK};
+
+    private Icon topIcon;
+    private View topDot, topHint;
+    private Boolean realInputs;
+    private CheckUp.Report checkReport;
+
+    /** What the button does when nobody has picked: TV inputs on TVs with HDMI/antenna inputs, the check-up elsewhere (Shield). */
+    private String topDefault() {
+        if (realInputs == null) {
+            boolean any = false;
+            for (TvIn in : tvInputs()) if (!in.app) { any = true; break; }
+            realInputs = any;
+        }
+        return realInputs ? TB_INPUTS : TB_CHECKUP;
+    }
+
+    String topMode() {
+        String m = prefs.getString(P_TOP_BTN, null);
+        for (String k : TB_ALL) if (k.equals(m)) return m;
+        return topDefault();
+    }
+
+    private String topLabel(String m) {
+        return TB_INPUTS.equals(m) ? t(R.string.inputs) : TB_NETWORK.equals(m) ? t(R.string.tb_network) : t(R.string.chk_title);
+    }
+
+    private int topGlyph(String m) {
+        return TB_INPUTS.equals(m) ? Icon.INPUT : TB_NETWORK.equals(m) ? Icon.WIFI : Icon.PULSE;
+    }
+
+    private View buildTopButton() {
+        String m = topMode();
+        topIcon = new Icon(this, topGlyph(m));
+        inputBtn = V.iconButton(this, topIcon, topLabel(m));
+        FrameLayout b = (FrameLayout) inputBtn;
+        b.setClipChildren(false);
+        // An alert you haven't looked at yet (storage almost full...): a small dot, gone once the check-up has been opened
+        topDot = new View(this);
+        topDot.setBackground(V.shape(0xFFFFB454, 5, 0xFF1B1D26));
+        topDot.setVisibility(View.GONE);
+        FrameLayout.LayoutParams dp = new FrameLayout.LayoutParams(V.dp(9), V.dp(9), Gravity.TOP | Gravity.END);
+        dp.topMargin = -V.dp(1);
+        dp.rightMargin = -V.dp(1);
+        b.addView(topDot, dp);
+        inputBtn.setOnClickListener(v -> topButtonPressed());
+        inputBtn.setLongClickable(true);
+        inputBtn.setOnLongClickListener(v -> { Sfx.select(); hideTopHint(); showTopPicker(); return true; });
+        final View.OnFocusChangeListener style = inputBtn.getOnFocusChangeListener();
+        inputBtn.setOnFocusChangeListener((v, has) -> {
+            if (style != null) style.onFocusChange(v, has);
+            if (has) U.MAIN.postDelayed(showHintIfFocused, 350); else { U.MAIN.removeCallbacks(showHintIfFocused); hideTopHint(); }
+        });
+        return inputBtn;
+    }
+
+    private final Runnable showHintIfFocused = () -> { if (inputBtn != null && inputBtn.hasFocus()) showTopHint(); };
+
+    private void topButtonPressed() {
+        hideTopHint();
+        String m = topMode();
+        if (TB_INPUTS.equals(m)) showInputMenu();
+        else if (TB_NETWORK.equals(m)) openNetworkSettings();
+        else openCheckUp();
+    }
+
+    private void openNetworkSettings() {
+        for (String a : new String[] {android.provider.Settings.ACTION_WIFI_SETTINGS, android.provider.Settings.ACTION_WIRELESS_SETTINGS, android.provider.Settings.ACTION_SETTINGS}) {
+            try { startActivity(new Intent(a)); return; } catch (Throwable ignored) {}
+        }
+    }
+
+    void openCheckUp() {
+        hideTopHint();
+        if (topDot != null) topDot.setVisibility(View.GONE);
+        String ad = AdBlock.OFF.equals(AdBlock.mode(this)) ? null : adBlockLabel();
+        CheckUp.show(this, ad, this::refreshCheckDot);
+    }
+
+    /** Measures in the background, then shows the dot if there's an alert no opened check-up has shown yet. */
+    private void refreshCheckDot() {
+        final android.content.Context app = getApplicationContext();
+        U.IO.execute(() -> {
+            final CheckUp.Report r = CheckUp.measure(app);
+            final boolean dot = CheckUp.unseen(app, r);
+            U.MAIN.post(() -> {
+                checkReport = r;
+                if (topDot != null) topDot.setVisibility(dot && TB_CHECKUP.equals(topMode()) ? View.VISIBLE : View.GONE);
+            });
+        });
+    }
+
+    private void setTopMode(String m) {
+        prefs.edit().putString(P_TOP_BTN, m).apply();
+        if (topIcon != null) topIcon.setType(topGlyph(m));
+        if (inputBtn != null) inputBtn.setContentDescription(topLabel(m));
+        refreshCheckDot();
+    }
+
+    /** Under the focused button: what it opens, an unseen alert, and that holding OK changes it. */
+    private void showTopHint() {
+        hideTopHint();
+        if (inputBtn == null || ui == null || menuOpen) return;
+        String m = topMode();
+        LinearLayout box = U.col(this);
+        box.setGravity(Gravity.END);
+        box.setPadding(V.dp(10), V.dp(6), V.dp(10), V.dp(7));
+        box.setBackground(V.shape(U.alpha(0xFF1E212A, 0.92f), 9, 0));
+        box.addView(V.text(this, topLabel(m), 11, 700, V.TEXT));
+        String alert = TB_CHECKUP.equals(m) && checkReport != null && topDot != null && topDot.getVisibility() == View.VISIBLE
+                ? CheckUp.unseenLabel(this, checkReport) : null;
+        if (alert != null) box.addView(V.text(this, alert, 9, 700, 0xFFFFB454));
+        box.addView(V.dim(V.text(this, t(R.string.tb_hold), 8.5f, 500, V.TEXT), 0.65f));
+        int[] b = new int[2], u = new int[2];
+        inputBtn.getLocationInWindow(b);
+        ui.getLocationInWindow(u);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.END);
+        lp.topMargin = b[1] - u[1] + inputBtn.getHeight() + V.dp(8);
+        lp.rightMargin = Math.max(V.dp(8), ui.getWidth() - (b[0] - u[0] + inputBtn.getWidth()) - V.dp(2));
+        box.setAlpha(0f);
+        ui.addView(box, lp);
+        box.animate().alpha(1f).setDuration(150).start();
+        topHint = box;
+    }
+
+    private void hideTopHint() {
+        if (topHint != null && ui != null) ui.removeView(topHint);
+        topHint = null;
+    }
+
+    /** Hold OK on the button: pick what it opens. The same choice is in Menu > System. */
+    private void showTopPicker() {
+        final android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_DeviceDefault_Dialog_NoActionBar);
+        android.view.Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            w.setGravity(Gravity.TOP | Gravity.END);
+            android.view.WindowManager.LayoutParams a = w.getAttributes();
+            int[] at = new int[2];
+            inputBtn.getLocationOnScreen(at);
+            int screenW = getResources().getDisplayMetrics().widthPixels;
+            a.x = Math.max(0, screenW - (at[0] + inputBtn.getWidth()) - V.dp(8));
+            a.y = at[1] + inputBtn.getHeight() + V.dp(8);
+            w.setAttributes(a);
+        }
+        LinearLayout col = U.col(this);
+        col.setPadding(V.dp(9), V.dp(11), V.dp(9), V.dp(9));
+        col.setBackground(V.shape(V.MENU_PANEL, 18, V.MENU_PANEL_LINE));
+        TextView title = V.text(this, t(R.string.tb_title), 12.5f, 800, V.TEXT);
+        title.setPadding(V.dp(8), 0, 0, 0);
+        col.addView(title, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+        TextView also = V.dim(V.text(this, t(R.string.tb_also), 9, 500, V.TEXT), 0.62f);
+        also.setPadding(V.dp(8), V.dp(1), 0, V.dp(6));
+        col.addView(also, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
+        final String cur = topMode(), def = topDefault();
+        View focus = null;
+        for (final String m : TB_ALL) {
+            final LinearLayout row = U.row(this);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(V.dp(6), 0, V.dp(12), 0);
+            row.setFocusable(true);
+            row.setFocusableInTouchMode(true);
+            row.setBackground(V.shape(0, 21, 0));
+            final FrameLayout face = new FrameLayout(this);
+            face.setBackground(V.shape(V.GLASS_STRONG, 14, 0));
+            V.circle(face);
+            final Icon glyph = new Icon(this, topGlyph(m));
+            glyph.setColor(V.TEXT);
+            face.addView(glyph, U.flp(V.dp(15), V.dp(15), Gravity.CENTER));
+            row.addView(face, new LinearLayout.LayoutParams(V.dp(28), V.dp(28)));
+            LinearLayout tx = U.col(this);
+            final TextView name = V.text(this, topLabel(m), 12, 700, V.TEXT);
+            int subId = TB_INPUTS.equals(m) ? R.string.tb_inputs_sub : TB_NETWORK.equals(m) ? R.string.tb_network_sub : R.string.tb_checkup_sub;
+            String sub = t(subId) + (m.equals(def) ? "  ·  " + t(R.string.tb_default) : "");
+            final TextView subv = V.text(this, sub, 9, 500, U.alpha(V.TEXT, 0.62f));
+            tx.addView(name);
+            tx.addView(subv);
+            row.addView(tx, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+            ((LinearLayout.LayoutParams) tx.getLayoutParams()).leftMargin = V.dp(10);
+            final Icon tick = m.equals(cur) ? new Icon(this, Icon.CHECK) : null;
+            if (tick != null) {
+                tick.setColor(V.accent());
+                row.addView(tick, lp(V.dp(14), V.dp(14), 8, 0, 0, 0));
+            }
+            row.setOnFocusChangeListener((v, has) -> {
+                row.setBackground(V.shape(has ? V.TEXT : 0, 21, 0));
+                name.setTextColor(has ? V.INK : V.TEXT);
+                subv.setTextColor(has ? U.alpha(V.INK, 0.62f) : U.alpha(V.TEXT, 0.62f));
+                if (tick != null) tick.setColor(has ? V.INK : V.accent());
+            });
+            row.setOnClickListener(v -> {
+                Sfx.select();
+                d.dismiss();
+                setTopMode(m);
+            });
+            LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(U.MATCH, V.dp(42));
+            rp.topMargin = V.dp(4);
+            col.addView(row, rp);
+            if (m.equals(cur)) focus = row;
+        }
+        d.setContentView(col, new ViewGroup.LayoutParams(V.dp(290), U.WRAP));
+        d.show();
+        Sfx.watch(d.getWindow());
+        Sfx.open();
+        final View f = focus;
+        if (f != null) f.post(f::requestFocus);
+    }
+
+    /** Menu > System > Top bar button: the same three choices, stepped with Left/Right. */
+    private View topButtonRow() {
+        String[] labels = new String[TB_ALL.length];
+        for (int i = 0; i < TB_ALL.length; i++) labels[i] = topLabel(TB_ALL[i]);
+        return cycleRow(Icon.PULSE, t(R.string.tb_row), labels, () -> {
+            String m = topMode();
+            for (int i = 0; i < TB_ALL.length; i++) if (TB_ALL[i].equals(m)) return i;
+            return 0;
+        }, i -> setTopMode(TB_ALL[i]), false);
     }
 
     // ------------------------------------------------------------------ TV inputs
@@ -2945,6 +3167,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 volumeRow.setAlpha(Sfx.isEnabled() ? 1f : 0.45f);
                 into.addView(volumeRow, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
             }), lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            menuPanel.addView(topButtonRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(menuButton(Icon.PULSE, t(R.string.chk_title), t(R.string.tb_checkup_sub), () -> {
+                closeMenu();
+                U.MAIN.postDelayed(this::openCheckUp, 250);
+            }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             View hidden = valueRow(Icon.APPS, t(R.string.hidden_apps), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
                 android.content.SharedPreferences.Editor e = prefs.edit();

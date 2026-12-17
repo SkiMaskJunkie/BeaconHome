@@ -15,7 +15,8 @@ final class Icon extends View {
             // genres (streaming service pages)
             G_ACTION = 35, G_COMEDY = 36, G_DRAMA = 37, G_SCIFI = 38, G_HORROR = 39, G_THRILLER = 40, G_CRIME = 41,
             G_ANIMATION = 42, G_DOCUMENTARY = 43, G_FAMILY = 44, G_ROMANCE = 45, G_MYSTERY = 46,
-            GLOBE = 47, COMPASS = 48, PERSON = 49, INPUT = 50, ANTENNA = 51;
+            GLOBE = 47, COMPASS = 48, PERSON = 49, INPUT = 50, ANTENNA = 51,
+            PULSE = 52, POWER = 53;
 
     private int type;
     private int level = 4;
@@ -366,6 +367,16 @@ final class Icon extends View {
                 c.drawLine(3.5f, 12, 14.5f, 12, p);
                 path.reset(); path.moveTo(11.5f, 9); path.lineTo(14.5f, 12); path.lineTo(11.5f, 15);
                 c.drawPath(path, p);
+                break;
+            case PULSE:    // device check-up: a heartbeat line
+                path.reset();
+                path.moveTo(2.5f, 12); path.lineTo(7, 12); path.lineTo(9.5f, 6); path.lineTo(14, 18); path.lineTo(16.5f, 12); path.lineTo(21.5f, 12);
+                c.drawPath(path, p);
+                break;
+            case POWER:    // restart / power menu
+                r.set(5, 5.5f, 19, 19.5f);
+                c.drawArc(r, -60, 300, false, p);
+                c.drawLine(12, 3.5f, 12, 11, p);
                 break;
             case ANTENNA:  // antenna / cable tuner input
                 r.set(4, 10, 20, 20);

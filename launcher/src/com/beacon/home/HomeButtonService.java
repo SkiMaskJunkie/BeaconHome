@@ -10,7 +10,23 @@ import android.view.accessibility.AccessibilityEvent;
  * the Home key and at which app's window comes to the front; it never reads screen content.
  */
 public class HomeButtonService extends AccessibilityService {
+    /** The running service, while Android has it switched on (used to open the power menu from the check-up). */
+    private static volatile HomeButtonService live;
+
+    static boolean canPowerMenu() { return live != null; }
+
+    /** Opens Android's power menu (Restart, Power off...), like holding the remote's power button. */
+    static boolean powerMenu() {
+        HomeButtonService s = live;
+        try { return s != null && s.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG); } catch (Throwable t) { return false; }
+    }
+
+    @Override public boolean onUnbind(Intent i) { live = null; return super.onUnbind(i); }
+
+    @Override public void onDestroy() { live = null; super.onDestroy(); }
+
     @Override protected void onServiceConnected() {
+        live = this;
         android.util.Log.i("BeaconHomeKey", "connected");
         // just updated: this service restarts with the new version, so bring beacon back to the front
         if (Updater.reopenWanted(this)) {
