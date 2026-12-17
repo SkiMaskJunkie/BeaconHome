@@ -150,7 +150,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         @Override public void run() {
             if (!started) return;
             int mins = prefs.getInt(U.P_AMBIENT_MIN, 3);
-            if (!ambient && mins > 0 && System.currentTimeMillis() - lastInput > mins * 60000L) enterAmbient();
+            if (!ambient && !Setup.showing && mins > 0 && System.currentTimeMillis() - lastInput > mins * 60000L) enterAmbient();
             U.MAIN.postDelayed(this, 10000);
         }
     };
@@ -243,6 +243,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         getWindow().setBackgroundDrawable(null); // root paints the background; skip one full-screen fill per frame
         V.unclipAll(root);
         askPermissions();
+        Setup.keepOldDock(this);   // before the dock is built: updates keep the Pills dock, new installs get Circles
         build();
         watchPackages();
         loadApps();
@@ -250,6 +251,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         watchWake();
         Img.trim(this);
         keepRecommendationsOff();
+        if (Setup.shouldShow(this)) U.MAIN.postDelayed(() -> { if (!isFinishing()) Setup.show(this); }, 700);
     }
 
     private static boolean recsChecked, helperChecked;
@@ -553,6 +555,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         String lt = i.getStringExtra("livetv");   // your Live TV addon link (without /manifest.json)
         if (lt != null) U.prefs(this).edit().putString(GuideActivity.P_SRC, lt.trim().replaceAll("/manifest\\.json$", "")).apply();
     }
+
+    /** The setup wizard changed how Continue watching looks. */
+    void setupChangedCw() { cwSig = ""; fillContinue(); }
+
+    /** The setup wizard closed: count it as input, so the screensaver doesn't start straight away. */
+    void setupClosed() { lastInput = System.currentTimeMillis(); }
 
     private void askPermissions() {
         List<String> need = new ArrayList<>();
@@ -1767,7 +1775,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
     }
 
-    private boolean beaconIsHome() {
+    boolean beaconIsHome() {
         Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
         android.content.pm.ResolveInfo r = getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
         return r != null && r.activityInfo != null && getPackageName().equals(r.activityInfo.packageName);
@@ -1821,13 +1829,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 .show();
     }
 
-    private String adBlockLabel() {
+    String adBlockLabel() {
         String m = AdBlock.mode(this);
         return AdBlock.ADGUARD.equals(m) || AdBlock.ADGUARD_ME.equals(m) ? t(R.string.adguard_name) : AdBlock.NEXTDNS.equals(m) ? t(R.string.nextdns_name) : t(R.string.off);
     }
 
 
-    private void editNextDns() {
+    void editNextDns() {
         final EditText id = new EditText(this), key = new EditText(this);
         id.setSingleLine(true);
         id.setHint(t(R.string.nextdns_id_hint));
@@ -1899,7 +1907,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         dlg[0].show();
     }
 
-    private void editAdGuard() {
+    void editAdGuard() {
         final EditText id = new EditText(this);
         id.setSingleLine(true);
         id.setHint(t(R.string.adguard_id_hint));
@@ -1924,7 +1932,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 .show();
     }
 
-    private void applyAdBlock(final String mode, final String id, final String key) { applyAdBlock(mode, id, key, null); }
+    void applyAdBlock(final String mode, final String id, final String key) { applyAdBlock(mode, id, key, null); }
 
     private void applyAdBlock(final String mode, final String id, final String key, final Runnable done) {
         Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
@@ -1968,7 +1976,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * Accessibility so it can be switched on (works on Google TV, where beacon's own switch is restricted). The
      * network-debugging route below also switches Google's home off, where debugging can be reached.
      */
-    private void switchHomeScreen() {
+    void switchHomeScreen() {
         final String label = t(R.string.hb_label);
         if (!beaconIsHome() && HomeButtonService.helperOn(this)) {
             new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -2662,7 +2670,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** Hub line for Appearance: surface · focus · theme colours, as set now. */
-    private String lookSub() {
+    String lookSub() {
         String[] surf = {t(R.string.surf_glass), t(R.string.surf_smoke), t(R.string.surf_slate)};
         String mode = V.themeMode(this);
         int th = 1;
@@ -2675,7 +2683,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Hub line for Home rows: Continue watching style · streaming row contents · dock style. */
     private String rowsSub() {
         return capWord(styleNames()[cwStyle()]) + " \u00b7 " + svcRowLabel() + " \u00b7 "
-                + capWord(styleNames()[Math.max(0, Math.min(2, prefs.getInt("app_style", 0)))]);
+                + capWord(styleNames()[Math.max(0, Math.min(2, prefs.getInt("app_style", Setup.DOCK_DEFAULT)))]);
     }
 
     private String nuvioSub() {
@@ -2717,7 +2725,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         addYoutubeRows(into);
     }
 
-    private String wxSub() {
+    String wxSub() {
         String city = prefs.getString("wx_city", "");
         return t(prefs.getBoolean("weather", true) ? R.string.wx_shown : R.string.wx_hidden) + " \u00b7 "
                 + (TextUtils.isEmpty(city) ? t(R.string.wx_auto_loc) : city) + " \u00b7 " + (U.celsius(prefs) ? "\u00b0C" : "\u00b0F");
@@ -2881,7 +2889,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 e.apply();
                 Toast.makeText(this, t(R.string.apps_back), Toast.LENGTH_SHORT).show();
             });
-            menuPanel.addView(hidden, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            menuPanel.addView(hidden, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(menuButton(Icon.COMPASS, t(R.string.setup_again), t(R.string.setup_again_sub), () -> {
+                closeMenu();
+                U.MAIN.postDelayed(() -> Setup.show(this), 250);
+            }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
             if ("sounds".equals(openSection) && menuKeyed.get("sounds") != null) menuFirst = menuKeyed.get("sounds");
         } else if ("updates".equals(page)) {
             LinearLayout ur = menuButton(Icon.CHECK, t(R.string.update_beacon), updateState != null ? updateState : t(R.string.update_tap), this::checkOrInstallUpdate);
@@ -2939,7 +2951,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (menuPill != null) menuPill.requestFocus();
     }
 
-    private void editWeatherCity() {
+    void editWeatherCity() {
         final EditText et = new EditText(this);
         et.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         et.setSingleLine(true);
@@ -3167,7 +3179,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Continue watching titles: 0 text, 1 white logo (default), 2 colour logo. */
     private int cwTitles() { return Math.max(0, Math.min(2, prefs.getInt("cw_titles", 1))); }
 
-    private String cwSub() {
+    String cwSub() {
         java.util.Locale loc = getResources().getConfiguration().locale;
         String a = styleNames()[cwStyle()].toLowerCase(loc), b = cwTitleNames()[cwTitles()].toLowerCase(loc);
         return a.substring(0, 1).toUpperCase(loc) + a.substring(1) + " \u00b7 " + b.substring(0, 1).toUpperCase(loc) + b.substring(1);
@@ -3199,7 +3211,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Dock style: Pills (name beside each icon), Circles (a dock of round icons, name above the selected one) or Cards (banners). */
     private View appStyleToggle() {
         return cycleRow(Icon.APPS, t(R.string.dock_style), styleNames(),
-                () -> prefs.getInt("app_style", 0),
+                () -> prefs.getInt("app_style", Setup.DOCK_DEFAULT),
                 i -> prefs.edit().putInt("app_style", i).apply(), true);
     }
 
@@ -4094,8 +4106,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void buildApps(LinearLayout col) {
         LinearLayout block = U.col(this);
-        appCircle = prefs.getInt("app_style", 0) == 1;
-        appCards = prefs.getInt("app_style", 0) == 2;
+        appCircle = prefs.getInt("app_style", Setup.DOCK_DEFAULT) == 1;
+        appCards = prefs.getInt("app_style", Setup.DOCK_DEFAULT) == 2;
         // A box with no height of its own above the dock. What floats around the dock (the Circle name label, the All apps
         // arrow) lives in it, so it takes no space: the dock stays centred on the screen and the rows above never move.
         dockBox = new FrameLayout(this);
@@ -4920,7 +4932,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** Lists the rows apps publish to the Home screen, to pick one for the streaming row. */
-    private void chooseChannel() {
+    void chooseChannel() {
         final Context ac = getApplicationContext();
         U.IO.execute(() -> {
             final List<HomeChannels.Channel> list = HomeChannels.list(ac);
@@ -5034,7 +5046,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** What Features > Streaming row shows: Off, Streaming services, or the collection's name. */
-    private String svcRowLabel() {
+    String svcRowLabel() {
         if (prefs.getBoolean("svc_off", false)) return t(R.string.off);
         if (!collMode() && !chMode()) return t(R.string.svc_header);
         String title = prefs.getString(NuvioCollections.P_SRC_TITLE, "");
@@ -5052,7 +5064,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** Lists the active Nuvio Beacon profile's collections (fresh from the account) to pick one for the streaming row. */
-    private void chooseCollection() {
+    void chooseCollection() {
         Toast.makeText(this, t(R.string.coll_loading), Toast.LENGTH_SHORT).show();
         NuvioCollections.fetch(this, true, true, r -> {
             if (isFinishing()) return;
@@ -5070,7 +5082,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** Off, the streaming services (src "") or a collection (its id and name). */
-    private void setSvcRow(boolean off, String src, String title) {
+    void setSvcRow(boolean off, String src, String title) {
         boolean wasOff = prefs.getBoolean("svc_off", false);
         SharedPreferences.Editor e = prefs.edit();
         if (!off) e.putString(NuvioCollections.P_SRC, src).putString(NuvioCollections.P_SRC_TITLE, title == null ? "" : title);
@@ -5868,7 +5880,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    private void loadWeather() {
+    void loadWeather() {
         if (!prefs.getBoolean("weather", true)) { weatherIcon.setVisibility(View.GONE); weatherText.setText(""); return; }
         U.IO.execute(() -> {
             try {

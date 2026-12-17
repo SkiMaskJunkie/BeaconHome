@@ -32,6 +32,11 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Setup wizard", "Dec 17", "A short setup now greets new installs, and can be run again any time", null,
+                    Icon.COMPASS, "Walks through the Home button, Nuvio Beacon, how Home looks, the streaming row, weather, ad blocking, our other apps and the screensaver",
+                    Icon.SLIDERS, "The look steps change Home behind the wizard as you pick, so you see each choice straight away",
+                    Icon.GEAR, "Run it again from Menu > System > Run setup again. Updates never open it by themselves",
+                    Icon.APPS, "New installs start with the Circles dock; if you already use beacon, your dock stays as it is"),
             new Entry("Rows stay put", "Dec 16", "Holding left or right on a Home row now stops at the end of that row", null,
                     Icon.GRID4, "Focus no longer jumps into the row above or below when you reach the first or last tile"),
             new Entry("Matching progress bars", "Dec 16", "Continue watching progress now always shows in the current theme colour", null,
