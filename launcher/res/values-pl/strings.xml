@@ -544,4 +544,5 @@
     <string name="setup_highly_rec">BARDZO POLECANA</string>
     <string name="setup_apps_none_ticked">Nic nie zaznaczono. Kontynuuj, gdy zechcesz.</string>
     <string name="setup_nb_skip_note">Bez Nuvio Beacon Oglądaj dalej i profile pozostaną puste. Możesz ją zainstalować później.</string>
+    <string name="setup_installing">INSTALOWANIE</string>
 </resources>

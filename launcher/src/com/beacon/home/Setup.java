@@ -22,6 +22,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.view.animation.LinearInterpolator;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -115,6 +116,12 @@ final class Setup {
         View footerRow;
         String cur;
         // More apps: which ones are ticked
+        /** Apps whose install has started from the Apps step (they show INSTALLING until they're in). */
+        final java.util.Set<String> started = new java.util.HashSet<>();
+        /** The Apps step's install button, while there is one; Down from it goes to Continue. */
+        View appsInstall;
+        /** Tag of the view to focus after the next build, in place of the step's first view. */
+        String focusTag;
         boolean wantNuvio = true, wantLive = true, wantTube = true, wantIptv = false, wantTizen = false;
 
         Run(HomeActivity h) {
@@ -196,6 +203,7 @@ final class Setup {
         void go(String step) {
             cur = step;
             h.setupSamples(VIEW.equals(step));
+            if (!APPS.equals(step)) started.clear();   // coming back later shows what actually got installed
             prefs.edit().putString(P_STEP, step).apply();
             build();
         }
@@ -205,6 +213,7 @@ final class Setup {
             if (d == null || !d.isShowing()) return;
             root.removeAllViews();
             footerRow = null;
+            appsInstall = null;
             boolean preview = VIEW.equals(cur) || COLORS.equals(cur) || ROW.equals(cur);
             // Most steps sit on a dark backdrop; the look steps leave Home showing on the left as a live preview.
             int bg = V.BG | 0xFF000000;
@@ -244,12 +253,23 @@ final class Setup {
                 case WEATHER: first = stepWeather(col); break;
                 case ADS: first = stepAds(col, side); break;
                 case APPS: first = stepApps(col, side); break;
-                case SS: first = stepScreensaver(col); break;
+                case SS: first = stepScreensaver(col, side); break;
                 case DONE: first = stepDone(col, side); break;
                 default: first = stepWelcome(col); break;
             }
             if (side != null && side.getChildCount() == 0) root.removeView(side);
             if (!WELCOME.equals(cur) && !DONE.equals(cur)) root.addView(footer(preview), footerLp(preview));
+            View cont = root.findViewWithTag("continue");
+            if (appsInstall != null && cont != null) {
+                // Apps: Down from the install button goes to Continue
+                if (cont.getId() == View.NO_ID) cont.setId(View.generateViewId());
+                appsInstall.setNextFocusDownId(cont.getId());
+            }
+            if (focusTag != null) {
+                View ft = root.findViewWithTag(focusTag);
+                if (ft != null) first = ft;
+                focusTag = null;
+            }
             V.unclipAll(root);
             final View f = first;
             if (f != null) f.post(f::requestFocus);
@@ -645,30 +665,41 @@ final class Setup {
                     {NuvioBeaconInstaller.NUVIO_IPTV, t(R.string.nbi_download), t(R.string.setup_nbi_desc), "iptv"},
                     {NuvioBeaconInstaller.TIZENTUBE, t(R.string.tt_download), t(R.string.tt_sub), "tizen"}};
             final List<NuvioBeaconInstaller.Target> pick = new ArrayList<>();
+            final List<String> pickKeys = new ArrayList<>();
             View firstRow = null;
             for (Object[] a : apps) {
                 final NuvioBeaconInstaller.Target tg = (NuvioBeaconInstaller.Target) a[0];
                 if (!NuvioBeaconInstaller.fitsDevice(tg)) continue;
                 final String key = (String) a[3];
                 boolean installed = NuvioBeaconInstaller.installed(h, tg) != null;
-                boolean on = !installed && want(key);
-                if (on) pick.add(tg);
-                View v = appRow(side, (String) a[1], (String) a[2], installed, on, () -> flip(key), key, "nuvio".equals(key));
+                if (installed) started.remove(key);
+                boolean busy = started.contains(key);
+                boolean on = !installed && !busy && want(key);
+                if (on) { pick.add(tg); pickKeys.add(key); }
+                View v = appRow(side, (String) a[1], (String) a[2], installed ? R.string.mark_installed : busy ? R.string.setup_installing : 0,
+                        on, () -> flip(key), key, "nuvio".equals(key));
                 if (firstRow == null) firstRow = v;
             }
             View install = null;
             if (!pick.isEmpty()) {
-                install = addOption(col, Icon.DOWNLOAD, t(R.string.setup_install_n, pick.size()), null, null, false, () ->
-                        install(pick.toArray(new NuvioBeaconInstaller.Target[0])));
+                install = addOption(col, Icon.DOWNLOAD, t(R.string.setup_install_n, pick.size()), null, null, false, () -> {
+                    started.addAll(pickKeys);
+                    focusTag = "continue";   // the apps install in the background: on to the next step
+                    install(pick.toArray(new NuvioBeaconInstaller.Target[0]));
+                });
+                appsInstall = install;
+            } else if (!started.isEmpty()) {
+                note(col, t(R.string.setup_downloading));
             } else {
                 note(col, t(NuvioBeaconInstaller.installed(h) != null ? R.string.setup_apps_none_ticked : R.string.setup_nb_skip_note));
             }
             note(col, t(R.string.setup_apps_note, t(R.string.page_apps)));
-            // Left from an app goes to the install button
+            // Left from an app, and Down from the last one, go to the install button
             if (install != null) {
                 int target = install.getId();
                 if (target == View.NO_ID) { target = View.generateViewId(); install.setId(target); }
                 for (int i = 0; i < side.getChildCount(); i++) side.getChildAt(i).setNextFocusLeftId(target);
+                if (side.getChildCount() > 0) side.getChildAt(side.getChildCount() - 1).setNextFocusDownId(target);
             }
             return firstRow;
         }
@@ -693,7 +724,8 @@ final class Setup {
             }
         }
 
-        View appRow(LinearLayout col, String name, String desc, boolean installed, boolean on, Runnable flip, final String key, boolean star) {
+        View appRow(LinearLayout col, String name, String desc, int state, boolean on, Runnable flip, final String key, boolean star) {
+            final boolean installed = state != 0;   // installed or installing: nothing to tick
             final LinearLayout p = V.pill(h, star ? 64 : 48, 14, 14, V.ROW);
             final float r = star ? 18 : 16;
             final int line = star ? U.alpha(V.accent(), 0.55f) : V.LINE;
@@ -715,7 +747,7 @@ final class Setup {
             tx.addView(d, lp(U.MATCH, U.WRAP, 0, 2, 0, 0));
             p.addView(tx, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
             if (installed) {
-                p.addView(V.dim(V.caps(h, t(R.string.mark_installed), 8, V.TEXT), 0.7f), lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
+                p.addView(V.dim(V.caps(h, t(state), 8, V.TEXT), 0.7f), lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
             } else {
                 FrameLayout box = new FrameLayout(h);
                 box.setBackground(on ? V.shape(V.accent(), 5, 0) : V.shape(0, 5, 0x80FFFFFF));
@@ -740,11 +772,24 @@ final class Setup {
             return p;
         }
 
-        View stepScreensaver(LinearLayout col) {
+        View stepScreensaver(LinearLayout col, LinearLayout side) {
             heading(col, R.string.setup_ss_kicker, t(R.string.setup_ss_title), t(R.string.setup_ss_sub));
             int min = prefs.getInt(U.P_AMBIENT_MIN, 3);
             View first = addOption(col, Icon.MOON, t(R.string.setup_ss_yes), null, null, min > 0, () -> {
                 if (prefs.getInt(U.P_AMBIENT_MIN, 3) == 0) prefs.edit().putInt(U.P_AMBIENT_MIN, 3).apply();
+            });
+            // What beacon's screensaver looks like, while "Yes" is highlighted
+            final ImageView shot = new ImageView(h);
+            shot.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            V.round(shot, 14);
+            shot.setAlpha(0f);
+            side.addView(shot, new LinearLayout.LayoutParams(U.MATCH, V.dp(420 * 9 / 16f)));
+            Img.load(h, "asset:setup-screensaver.jpg", V.dp(420), b -> { if (b != null) shot.setImageBitmap(b); });
+            final View.OnFocusChangeListener style = first.getOnFocusChangeListener();
+            first.setOnFocusChangeListener((v, has) -> {
+                if (style != null) style.onFocusChange(v, has);
+                shot.animate().cancel();
+                shot.animate().alpha(has ? 1f : 0f).setDuration(220).start();
             });
             addOption(col, Icon.EYE, t(R.string.setup_ss_no), null, null, min == 0, () -> { prefs.edit().putInt(U.P_AMBIENT_MIN, 0).apply(); });
             if (weakDevice(h)) {

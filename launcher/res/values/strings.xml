@@ -551,4 +551,5 @@
     <string name="setup_highly_rec">HIGHLY RECOMMENDED</string>
     <string name="setup_apps_none_ticked">Nothing ticked. Continue when you\'re ready.</string>
     <string name="setup_nb_skip_note">Without Nuvio Beacon, Continue watching and profiles stay empty. You can get it later.</string>
+    <string name="setup_installing">INSTALLING</string>
 </resources>
