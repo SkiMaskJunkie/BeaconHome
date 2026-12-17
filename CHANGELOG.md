@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Back to Home from All apps
+
+**Dec 17** · Pressing up from the top row of All apps goes back to Home again after you uninstall an app
+
+- Before, up stopped working there until you left All apps with Back or Home
+
 ## Setup wizard
 
 **Dec 17** · A short setup now greets new installs, and can be run again any time
