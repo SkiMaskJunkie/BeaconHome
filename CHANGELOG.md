@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Device check-up
+
+**Dec 17** · See storage, memory, network and time since the last restart, and tidy up in one press
+
+- Delete leftover install files, clear beacon's picture cache, close background apps or open the power menu to restart
+- The top bar button can now open the check-up, TV inputs or Network settings. Hold OK on it to change, or use Menu > System > Top bar button
+- A small dot on the button means something needs a look. It goes away once you've opened the check-up
+
 ## NextDNS from your phone
 
 **Dec 17** · Picking My NextDNS now shows the phone QR code straight away
