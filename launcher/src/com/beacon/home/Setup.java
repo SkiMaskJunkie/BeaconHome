@@ -382,13 +382,14 @@ final class Setup {
             View first = null;
             for (int i = 0; i < names.length; i++) {
                 final int idx = i;
-                LinearLayout c = V.pill(h, 26, 9, 9, V.ROW);
-                if (i == sel) c.addView(new Icon(h, Icon.CHECK), lp(V.dp(10), V.dp(10), 0, 0, 5, 0));
-                c.addView(V.text(h, names[i], 9.5f, 700, V.TEXT));
+                // same size as the Back / Continue / Skip setup buttons
+                LinearLayout c = V.pill(h, 26, i == sel ? 8 : 12, 12, V.ROW);
+                if (i == sel) c.addView(new Icon(h, Icon.CHECK), lp(V.dp(11), V.dp(11), 0, 0, 5, 0));
+                c.addView(V.text(h, names[i], 10, 600, V.TEXT));
                 V.tint(c, V.TEXT);
                 c.setOnClickListener(v -> { Sfx.select(); pick.accept(idx); V.loadTheme(h); build(); refocusChip(label, idx); });
                 c.setTag(label + "#" + i);
-                row.addView(c, lp(U.WRAP, U.WRAP, i == 0 ? 0 : 5, 0, 0, 0));
+                row.addView(c, lp(U.WRAP, V.dp(26), i == 0 ? 0 : 6, 0, 0, 0));
                 if (i == sel || first == null) first = c;
             }
             col.addView(row, lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
