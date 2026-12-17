@@ -4,6 +4,15 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Setup wizard
+
+**Dec 17** · A short setup now greets new installs, and can be run again any time
+
+- Walks through the Home button, Nuvio Beacon, how Home looks, the streaming row, weather, ad blocking, our other apps and the screensaver
+- The look steps change Home behind the wizard as you pick, so you see each choice straight away
+- Run it again from Menu > System > Run setup again. Updates never open it by themselves
+- New installs start with the Circles dock; if you already use beacon, your dock stays as it is
+
 ## Rows stay put
 
 **Dec 16** · Holding left or right on a Home row now stops at the end of that row
