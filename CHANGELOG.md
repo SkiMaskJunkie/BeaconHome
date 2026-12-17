@@ -11,6 +11,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 - Delete leftover install files, clear beacon's picture cache, close background apps or open the power menu to restart
 - The top bar button can now open the check-up, TV inputs or Network settings. Hold OK on it to change, or use Menu > System > Top bar button
 - A small dot on the button means something needs a look. It goes away once you've opened the check-up
+- With network debugging on, Memory by app shows how much memory each app is using
 
 ## NextDNS from your phone
 
