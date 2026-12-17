@@ -26,6 +26,8 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 - Sounds moved into System, and every download is under Updates & apps > Get apps
 - The changelog moved to its own What's new page, and each page's line in the menu shows what it's set to now
 - Get apps lists apps by name only, with UPDATE on the right when there's a newer version
+- Continue watching's "Nuvio only" switch is gone: every app is now on, Nuvio first; untick any in Included apps
+- Continue watching now shows up to 20 titles (12 in Reduced memory mode)
 
 ## Fewer, bigger updates
 
