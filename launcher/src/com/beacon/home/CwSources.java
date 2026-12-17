@@ -13,15 +13,16 @@ import java.util.Map;
 /**
  * Which apps feed beacon's Continue watching row, and in what order (Features > Continue watching).
  *
- * "Nuvio only" (the default) shows just the chosen Nuvio app's items, as before. Turned off, the Watch Next items
- * of the apps switched on in the list join in: the list's order is the priority, so every item of an app higher up
- * comes before any item of an app lower down; within one app the most recently watched comes first.
+ * The Watch Next items of the apps switched on in Included apps make up the row: the list's order is the priority,
+ * so every item of an app higher up comes before any item of an app lower down; within one app the most recently
+ * watched comes first.
  *
  * The list holds the Nuvio app (as {@link #NUVIO}, so it follows a change of Nuvio build) plus every app beacon has
- * seen publish to Watch Next on this TV. New apps join at the bottom, switched on.
+ * seen publish to Watch Next on this TV. New apps join at the bottom, switched on; Nuvio stays on top, so its
+ * items come first. The old "Nuvio only" switch is gone: a profile that had it on gets every app ticked, once ({@link #migrate}).
  */
 final class CwSources {
-    static final String P_ONLY = "cw_nuvio_only";   // personal, default true
+    static final String P_ONLY = "cw_nuvio_only";   // personal, default true; retired, read once by migrate()
     static final String P_LIST = "cw_apps";         // personal: "pkg:1,pkg:0" in priority order
     static final String P_SEEN = "cw_seen";         // device: apps seen publishing to Watch Next
     static final String NUVIO = "@nuvio";
@@ -35,7 +36,17 @@ final class CwSources {
 
     private CwSources() {}
 
-    static boolean nuvioOnly(SharedPreferences p) { return p.getBoolean(P_ONLY, true); }
+    /** A profile that had "Nuvio only" on gets every app switched on in the list, then the switch is cleared. */
+    private static void migrate(Context c, SharedPreferences p) {
+        if (!p.getBoolean(P_ONLY, true)) return;
+        List<String> parts = new ArrayList<>();
+        for (String part : split(p.getString(P_LIST, ""))) {
+            int i = part.lastIndexOf(':');
+            String k = i > 0 ? part.substring(0, i) : part;
+            parts.add(k + ":1");
+        }
+        p.edit().putString(P_LIST, TextUtils.join(",", parts)).putBoolean(P_ONLY, false).apply();
+    }
 
     /** Remembers the apps that published Watch Next items (never the Nuvio app itself, it is always listed). */
     static void noteSeen(Context c, List<Nuvio.Item> others) {
@@ -53,6 +64,7 @@ final class CwSources {
     /** The list in priority order: saved entries first, then newly seen apps; uninstalled apps are left out. */
     static List<Entry> list(Context c) {
         SharedPreferences p = U.prefs(c);
+        migrate(c, p);
         Map<String, Entry> out = new LinkedHashMap<>();
         for (String part : split(p.getString(P_LIST, ""))) {
             int i = part.lastIndexOf(':');
@@ -84,9 +96,8 @@ final class CwSources {
         return n;
     }
 
-    /** The row's items: Nuvio's alone, or every switched-on app's in list order. */
+    /** The row's items: every switched-on app's, in list order. */
     static List<Nuvio.Item> mix(Context c, List<Nuvio.Item> nuvio, List<Nuvio.Item> others) {
-        if (nuvioOnly(U.prefs(c))) return new ArrayList<>(nuvio);
         List<Nuvio.Item> out = new ArrayList<>();
         for (Entry e : list(c)) {
             if (!e.on) continue;
