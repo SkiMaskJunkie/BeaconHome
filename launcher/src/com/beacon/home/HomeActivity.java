@@ -2831,15 +2831,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         trail(st, stMark, U.WRAP, U.WRAP);
         refreshSmartTubeRow();
         menuRefreshers.add(this::refreshSmartTubeRow);
-        into.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-        LinearLayout tt = menuButton(Icon.DOWNLOAD, t(R.string.tt_download), ttBusy ? ttState : t(R.string.tt_sub), this::downloadTizenTube);
-        ttTitle = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(0);
-        ttSub = (TextView) ((LinearLayout) tt.getChildAt(1)).getChildAt(1);
-        ttMark = V.text(this, "", 10, 800, V.TEXT);
-        trail(tt, ttMark, U.WRAP, U.WRAP);
-        refreshTizenTubeRow();
-        menuRefreshers.add(this::refreshTizenTubeRow);
-        into.addView(tt, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+        // TizenTube is no longer offered here (Anthony, Dec 17); SmartTube Beacon is the YouTube app
+        into.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     /** Weather settings, shown inside the Weather section of Features. */
@@ -2961,7 +2954,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             checkLiveTvUpdate(false);
             checkSmartTubeUpdate(false);
-            checkTizenTubeUpdate(false);
             View news = hubRow(Icon.INFO, t(R.string.whats_new), Changelog.ENTRIES.length > 0 ? Changelog.ENTRIES[0].title + " · " + Changelog.ENTRIES[0].date : null,
                     () -> openMenuPage("news"));
             menuKeyed.put("news", news);

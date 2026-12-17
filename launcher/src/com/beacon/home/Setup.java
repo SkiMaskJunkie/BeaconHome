@@ -662,8 +662,7 @@ final class Setup {
                     {NuvioBeaconInstaller.NUVIO, t(R.string.nb_download), t(R.string.setup_nb_desc), "nuvio"},
                     {NuvioBeaconInstaller.LIVE_TV, t(R.string.lt_download), t(R.string.setup_lt_desc), "live"},
                     {NuvioBeaconInstaller.SMARTTUBE, t(R.string.st_download), t(R.string.setup_st_desc), "tube"},
-                    {NuvioBeaconInstaller.NUVIO_IPTV, t(R.string.nbi_download), t(R.string.setup_nbi_desc), "iptv"},
-                    {NuvioBeaconInstaller.TIZENTUBE, t(R.string.tt_download), t(R.string.tt_sub), "tizen"}};
+                    {NuvioBeaconInstaller.NUVIO_IPTV, t(R.string.nbi_download), t(R.string.setup_nbi_desc), "iptv"}};
             final List<NuvioBeaconInstaller.Target> pick = new ArrayList<>();
             final List<String> pickKeys = new ArrayList<>();
             View firstRow = null;
