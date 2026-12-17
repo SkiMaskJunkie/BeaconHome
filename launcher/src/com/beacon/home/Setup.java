@@ -164,6 +164,13 @@ final class Setup {
             });
             d.setOnDismissListener(x -> { showing = false; h.setupClosed(); });
             showing = true;
+            h.setupTopBar();
+            root.getViewTreeObserver().addOnWindowFocusChangeListener(has -> {
+                if (!has || cur == null) return;
+                View f = root.findFocus();
+                Object tag = f == null ? null : f.getTag();
+                refresh(tag instanceof String ? (String) tag : null);
+            });
             d.show();
             Sfx.watch(d.getWindow());
             String saved = prefs.getString(P_STEP, WELCOME);
@@ -280,16 +287,12 @@ final class Setup {
         View footer(boolean preview) {
             LinearLayout row = new LinearLayout(h);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.addView(small(t(R.string.back), Icon.LEFT, this::back));
-            if (preview) {
-                // the look steps change Home as you pick, so there's nothing to skip: Continue moves on
-                LinearLayout c = small(t(R.string.setup_continue), Icon.RIGHT, this::next);
-                c.setTag("continue");
-                row.addView(c, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
-            } else {
-                row.addView(small(t(R.string.setup_skip_step), 0, this::next), lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
-            }
-            row.addView(small(t(R.string.setup_skip_setup), 0, () -> go(DONE)), lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
+            row.addView(small(t(R.string.back), Icon.LEFT, this::back), lp(U.WRAP, V.dp(26), 0, 0, 0, 0));
+            // Picking an option only changes it; Continue moves on, so people can try the choices first
+            LinearLayout c = small(t(R.string.setup_continue), Icon.RIGHT, this::next);
+            c.setTag("continue");
+            row.addView(c, lp(U.WRAP, V.dp(26), 8, 0, 0, 0));
+            row.addView(small(t(R.string.setup_skip_setup), 0, () -> go(DONE)), lp(U.WRAP, V.dp(26), 8, 0, 0, 0));
             return row;
         }
 
@@ -341,8 +344,18 @@ final class Setup {
                 p.addView(ck, lp(V.dp(13), V.dp(13), 8, 0, 0, 0));
             }
             V.tint(p, V.TEXT);
-            p.setOnClickListener(v -> { Sfx.select(); r.run(); });
+            final String key = "opt#" + title;
+            p.setTag(key);
+            p.setOnClickListener(v -> { Sfx.select(); String was = cur; r.run(); if (was.equals(cur)) refresh(key); });
             return p;
+        }
+
+        /** Redraws the step (ticks follow the new choice) and puts focus back on [tag]. */
+        void refresh(String tag) {
+            if (d == null || !d.isShowing()) return;
+            build();
+            View f = tag == null ? null : root.findViewWithTag(tag);
+            if (f != null) f.post(f::requestFocus);
         }
 
         View addOption(LinearLayout col, int icon, String title, String sub, String tag, boolean chosen, Runnable r) {
@@ -422,11 +435,8 @@ final class Setup {
 
         View stepHome(LinearLayout col) {
             heading(col, R.string.setup_home_kicker, t(R.string.setup_home_title), t(R.string.setup_home_sub));
-            View first = addOption(col, Icon.COMPASS, t(R.string.setup_home_go), t(R.string.setup_home_go_sub), null, false, () -> {
-                next();
-                h.switchHomeScreen();   // its own dialogs; the helper install then opens Accessibility
-            });
-            addOption(col, Icon.CHECK, t(R.string.setup_home_done), null, null, false, this::next);
+            View first = addOption(col, Icon.COMPASS, t(R.string.setup_home_go), t(R.string.setup_home_go_sub), null, false,
+                    h::switchHomeScreen);   // its own dialogs; the helper install then opens Accessibility
             note(col, t(R.string.setup_home_note));
             return first;
         }
@@ -435,9 +445,7 @@ final class Setup {
             heading(col, R.string.setup_nb_kicker, t(R.string.setup_nb_title), t(R.string.setup_nb_sub));
             View first = addOption(col, Icon.DOWNLOAD, t(R.string.setup_nb_install), t(R.string.setup_nb_install_sub), t(R.string.setup_recommended), false, () -> {
                 install(new NuvioBeaconInstaller.Target[] {NuvioBeaconInstaller.NUVIO});
-                next();
             });
-            addOption(col, Icon.RIGHT, t(R.string.setup_not_now), t(R.string.setup_nb_not_now_sub), null, false, this::next);
 
             side.setBackground(V.shape(0x0DFFFFFF, 18, 0x14FFFFFF));
             side.setPadding(V.dp(26), V.dp(24), V.dp(26), V.dp(14));
@@ -544,14 +552,16 @@ final class Setup {
             heading(col, R.string.setup_row_kicker, t(R.string.setup_row_title), t(R.string.setup_row_sub, t(R.string.page_rows)));
             boolean off = prefs.getBoolean("svc_off", false);
             String src = prefs.getString(NuvioCollections.P_SRC, "");
+            boolean app = src.startsWith("ch:");
+            String name = prefs.getString(NuvioCollections.P_SRC_TITLE, "");
             View first = addOption(col, Icon.NUVIO, t(R.string.svc_header), t(R.string.setup_row_svc_sub), t(R.string.setup_plays_nuvio), !off && TextUtils.isEmpty(src),
-                    () -> { h.setSvcRow(false, "", ""); next(); });
-            addOption(col, Icon.APPS, t(R.string.setup_row_coll), t(R.string.setup_row_coll_sub), null, false,
-                    () -> { next(); h.chooseCollection(); });
-            addOption(col, Icon.GRID4, t(R.string.setup_row_app), t(R.string.setup_row_app_sub), null, false,
-                    () -> { next(); h.chooseChannel(); });
+                    () -> h.setSvcRow(false, "", ""));
+            addOption(col, Icon.APPS, t(R.string.setup_row_coll), !off && !app && !src.isEmpty() && !name.isEmpty() ? name : t(R.string.setup_row_coll_sub), null,
+                    !off && !app && !src.isEmpty(), h::chooseCollection);
+            addOption(col, Icon.GRID4, t(R.string.setup_row_app), !off && app && !name.isEmpty() ? name : t(R.string.setup_row_app_sub), null,
+                    !off && app, h::chooseChannel);
             addOption(col, Icon.EYE, t(R.string.setup_row_none), t(R.string.setup_row_none_sub), null, off,
-                    () -> { h.setSvcRow(true, null, null); next(); });
+                    () -> h.setSvcRow(true, null, null));
             return first;
         }
 
@@ -560,10 +570,10 @@ final class Setup {
             boolean on = prefs.getBoolean("weather", true);
             String city = prefs.getString("wx_city", "");
             View first = addOption(col, Icon.SUN, t(R.string.setup_wx_show), TextUtils.isEmpty(city) ? t(R.string.setup_wx_auto) : t(R.string.setup_wx_near, city), null, on,
-                    () -> { prefs.edit().putBoolean("weather", true).apply(); h.loadWeather(); next(); });
+                    () -> { prefs.edit().putBoolean("weather", true).apply(); h.loadWeather(); });
             addOption(col, Icon.PIN, t(R.string.setup_wx_change), t(R.string.setup_wx_change_sub), null, false, h::editWeatherCity);
             addOption(col, Icon.EYE, t(R.string.setup_wx_none), null, null, !on,
-                    () -> { prefs.edit().putBoolean("weather", false).apply(); h.loadWeather(); next(); });
+                    () -> { prefs.edit().putBoolean("weather", false).apply(); h.loadWeather(); });
             chips(col, t(R.string.wx_unit), new String[] {"\u00b0F", "\u00b0C"}, prefs.getBoolean("wx_celsius", false) ? 1 : 0,
                     i -> { prefs.edit().putBoolean("wx_celsius", i == 1).apply(); h.loadWeather(); });
             return first;
@@ -574,13 +584,11 @@ final class Setup {
             String m = AdBlock.mode(h);
             View first = addOption(col, Icon.SHIELD, t(R.string.adguard_name), t(R.string.setup_ad_adguard_sub), t(R.string.setup_recommended), AdBlock.ADGUARD.equals(m), () -> {
                 if (!AdBlock.ADGUARD.equals(AdBlock.mode(h))) h.applyAdBlock(AdBlock.ADGUARD, "", "");
-                next();
             });
-            addOption(col, Icon.SHIELD, t(R.string.setup_ad_nextdns), t(R.string.setup_ad_nextdns_sub), null, AdBlock.NEXTDNS.equals(m), () -> { next(); h.editNextDns(); });
-            addOption(col, Icon.SHIELD, t(R.string.setup_ad_agme), t(R.string.setup_ad_agme_sub), null, AdBlock.ADGUARD_ME.equals(m), () -> { next(); h.editAdGuard(); });
+            addOption(col, Icon.SHIELD, t(R.string.setup_ad_nextdns), t(R.string.setup_ad_nextdns_sub), null, AdBlock.NEXTDNS.equals(m), h::editNextDns);
+            addOption(col, Icon.SHIELD, t(R.string.setup_ad_agme), t(R.string.setup_ad_agme_sub), null, AdBlock.ADGUARD_ME.equals(m), h::editAdGuard);
             addOption(col, Icon.SHIELD_OFF, t(R.string.off), null, null, AdBlock.OFF.equals(m), () -> {
                 if (!AdBlock.OFF.equals(AdBlock.mode(h))) h.applyAdBlock(AdBlock.OFF, "", "");
-                next();
             });
 
             side.setBackground(V.shape(0x0DFFFFFF, 18, 0x14FFFFFF));
@@ -621,15 +629,15 @@ final class Setup {
             if (!pick.isEmpty()) {
                 install = addOption(col, Icon.DOWNLOAD, t(R.string.setup_install_n, pick.size()), null, null, false, () -> {
                     install(pick.toArray(new NuvioBeaconInstaller.Target[0]));
-                    next();
                 });
             }
-            View none = addOption(col, Icon.RIGHT, t(R.string.setup_none_now), null, null, false, this::next);
             note(col, t(R.string.setup_apps_note, t(R.string.page_apps)));
             // Left from an app goes to the install button
-            int target = (install != null ? install : none).getId();
-            if (target == View.NO_ID) { target = View.generateViewId(); (install != null ? install : none).setId(target); }
-            for (int i = 0; i < side.getChildCount(); i++) side.getChildAt(i).setNextFocusLeftId(target);
+            if (install != null) {
+                int target = install.getId();
+                if (target == View.NO_ID) { target = View.generateViewId(); install.setId(target); }
+                for (int i = 0; i < side.getChildCount(); i++) side.getChildAt(i).setNextFocusLeftId(target);
+            }
             return first;
         }
 
@@ -669,9 +677,8 @@ final class Setup {
             int min = prefs.getInt(U.P_AMBIENT_MIN, 3);
             View first = addOption(col, Icon.MOON, t(R.string.setup_ss_yes), null, null, min > 0, () -> {
                 if (prefs.getInt(U.P_AMBIENT_MIN, 3) == 0) prefs.edit().putInt(U.P_AMBIENT_MIN, 3).apply();
-                next();
             });
-            addOption(col, Icon.EYE, t(R.string.setup_ss_no), null, null, min == 0, () -> { prefs.edit().putInt(U.P_AMBIENT_MIN, 0).apply(); next(); });
+            addOption(col, Icon.EYE, t(R.string.setup_ss_no), null, null, min == 0, () -> { prefs.edit().putInt(U.P_AMBIENT_MIN, 0).apply(); });
             if (weakDevice(h)) {
                 // Only on devices short of memory: the same switch as System > Reduced memory mode
                 final boolean lm = U.lowMem(h);

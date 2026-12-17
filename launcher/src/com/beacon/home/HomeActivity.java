@@ -560,7 +560,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     void setupChangedCw() { cwSig = ""; fillContinue(); }
 
     /** The setup wizard closed: count it as input, so the screensaver doesn't start straight away. */
-    void setupClosed() { lastInput = System.currentTimeMillis(); }
+    void setupClosed() {
+        lastInput = System.currentTimeMillis();
+        reopenMenu = false;
+        setupTopBar();
+    }
+
+    /** While the setup wizard is up, Home's top bar hides so it doesn't show through the wizard's own header. */
+    void setupTopBar() {
+        if (topBar == null) return;
+        topBar.animate().cancel();
+        topBar.animate().alpha(Setup.showing ? 0f : 1f).setDuration(Setup.showing ? 0 : 250).start();
+    }
 
     private void askPermissions() {
         List<String> need = new ArrayList<>();
@@ -617,6 +628,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ui = new FrameLayout(this);
         root.addView(ui, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         buildTopBar();
+        if (Setup.showing) topBar.setAlpha(0f);
 
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
@@ -633,7 +645,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         showGreeting();
         updateClock();
         loadWeather();
-        if (reopenMenu) { reopenMenu = false; U.MAIN.post(() -> showMenu(true)); }
+        // a setting changed from the setup wizard rebuilds Home too, but mustn't open the menu behind it
+        if (reopenMenu) { reopenMenu = false; if (!Setup.showing) U.MAIN.post(() -> showMenu(true)); }
         checkWallSoon(WALL_CHECK_MS);
     }
 
