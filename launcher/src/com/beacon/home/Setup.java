@@ -112,6 +112,7 @@ final class Setup {
         final List<String> steps = new ArrayList<>();
         Dialog d;
         FrameLayout root;
+        View footerRow;
         String cur;
         // More apps: which ones are ticked
         boolean wantLive = true, wantTube = true, wantIptv = false;
@@ -150,6 +151,7 @@ final class Setup {
             d.setCancelable(false);
             final boolean[] armed = {false};
             d.setOnKeyListener((dlg, keyCode, ev) -> {
+                if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN && ev.getAction() == KeyEvent.ACTION_DOWN && intoFooter()) return true;
                 if (keyCode == KeyEvent.KEYCODE_BACK) {
                     if (ev.getAction() == KeyEvent.ACTION_UP) back();
                     return true;
@@ -204,6 +206,7 @@ final class Setup {
         void build() {
             if (d == null || !d.isShowing()) return;
             root.removeAllViews();
+            footerRow = null;
             boolean preview = VIEW.equals(cur) || COLORS.equals(cur) || ROW.equals(cur);
             // Most steps sit on a dark backdrop; the look steps leave Home showing on the left as a live preview.
             int bg = V.BG | 0xFF000000;
@@ -284,8 +287,27 @@ final class Setup {
             return row;
         }
 
+        /** Down from the step into the footer lands on Continue, whichever footer button is nearest. */
+        boolean intoFooter() {
+            if (footerRow == null) return false;
+            View f = root.findFocus();
+            if (f == null || isIn(f, footerRow)) return false;
+            View n = android.view.FocusFinder.getInstance().findNextFocus(root, f, View.FOCUS_DOWN);
+            if (n == null || !isIn(n, footerRow)) return false;
+            View c = footerRow.findViewWithTag("continue");
+            if (c == null) return false;
+            c.requestFocus();
+            return true;
+        }
+
+        static boolean isIn(View v, View group) {
+            for (View x = v; x != null; x = x.getParent() instanceof View ? (View) x.getParent() : null) if (x == group) return true;
+            return false;
+        }
+
         View footer(boolean preview) {
             LinearLayout row = new LinearLayout(h);
+            footerRow = row;
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.addView(small(t(R.string.back), Icon.LEFT, this::back), lp(U.WRAP, V.dp(26), 0, 0, 0, 0));
             // Picking an option only changes it; Continue moves on, so people can try the choices first
@@ -344,9 +366,14 @@ final class Setup {
                 p.addView(ck, lp(V.dp(13), V.dp(13), 8, 0, 0, 0));
             }
             V.tint(p, V.TEXT);
-            final String key = "opt#" + title;
-            p.setTag(key);
-            p.setOnClickListener(v -> { Sfx.select(); String was = cur; r.run(); if (was.equals(cur)) refresh(key); });
+            p.setTag("opt#" + title);
+            p.setOnClickListener(v -> {
+                Sfx.select();
+                String was = cur;
+                Object key = p.getTag();   // read now: some steps retag their options
+                r.run();
+                if (was.equals(cur)) refresh(key instanceof String ? (String) key : null);
+            });
             return p;
         }
 
