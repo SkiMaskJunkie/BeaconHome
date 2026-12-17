@@ -535,4 +535,11 @@
     <string name="setup_not_yet">Non ancora</string>
     <string name="setup_again">Rifai la configurazione</string>
     <string name="setup_again_sub">Ripercorri le scelte del primo avvio</string>
+    <string name="setup_getapps_kicker">APP</string>
+    <string name="setup_getapps_title">Scarica le tue app</string>
+    <string name="setup_getapps_sub">beacon è stato creato attorno a Nuvio Beacon, quindi lo consigliamo vivamente. Spunta ciò che vuoi e verrà installato uno dopo l\'altro.</string>
+    <string name="setup_nb_desc">beacon è costruito attorno a lei: Continua a guardare, profili, raccolte e salvaschermo vengono da Nuvio Beacon.</string>
+    <string name="setup_highly_rec">CONSIGLIATISSIMA</string>
+    <string name="setup_apps_none_ticked">Nulla selezionato. Continua quando vuoi.</string>
+    <string name="setup_nb_skip_note">Senza Nuvio Beacon, Continua a guardare e i profili restano vuoti. Puoi installarla più tardi.</string>
 </resources>

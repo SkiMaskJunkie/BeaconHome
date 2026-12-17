@@ -537,4 +537,11 @@
     <string name="setup_not_yet">Jeszcze nie</string>
     <string name="setup_again">Uruchom konfigurację ponownie</string>
     <string name="setup_again_sub">Przejdź znów przez wybory z pierwszego uruchomienia</string>
+    <string name="setup_getapps_kicker">APLIKACJE</string>
+    <string name="setup_getapps_title">Pobierz aplikacje</string>
+    <string name="setup_getapps_sub">beacon powstał wokół Nuvio Beacon, więc bardzo go polecamy. Zaznacz, co chcesz, a zainstaluje się po kolei.</string>
+    <string name="setup_nb_desc">beacon jest zbudowany wokół niej: Oglądaj dalej, profile, kolekcje i wygaszacz pochodzą z Nuvio Beacon.</string>
+    <string name="setup_highly_rec">BARDZO POLECANA</string>
+    <string name="setup_apps_none_ticked">Nic nie zaznaczono. Kontynuuj, gdy zechcesz.</string>
+    <string name="setup_nb_skip_note">Bez Nuvio Beacon Oglądaj dalej i profile pozostaną puste. Możesz ją zainstalować później.</string>
 </resources>

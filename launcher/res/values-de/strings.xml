@@ -533,4 +533,11 @@
     <string name="setup_not_yet">Noch nicht</string>
     <string name="setup_again">Einrichtung wiederholen</string>
     <string name="setup_again_sub">Die Erststart-Auswahl noch einmal durchgehen</string>
+    <string name="setup_getapps_kicker">APPS</string>
+    <string name="setup_getapps_title">Hol dir deine Apps</string>
+    <string name="setup_getapps_sub">beacon wurde rund um Nuvio Beacon gebaut, darum empfehlen wir es sehr. Hake an, was du willst, alles wird nacheinander installiert.</string>
+    <string name="setup_nb_desc">beacon ist darum herum gebaut: Weiterschauen, Profile, Sammlungen und der Bildschirmschoner kommen von Nuvio Beacon.</string>
+    <string name="setup_highly_rec">SEHR EMPFOHLEN</string>
+    <string name="setup_apps_none_ticked">Nichts angehakt. Weiter, wenn du bereit bist.</string>
+    <string name="setup_nb_skip_note">Ohne Nuvio Beacon bleiben Weiterschauen und Profile leer. Du kannst es später holen.</string>
 </resources>

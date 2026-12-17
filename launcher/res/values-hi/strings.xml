@@ -533,4 +533,11 @@
     <string name="setup_not_yet">अभी नहीं</string>
     <string name="setup_again">सेटअप फिर से चलाएँ</string>
     <string name="setup_again_sub">पहली बार वाले चुनाव फिर से करें</string>
+    <string name="setup_getapps_kicker">ऐप्स</string>
+    <string name="setup_getapps_title">अपने ऐप्स पाएँ</string>
+    <string name="setup_getapps_sub">beacon को Nuvio Beacon के इर्द-गिर्द बनाया गया है, इसलिए हम इसकी पुरज़ोर सलाह देते हैं। जो चाहिए उसे चुनें, सब एक-एक करके इंस्टॉल होंगे।</string>
+    <string name="setup_nb_desc">beacon इसी के इर्द-गिर्द बना है: देखना जारी रखें, प्रोफ़ाइल, कलेक्शन और स्क्रीनसेवर Nuvio Beacon से आते हैं।</string>
+    <string name="setup_highly_rec">पुरज़ोर सलाह</string>
+    <string name="setup_apps_none_ticked">कुछ नहीं चुना गया। तैयार हों तो आगे बढ़ें।</string>
+    <string name="setup_nb_skip_note">Nuvio Beacon के बिना देखना जारी रखें और प्रोफ़ाइल खाली रहेंगे। आप इसे बाद में ले सकते हैं।</string>
 </resources>

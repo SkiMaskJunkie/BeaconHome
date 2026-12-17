@@ -533,4 +533,11 @@
     <string name="setup_not_yet">Ainda não</string>
     <string name="setup_again">Refazer a configuração</string>
     <string name="setup_again_sub">Reveja as escolhas do primeiro uso</string>
+    <string name="setup_getapps_kicker">APPS</string>
+    <string name="setup_getapps_title">Instale seus apps</string>
+    <string name="setup_getapps_sub">O beacon foi feito em torno do Nuvio Beacon, por isso o recomendamos muito. Marque o que quiser e tudo será instalado em sequência.</string>
+    <string name="setup_nb_desc">O beacon é construído em torno dele: Continuar assistindo, perfis, coleções e o descanso de tela vêm do Nuvio Beacon.</string>
+    <string name="setup_highly_rec">MUITO RECOMENDADO</string>
+    <string name="setup_apps_none_ticked">Nada marcado. Continue quando quiser.</string>
+    <string name="setup_nb_skip_note">Sem o Nuvio Beacon, Continuar assistindo e os perfis ficam vazios. Você pode instalá-lo depois.</string>
 </resources>

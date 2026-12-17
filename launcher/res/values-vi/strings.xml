@@ -531,4 +531,11 @@
     <string name="setup_not_yet">Chưa</string>
     <string name="setup_again">Chạy lại thiết lập</string>
     <string name="setup_again_sub">Làm lại các lựa chọn lần đầu</string>
+    <string name="setup_getapps_kicker">ỨNG DỤNG</string>
+    <string name="setup_getapps_title">Tải ứng dụng của bạn</string>
+    <string name="setup_getapps_sub">beacon được xây dựng quanh Nuvio Beacon, nên chúng tôi rất khuyên dùng. Đánh dấu những gì bạn muốn, chúng sẽ được cài lần lượt.</string>
+    <string name="setup_nb_desc">beacon được xây dựng quanh ứng dụng này: Xem tiếp, hồ sơ, bộ sưu tập và trình bảo vệ màn hình đều đến từ Nuvio Beacon.</string>
+    <string name="setup_highly_rec">RẤT NÊN DÙNG</string>
+    <string name="setup_apps_none_ticked">Chưa đánh dấu gì. Tiếp tục khi bạn sẵn sàng.</string>
+    <string name="setup_nb_skip_note">Không có Nuvio Beacon, Xem tiếp và hồ sơ sẽ trống. Bạn có thể cài sau.</string>
 </resources>

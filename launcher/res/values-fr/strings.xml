@@ -535,4 +535,11 @@
     <string name="setup_not_yet">Pas encore</string>
     <string name="setup_again">Relancer la configuration</string>
     <string name="setup_again_sub">Repasser par les choix du premier démarrage</string>
+    <string name="setup_getapps_kicker">APPLIS</string>
+    <string name="setup_getapps_title">Installez vos applis</string>
+    <string name="setup_getapps_sub">beacon a été conçu autour de Nuvio Beacon, nous le recommandons donc vivement. Cochez ce que vous voulez, tout s\'installe à la suite.</string>
+    <string name="setup_nb_desc">beacon est construit autour : Reprendre la lecture, les profils, les collections et l\'écran de veille viennent de Nuvio Beacon.</string>
+    <string name="setup_highly_rec">VIVEMENT RECOMMANDÉ</string>
+    <string name="setup_apps_none_ticked">Rien de coché. Continuez quand vous voulez.</string>
+    <string name="setup_nb_skip_note">Sans Nuvio Beacon, Reprendre la lecture et les profils restent vides. Vous pourrez l\'installer plus tard.</string>
 </resources>

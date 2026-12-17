@@ -115,7 +115,7 @@ final class Setup {
         View footerRow;
         String cur;
         // More apps: which ones are ticked
-        boolean wantLive = true, wantTube = true, wantIptv = false;
+        boolean wantNuvio = true, wantLive = true, wantTube = true, wantIptv = false, wantTizen = false;
 
         Run(HomeActivity h) {
             this.h = h;
@@ -127,15 +127,12 @@ final class Setup {
         void open() {
             steps.clear();
             if (!h.beaconIsHome() && !HomeButtonService.helperOn(h)) steps.add(HOME);
-            if (NuvioBeaconInstaller.installed(h) == null) steps.add(NUVIO);
+            steps.add(APPS);   // always: Nuvio Beacon first, then our other apps (installed ones are marked)
             steps.add(VIEW);
             steps.add(COLORS);
             steps.add(ROW);
             steps.add(WEATHER);
             steps.add(ADS);
-            if (NuvioBeaconInstaller.installed(h, NuvioBeaconInstaller.LIVE_TV) == null
-                    || NuvioBeaconInstaller.installed(h, NuvioBeaconInstaller.SMARTTUBE) == null
-                    || NuvioBeaconInstaller.installed(h, NuvioBeaconInstaller.NUVIO_IPTV) == null) steps.add(APPS);
             steps.add(SS);
 
             d = new Dialog(h, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
@@ -241,7 +238,6 @@ final class Setup {
             View first;
             switch (cur) {
                 case HOME: first = stepHome(col); break;
-                case NUVIO: first = stepNuvio(col, side); break;
                 case VIEW: first = stepView(col); break;
                 case COLORS: first = stepColors(col); break;
                 case ROW: first = stepRow(col); break;
@@ -470,36 +466,6 @@ final class Setup {
             return first;
         }
 
-        View stepNuvio(LinearLayout col, LinearLayout side) {
-            heading(col, R.string.setup_nb_kicker, t(R.string.setup_nb_title), t(R.string.setup_nb_sub));
-            View first = addOption(col, Icon.DOWNLOAD, t(R.string.setup_nb_install), t(R.string.setup_nb_install_sub), t(R.string.setup_recommended), false, () -> {
-                install(new NuvioBeaconInstaller.Target[] {NuvioBeaconInstaller.NUVIO});
-            });
-
-            side.setBackground(V.shape(0x0DFFFFFF, 18, 0x14FFFFFF));
-            side.setPadding(V.dp(26), V.dp(24), V.dp(26), V.dp(14));
-            side.addView(V.dim(V.caps(h, t(R.string.setup_nb_get), 9, V.TEXT), 0.6f), lp(U.WRAP, U.WRAP, 0, 0, 0, 16));
-            int[][] b = {{Icon.PLAY, R.string.setup_nb_b1, R.string.setup_nb_b1s}, {Icon.PERSON, R.string.setup_nb_b2, R.string.setup_nb_b2s},
-                    {Icon.APPS, R.string.setup_nb_b3, R.string.setup_nb_b3s}, {Icon.MOON, R.string.setup_nb_b4, R.string.setup_nb_b4s},
-                    {Icon.SHIELD, R.string.setup_nb_b5, R.string.setup_nb_b5s}};
-            for (int[] x : b) {
-                LinearLayout r = new LinearLayout(h);
-                r.setGravity(Gravity.CENTER_VERTICAL);
-                FrameLayout tile = new FrameLayout(h);
-                tile.setBackground(V.shape(U.alpha(V.accent(), 0.14f), 8, 0));
-                Icon ic = new Icon(h, x[0]);
-                ic.setColor(V.accent());
-                tile.addView(ic, new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
-                r.addView(tile, new LinearLayout.LayoutParams(V.dp(28), V.dp(28)));
-                LinearLayout tx = U.col(h);
-                tx.addView(V.text(h, t(x[1]), 12.5f, 700, V.TEXT));
-                tx.addView(V.dim(V.text(h, t(x[2]), 10, 500, V.TEXT), 0.65f), lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
-                r.addView(tx, lp(U.WRAP, U.WRAP, 12, 0, 0, 0));
-                side.addView(r, lp(U.MATCH, U.WRAP, 0, 0, 0, 13));
-            }
-            return first;
-        }
-
         View stepView(LinearLayout col) {
             heading(col, R.string.page_look, t(R.string.setup_view_title), t(R.string.setup_view_sub));
             // Circles first: it's the default
@@ -666,28 +632,36 @@ final class Setup {
             return first;
         }
 
+        /**
+         * Apps: Nuvio Beacon first and highlighted (beacon is built around it), then our other apps, each with a line
+         * on what it is. Installed ones are marked and can't be ticked; the ticked ones install one after another.
+         */
         View stepApps(LinearLayout col, LinearLayout side) {
-            heading(col, R.string.setup_apps_kicker, t(R.string.setup_apps_title), t(R.string.setup_apps_sub));
-            View first = null;
-            if (NuvioBeaconInstaller.installed(h, NuvioBeaconInstaller.LIVE_TV) == null)
-                first = appRow(side, t(R.string.lt_download), t(R.string.setup_lt_desc), wantLive, () -> wantLive = !wantLive, "live");
-            if (NuvioBeaconInstaller.installed(h, NuvioBeaconInstaller.SMARTTUBE) == null) {
-                View v = appRow(side, "SmartTube Beacon", t(R.string.setup_st_desc), wantTube, () -> wantTube = !wantTube, "tube");
-                if (first == null) first = v;
-            }
-            if (NuvioBeaconInstaller.installed(h, NuvioBeaconInstaller.NUVIO_IPTV) == null) {
-                View v = appRow(side, t(R.string.nbi_download), t(R.string.setup_nbi_desc), wantIptv, () -> wantIptv = !wantIptv, "iptv");
-                if (first == null) first = v;
-            }
+            heading(col, R.string.setup_getapps_kicker, t(R.string.setup_getapps_title), t(R.string.setup_getapps_sub));
+            final Object[][] apps = {
+                    {NuvioBeaconInstaller.NUVIO, t(R.string.nb_download), t(R.string.setup_nb_desc), "nuvio"},
+                    {NuvioBeaconInstaller.LIVE_TV, t(R.string.lt_download), t(R.string.setup_lt_desc), "live"},
+                    {NuvioBeaconInstaller.SMARTTUBE, t(R.string.st_download), t(R.string.setup_st_desc), "tube"},
+                    {NuvioBeaconInstaller.NUVIO_IPTV, t(R.string.nbi_download), t(R.string.setup_nbi_desc), "iptv"},
+                    {NuvioBeaconInstaller.TIZENTUBE, t(R.string.tt_download), t(R.string.tt_sub), "tizen"}};
             final List<NuvioBeaconInstaller.Target> pick = new ArrayList<>();
-            if (wantLive && NuvioBeaconInstaller.installed(h, NuvioBeaconInstaller.LIVE_TV) == null) pick.add(NuvioBeaconInstaller.LIVE_TV);
-            if (wantTube && NuvioBeaconInstaller.installed(h, NuvioBeaconInstaller.SMARTTUBE) == null) pick.add(NuvioBeaconInstaller.SMARTTUBE);
-            if (wantIptv && NuvioBeaconInstaller.installed(h, NuvioBeaconInstaller.NUVIO_IPTV) == null) pick.add(NuvioBeaconInstaller.NUVIO_IPTV);
+            View firstRow = null;
+            for (Object[] a : apps) {
+                final NuvioBeaconInstaller.Target tg = (NuvioBeaconInstaller.Target) a[0];
+                if (!NuvioBeaconInstaller.fitsDevice(tg)) continue;
+                final String key = (String) a[3];
+                boolean installed = NuvioBeaconInstaller.installed(h, tg) != null;
+                boolean on = !installed && want(key);
+                if (on) pick.add(tg);
+                View v = appRow(side, (String) a[1], (String) a[2], installed, on, () -> flip(key), key, "nuvio".equals(key));
+                if (firstRow == null) firstRow = v;
+            }
             View install = null;
             if (!pick.isEmpty()) {
-                install = addOption(col, Icon.DOWNLOAD, t(R.string.setup_install_n, pick.size()), null, null, false, () -> {
-                    install(pick.toArray(new NuvioBeaconInstaller.Target[0]));
-                });
+                install = addOption(col, Icon.DOWNLOAD, t(R.string.setup_install_n, pick.size()), null, null, false, () ->
+                        install(pick.toArray(new NuvioBeaconInstaller.Target[0])));
+            } else {
+                note(col, t(NuvioBeaconInstaller.installed(h) != null ? R.string.setup_apps_none_ticked : R.string.setup_nb_skip_note));
             }
             note(col, t(R.string.setup_apps_note, t(R.string.page_apps)));
             // Left from an app goes to the install button
@@ -696,37 +670,73 @@ final class Setup {
                 if (target == View.NO_ID) { target = View.generateViewId(); install.setId(target); }
                 for (int i = 0; i < side.getChildCount(); i++) side.getChildAt(i).setNextFocusLeftId(target);
             }
-            return first;
+            return firstRow;
         }
 
-        View appRow(LinearLayout col, String name, String desc, boolean on, Runnable flip, final String key) {
-            final LinearLayout p = V.pill(h, 48, 14, 14, V.ROW);
-            p.setBackground(V.shape(V.ROW, 16, V.LINE));
-            p.setOnFocusChangeListener((v, has) -> V.stylePill(p, has, 16, null, V.ROW));
-            LinearLayout tx = U.col(h);
-            tx.addView(V.text(h, name, 12.5f, 700, V.TEXT));
-            TextView d = V.dim(V.text(h, desc, 9.5f, 500, V.TEXT), 0.7f);
-            V.ellipsize(d);
-            tx.addView(d, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
-            p.addView(tx, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
-            FrameLayout box = new FrameLayout(h);
-            box.setBackground(on ? V.shape(V.accent(), 5, 0) : V.shape(0, 5, 0x80FFFFFF));
-            if (on) {
-                Icon ck = new Icon(h, Icon.CHECK);
-                ck.setColor(V.INK);
-                box.addView(ck, new FrameLayout.LayoutParams(V.dp(12), V.dp(12), Gravity.CENTER));
+        boolean want(String key) {
+            switch (key) {
+                case "nuvio": return wantNuvio;
+                case "live": return wantLive;
+                case "tube": return wantTube;
+                case "iptv": return wantIptv;
+                default: return wantTizen;
             }
-            p.addView(box, lp(V.dp(18), V.dp(18), 10, 0, 0, 0));
+        }
+
+        void flip(String key) {
+            switch (key) {
+                case "nuvio": wantNuvio = !wantNuvio; break;
+                case "live": wantLive = !wantLive; break;
+                case "tube": wantTube = !wantTube; break;
+                case "iptv": wantIptv = !wantIptv; break;
+                default: wantTizen = !wantTizen; break;
+            }
+        }
+
+        View appRow(LinearLayout col, String name, String desc, boolean installed, boolean on, Runnable flip, final String key, boolean star) {
+            final LinearLayout p = V.pill(h, star ? 64 : 48, 14, 14, V.ROW);
+            final float r = star ? 18 : 16;
+            final int line = star ? U.alpha(V.accent(), 0.55f) : V.LINE;
+            p.setBackground(V.shape(V.ROW, r, line));
+            p.setOnFocusChangeListener((v, has) -> { V.stylePill(p, has, r, null, V.ROW); if (!has) p.setBackground(V.shape(V.ROW, r, line)); });
+            LinearLayout tx = U.col(h);
+            LinearLayout top = new LinearLayout(h);
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            top.addView(V.text(h, name, star ? 14 : 12.5f, 700, V.TEXT));
+            if (star) {
+                TextView tg = V.caps(h, t(R.string.setup_highly_rec), 7.5f, V.INK);
+                tg.setPadding(V.dp(7), V.dp(3), V.dp(7), V.dp(3));
+                tg.setBackground(V.shape(V.accent(), 10, 0));
+                top.addView(tg, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
+            }
+            tx.addView(top);
+            TextView d = V.dim(V.text(h, desc, star ? 10 : 9.5f, 500, V.TEXT), 0.7f);
+            if (star) d.setMaxLines(2); else V.ellipsize(d);
+            tx.addView(d, lp(U.MATCH, U.WRAP, 0, 2, 0, 0));
+            p.addView(tx, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+            if (installed) {
+                p.addView(V.dim(V.caps(h, t(R.string.mark_installed), 8, V.TEXT), 0.7f), lp(U.WRAP, U.WRAP, 10, 0, 0, 0));
+            } else {
+                FrameLayout box = new FrameLayout(h);
+                box.setBackground(on ? V.shape(V.accent(), 5, 0) : V.shape(0, 5, 0x80FFFFFF));
+                if (on) {
+                    Icon ck = new Icon(h, Icon.CHECK);
+                    ck.setColor(V.INK);
+                    box.addView(ck, new FrameLayout.LayoutParams(V.dp(12), V.dp(12), Gravity.CENTER));
+                }
+                p.addView(box, lp(V.dp(18), V.dp(18), 10, 0, 0, 0));
+            }
             V.tint(tx, V.TEXT);
             p.setTag("app#" + key);
             p.setOnClickListener(v -> {
+                if (installed) return;
                 Sfx.select();
                 flip.run();
                 build();
                 View f = root.findViewWithTag("app#" + key);
                 if (f != null) f.post(f::requestFocus);
             });
-            col.addView(p, lp(U.MATCH, V.dp(50), 0, 0, 0, 10));
+            col.addView(p, lp(U.MATCH, V.dp(star ? 72 : 50), 0, 0, 0, star ? 14 : 8));
             return p;
         }
 
