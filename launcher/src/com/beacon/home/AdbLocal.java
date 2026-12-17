@@ -37,6 +37,40 @@ final class AdbLocal {
     /** Result of the last attempt, for the UI. */
     static volatile String state = "idle"; // idle, waiting (approval on screen), ok, off (port closed), denied
 
+    /**
+     * True when network debugging is on and has already allowed beacon ("Always allow"), checked without ever
+     * showing the "Allow network debugging?" prompt: if Android asks for beacon's key, it just says no.
+     */
+    static synchronized boolean authorized(Context c) {
+        Socket s = new Socket();
+        try {
+            s.connect(new InetSocketAddress("127.0.0.1", 5555), 1000);
+            s.setSoTimeout(3000);
+            DataInputStream in = new DataInputStream(s.getInputStream());
+            OutputStream out = s.getOutputStream();
+            KeyPair kp = keys(c);
+            send(out, CNXN, 0x01000001, 256 * 1024, "host::\0".getBytes(StandardCharsets.US_ASCII));
+            boolean sentSig = false;
+            for (int i = 0; i < 6; i++) {
+                Msg m = read(in);
+                if (m.cmd == CNXN) return true;
+                if (m.cmd != AUTH || m.arg0 != 1) continue;
+                if (sentSig) return false;   // would need the on-screen prompt: don't ask
+                Signature sig = Signature.getInstance("NONEwithRSA");
+                sig.initSign(kp.getPrivate());
+                sig.update(SHA1_PREFIX);
+                sig.update(m.data);
+                send(out, AUTH, 2, 0, sig.sign());
+                sentSig = true;
+            }
+            return false;
+        } catch (Throwable t) {
+            return false;
+        } finally {
+            try { s.close(); } catch (Throwable ignored) {}
+        }
+    }
+
     static synchronized String exec(Context c, String cmd) {
         Socket s = new Socket();
         try {

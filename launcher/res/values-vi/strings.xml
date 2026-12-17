@@ -610,4 +610,7 @@
     <plurals name="chk_hours">
         <item quantity="other">%1$d giờ</item>
     </plurals>
+    <string name="chk_mem_apps">Bộ nhớ theo ứng dụng</string>
+    <string name="chk_mem_apps_sub">Xem mỗi ứng dụng đang dùng bao nhiêu bộ nhớ</string>
+    <string name="chk_mem_none">Không đọc được danh sách ứng dụng. Hãy kiểm tra gỡ lỗi qua mạng vẫn đang bật.</string>
 </resources>

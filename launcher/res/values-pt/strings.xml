@@ -615,4 +615,7 @@
         <item quantity="one">%1$d hora</item>
         <item quantity="other">%1$d horas</item>
     </plurals>
+    <string name="chk_mem_apps">Memória por app</string>
+    <string name="chk_mem_apps_sub">Veja quanta memória cada app está usando</string>
+    <string name="chk_mem_none">Não foi possível ler a lista de apps. Confira se a depuração pela rede ainda está ativada.</string>
 </resources>

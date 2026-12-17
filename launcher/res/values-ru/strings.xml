@@ -634,4 +634,7 @@
         <item quantity="many">%1$d часов</item>
         <item quantity="other">%1$d часа</item>
     </plurals>
+    <string name="chk_mem_apps">Память по приложениям</string>
+    <string name="chk_mem_apps_sub">Посмотреть, сколько памяти занимает каждое приложение</string>
+    <string name="chk_mem_none">Не удалось прочитать список приложений. Проверьте, что отладка по сети всё ещё включена.</string>
 </resources>

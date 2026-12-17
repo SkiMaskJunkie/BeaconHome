@@ -615,4 +615,7 @@
         <item quantity="one">%1$d saat</item>
         <item quantity="other">%1$d saat</item>
     </plurals>
+    <string name="chk_mem_apps">Uygulamalara göre bellek</string>
+    <string name="chk_mem_apps_sub">Her uygulamanın ne kadar bellek kullandığını gör</string>
+    <string name="chk_mem_none">Uygulama listesi okunamadı. Ağ üzerinden hata ayıklamanın hâlâ açık olduğunu kontrol edin.</string>
 </resources>

@@ -615,4 +615,7 @@
         <item quantity="one">%1$d Stunde</item>
         <item quantity="other">%1$d Stunden</item>
     </plurals>
+    <string name="chk_mem_apps">Speicher pro App</string>
+    <string name="chk_mem_apps_sub">Sehen, wie viel Arbeitsspeicher jede App nutzt</string>
+    <string name="chk_mem_none">Die App-Liste ließ sich nicht lesen. Prüfe, ob Netzwerk-Debugging noch an ist.</string>
 </resources>

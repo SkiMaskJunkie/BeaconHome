@@ -190,6 +190,11 @@ final class CheckUp {
         final Set<String> done = new HashSet<>();
         final java.util.Map<String, String> doneSub = new java.util.HashMap<>();
         String busy, focusKey;
+        /** Network debugging already allows beacon, so "Memory by app" can list every app (null: not checked yet). */
+        Boolean adbOk;
+        /** Showing the Memory by app list instead of the check-up. */
+        boolean memView;
+        MemStats.Stats mem;
 
         Panel(HomeActivity h, String adLabel, Runnable onClose) { this.h = h; this.adLabel = adLabel; this.onClose = onClose; }
 
@@ -223,7 +228,11 @@ final class CheckUp {
             d.setContentView(root);
             d.setOnDismissListener(x -> { if (onClose != null) onClose.run(); });
             d.setOnKeyListener((dlg, code, ev) -> {
-                if (code == KeyEvent.KEYCODE_BACK && ev.getAction() == KeyEvent.ACTION_UP) { Sfx.back(); d.dismiss(); return true; }
+                if (code == KeyEvent.KEYCODE_BACK && ev.getAction() == KeyEvent.ACTION_UP) {
+                    Sfx.back();
+                    if (memView) { memView = false; focusKey = "mem"; fill("mem"); } else d.dismiss();
+                    return true;
+                }
                 return code == KeyEvent.KEYCODE_BACK;
             });
             d.show();
@@ -236,6 +245,7 @@ final class CheckUp {
         void reload() {
             U.IO.execute(() -> {
                 final Report r = measure(h.getApplicationContext());
+                if (adbOk == null) adbOk = AdbLocal.authorized(h.getApplicationContext());
                 U.MAIN.post(() -> {
                     if (d == null || !d.isShowing()) return;
                     boolean first = rep == null;
@@ -250,6 +260,7 @@ final class CheckUp {
 
         void fill(String focus) {
             body.removeAllViews();
+            if (memView) { fillMem(); return; }
             Report r = rep;
             LinearLayout head = U.row(h);
             head.setGravity(Gravity.CENTER_VERTICAL);
@@ -326,9 +337,15 @@ final class CheckUp {
             keys.add("space");
             rows.add(fixRow("space", Icon.APPS, t(R.string.chk_space), t(R.string.chk_space_sub), t(R.string.chk_open),
                     () -> openSettings(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)));
-            keys.add("net");
-            rows.add(fixRow("net", Icon.WIFI, t(R.string.chk_net), t(R.string.chk_net_sub), t(R.string.chk_open),
-                    () -> openSettings(r.wifi ? Settings.ACTION_WIFI_SETTINGS : Settings.ACTION_WIRELESS_SETTINGS)));
+            if (Boolean.TRUE.equals(adbOk)) {
+                // Network debugging lets beacon see every app's memory; without it this stays Network settings
+                keys.add("mem");
+                rows.add(fixRow("mem", Icon.GRID4, t(R.string.chk_mem_apps), t(R.string.chk_mem_apps_sub), t(R.string.chk_open), this::openMem));
+            } else {
+                keys.add("net");
+                rows.add(fixRow("net", Icon.WIFI, t(R.string.chk_net), t(R.string.chk_net_sub), t(R.string.chk_open),
+                        () -> openSettings(r.wifi ? Settings.ACTION_WIFI_SETTINGS : Settings.ACTION_WIRELESS_SETTINGS)));
+            }
 
             body.addView(V.dim(V.caps(h, todo(r) == 0 ? t(R.string.chk_nothing) : t(R.string.chk_suggested), 10, V.TEXT), 0.62f),
                     lp(U.WRAP, U.WRAP, 2, 20, 0, 8));
@@ -342,6 +359,61 @@ final class CheckUp {
             View back = row(Icon.LEFT, t(R.string.back_to_close), null, null, null, () -> d.dismiss());
             body.addView(back, lp(U.MATCH, V.dp(40), 0, 6, 0, 0));
             View f = want != null ? want : first != null ? first : back;
+            f.post(f::requestFocus);
+        }
+
+        void openMem() {
+            memView = true;
+            mem = null;
+            fill(null);
+            U.IO.execute(() -> {
+                final MemStats.Stats st = MemStats.load(h.getApplicationContext(), true);
+                U.MAIN.post(() -> { if (memView && d != null && d.isShowing()) { mem = st; fill(null); } });
+            });
+        }
+
+        /** Every app's memory, biggest first (from "dumpsys meminfo" over network debugging). */
+        void fillMem() {
+            MemStats.Stats st = mem;
+            body.addView(V.text(h, t(R.string.chk_mem_apps), 22, 800, V.TEXT));
+            String sub = st == null ? t(R.string.checking) : t(R.string.mem_free_of, MemStats.mb(st.availKb), MemStats.mb(st.totalKb));
+            body.addView(V.dim(V.text(h, sub, 11, 500, V.TEXT), 0.62f), lp(U.WRAP, U.WRAP, 0, 2, 0, 14));
+            View first = null;
+            if (st != null && st.noPermission) {
+                body.addView(V.dim(V.text(h, t(R.string.chk_mem_none), 11, 500, V.TEXT), 0.8f), lp(U.WRAP, U.WRAP, 0, 4, 0, 12));
+            } else if (st != null) {
+                long max = 1;
+                for (MemStats.App a : st.apps) max = Math.max(max, a.kb);
+                int n = 0;
+                for (MemStats.App a : st.apps) {
+                    if (n++ >= 14) break;
+                    LinearLayout r = U.row(h);
+                    r.setGravity(Gravity.CENTER_VERTICAL);
+                    r.setPadding(V.dp(14), 0, V.dp(14), 0);
+                    r.setFocusable(true);
+                    r.setFocusableInTouchMode(true);
+                    r.setBackground(V.shape(V.MENU_ROW, 15, V.LINE));
+                    TextView name = V.text(h, a.self ? "beacon" : a.label, 11.5f, a.self ? 800 : 600, V.TEXT);
+                    V.ellipsize(name);
+                    r.addView(name, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+                    FrameLayout bar = new FrameLayout(h);
+                    bar.setBackground(V.shape(0x1AFFFFFF, 3, 0));
+                    View f = new View(h);
+                    f.setBackground(new V.AccentBar(3));
+                    bar.addView(f, new FrameLayout.LayoutParams(Math.max(V.dp(3), Math.round(V.dp(220) * a.kb / (float) max)), U.MATCH));
+                    r.addView(bar, lp(V.dp(220), V.dp(6), 12, 0, 12, 0));
+                    TextView mb = V.dim(V.text(h, MemStats.mb(a.kb), 11, 700, V.TEXT), 0.85f);
+                    mb.setGravity(Gravity.END);
+                    r.addView(mb, new LinearLayout.LayoutParams(V.dp(64), U.WRAP));
+                    final LinearLayout row = r;
+                    r.setOnFocusChangeListener((v, has) -> V.stylePill(row, has, 15, null, V.MENU_ROW));
+                    body.addView(r, lp(U.MATCH, V.dp(30), 0, 0, 0, 4));
+                    if (first == null) first = r;
+                }
+            }
+            View back = row(Icon.LEFT, t(R.string.back), null, null, null, () -> { memView = false; fill("mem"); });
+            body.addView(back, lp(U.MATCH, V.dp(40), 0, 8, 0, 0));
+            View f = first != null ? first : back;
             f.post(f::requestFocus);
         }
 

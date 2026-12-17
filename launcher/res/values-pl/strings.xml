@@ -625,4 +625,7 @@
         <item quantity="many">%1$d godzin</item>
         <item quantity="other">%1$d godziny</item>
     </plurals>
+    <string name="chk_mem_apps">Pamięć według aplikacji</string>
+    <string name="chk_mem_apps_sub">Zobacz, ile pamięci używa każda aplikacja</string>
+    <string name="chk_mem_none">Nie udało się odczytać listy aplikacji. Sprawdź, czy debugowanie sieciowe jest nadal włączone.</string>
 </resources>

@@ -615,4 +615,7 @@
         <item quantity="one">%1$d घंटा</item>
         <item quantity="other">%1$d घंटे</item>
     </plurals>
+    <string name="chk_mem_apps">ऐप के हिसाब से मेमोरी</string>
+    <string name="chk_mem_apps_sub">देखें हर ऐप कितनी मेमोरी इस्तेमाल कर रहा है</string>
+    <string name="chk_mem_none">ऐप सूची नहीं पढ़ी जा सकी। देखें कि नेटवर्क डीबगिंग अब भी चालू है।</string>
 </resources>

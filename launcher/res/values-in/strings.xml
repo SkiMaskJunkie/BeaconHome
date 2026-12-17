@@ -610,4 +610,7 @@
     <plurals name="chk_hours">
         <item quantity="other">%1$d jam</item>
     </plurals>
+    <string name="chk_mem_apps">Memori per aplikasi</string>
+    <string name="chk_mem_apps_sub">Lihat berapa memori yang dipakai tiap aplikasi</string>
+    <string name="chk_mem_none">Daftar aplikasi tidak bisa dibaca. Pastikan debugging jaringan masih aktif.</string>
 </resources>

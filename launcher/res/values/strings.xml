@@ -626,4 +626,7 @@
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>
     </plurals>
+    <string name="chk_mem_apps">Memory by app</string>
+    <string name="chk_mem_apps_sub">See how much memory each app is using</string>
+    <string name="chk_mem_none">Couldn\'t read the app list. Check that network debugging is still on.</string>
 </resources>

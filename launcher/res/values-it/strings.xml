@@ -617,4 +617,7 @@
         <item quantity="one">%1$d ora</item>
         <item quantity="other">%1$d ore</item>
     </plurals>
+    <string name="chk_mem_apps">Memoria per app</string>
+    <string name="chk_mem_apps_sub">Guarda quanta memoria usa ogni app</string>
+    <string name="chk_mem_none">Impossibile leggere l\'elenco delle app. Controlla che il debug di rete sia ancora attivo.</string>
 </resources>
