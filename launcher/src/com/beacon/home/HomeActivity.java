@@ -557,6 +557,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     /** The setup wizard changed how Continue watching looks. */
+    /** The setup wizard's weather step copies Home's clock and weather so people see where they sit. */
+    CharSequence clockText() { return clock == null ? "" : clock.getText(); }
+
+    int weatherIconType() { return weatherIcon == null || weatherIcon.getVisibility() != View.VISIBLE ? 0 : weatherIcon.type(); }
+
+    CharSequence weatherTemp() { return weatherText == null ? "" : weatherText.getText(); }
+
     void setupChangedCw() { cwSig = ""; fillContinue(); }
 
     /** The setup wizard closed: count it as input, so the screensaver doesn't start straight away. */

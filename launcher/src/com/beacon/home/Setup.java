@@ -593,7 +593,36 @@ final class Setup {
             return first;
         }
 
+        /** Home's clock and weather, where Home has them, kept in step while this step is up. */
+        void topPreview() {
+            LinearLayout mid = new LinearLayout(h);
+            mid.setGravity(Gravity.CENTER_VERTICAL);
+            final TextView clock = V.text(h, "", 17, 400, V.TEXT);
+            clock.setLetterSpacing(0.02f);
+            mid.addView(clock);
+            final Icon wi = new Icon(h, Icon.SUN);
+            wi.setColor(U.alpha(V.TEXT, 0.9f));
+            mid.addView(wi, lp(V.dp(14), V.dp(14), 12, 0, 4, 0));
+            final TextView wt = V.text(h, "", 14, 400, U.alpha(V.TEXT, 0.9f));
+            mid.addView(wt);
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(U.WRAP, V.dp(34), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            p.topMargin = V.dp(26 + (V.edge(h) - 48) / 2f);
+            root.addView(mid, p);
+            final Runnable[] sync = new Runnable[1];
+            sync[0] = () -> {
+                if (mid.getParent() == null || d == null || !d.isShowing()) return;
+                clock.setText(h.clockText());
+                int type = h.weatherIconType();
+                wi.setVisibility(type == 0 ? View.GONE : View.VISIBLE);
+                if (type != 0) wi.setType(type);
+                wt.setText(h.weatherTemp());
+                mid.postDelayed(sync[0], 500);
+            };
+            sync[0].run();
+        }
+
         View stepWeather(LinearLayout col) {
+            topPreview();
             heading(col, R.string.setup_wx_kicker, t(R.string.setup_wx_title), t(R.string.setup_wx_sub));
             boolean on = prefs.getBoolean("weather", true);
             String city = prefs.getString("wx_city", "");

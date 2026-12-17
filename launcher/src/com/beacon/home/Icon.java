@@ -35,6 +35,8 @@ final class Icon extends View {
     }
 
     void setType(int t) { type = t; invalidate(); }
+
+    int type() { return type; }
     void setLevel(int l) { level = l; invalidate(); }
     void setColor(int c) { color = c; invalidate(); }
 
