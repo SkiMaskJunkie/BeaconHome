@@ -89,6 +89,7 @@ public class AllAppsActivity extends Activity {
     private void build(List<Apps.App> apps) {
         loaded = true;
         list.removeAllViews();
+        firstRow = null; // a rebuild (after an uninstall) makes new rows; the old top row is gone
         list.addView(V.text(this, L.s(this, R.string.all_apps), 24, 800, V.TEXT));
         allApps = apps;
         View first = null;
