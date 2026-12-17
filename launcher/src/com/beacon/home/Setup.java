@@ -660,9 +660,10 @@ final class Setup {
             heading(col, R.string.setup_getapps_kicker, t(R.string.setup_getapps_title), t(R.string.setup_getapps_sub));
             final Object[][] apps = {
                     {NuvioBeaconInstaller.NUVIO, t(R.string.nb_download), t(R.string.setup_nb_desc), "nuvio"},
+                    // the IPTV version hangs under Nuvio Beacon: optional, for people with an IPTV subscription
+                    {NuvioBeaconInstaller.NUVIO_IPTV, t(R.string.nbi_download), t(R.string.setup_nbi_only), "iptv"},
                     {NuvioBeaconInstaller.LIVE_TV, t(R.string.lt_download), t(R.string.setup_lt_desc), "live"},
-                    {NuvioBeaconInstaller.SMARTTUBE, t(R.string.st_download), t(R.string.setup_st_desc), "tube"},
-                    {NuvioBeaconInstaller.NUVIO_IPTV, t(R.string.nbi_download), t(R.string.setup_nbi_desc), "iptv"}};
+                    {NuvioBeaconInstaller.SMARTTUBE, t(R.string.st_download), t(R.string.setup_st_desc), "tube"}};
             final List<NuvioBeaconInstaller.Target> pick = new ArrayList<>();
             final List<String> pickKeys = new ArrayList<>();
             View firstRow = null;
@@ -734,10 +735,11 @@ final class Setup {
             LinearLayout top = new LinearLayout(h);
             top.setGravity(Gravity.CENTER_VERTICAL);
             top.addView(V.text(h, name, star ? 14 : 12.5f, 700, V.TEXT));
-            if (star) {
-                TextView tg = V.caps(h, t(R.string.setup_highly_rec), 7.5f, V.INK);
+            final boolean child = "iptv".equals(key);
+            if (star || child) {
+                TextView tg = V.caps(h, t(star ? R.string.setup_highly_rec : R.string.setup_optional), 7.5f, star ? V.INK : V.TEXT);
                 tg.setPadding(V.dp(7), V.dp(3), V.dp(7), V.dp(3));
-                tg.setBackground(V.shape(V.accent(), 10, 0));
+                tg.setBackground(V.shape(star ? V.accent() : 0x1FFFFFFF, 10, 0));
                 top.addView(tg, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
             }
             tx.addView(top);
@@ -767,7 +769,32 @@ final class Setup {
                 View f = root.findViewWithTag("app#" + key);
                 if (f != null) f.post(f::requestFocus);
             });
-            col.addView(p, lp(U.MATCH, V.dp(star ? 72 : 50), 0, 0, 0, star ? 14 : 8));
+            col.addView(p, lp(U.MATCH, V.dp(star ? 72 : 50), child ? 28 : 0, star ? 0 : 0, 0, star ? 14 : 8));
+            if (child) {
+                // a thin elbow from Nuvio Beacon's row down to this one
+                final android.graphics.drawable.Drawable elbow = new android.graphics.drawable.Drawable() {
+                    final android.graphics.Paint pt = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                    @Override public void draw(android.graphics.Canvas c) {
+                        pt.setStyle(android.graphics.Paint.Style.STROKE);
+                        pt.setStrokeWidth(V.dpf(1.5f));
+                        pt.setColor(U.alpha(V.accent(), 0.45f));
+                        android.graphics.Rect b = getBounds();
+                        float r = V.dpf(8);
+                        android.graphics.Path path = new android.graphics.Path();
+                        path.moveTo(b.left, b.top);
+                        path.lineTo(b.left, b.bottom - r);
+                        path.quadTo(b.left, b.bottom, b.left + r, b.bottom);
+                        path.lineTo(b.right, b.bottom);
+                        c.drawPath(path, pt);
+                    }
+                    @Override public void setAlpha(int a) {}
+                    @Override public void setColorFilter(android.graphics.ColorFilter f) {}
+                    @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+                };
+                col.getOverlay().add(elbow);
+                p.addOnLayoutChangeListener((v, l, t2, rr, b, ol, ot, or, ob) ->
+                        elbow.setBounds(l - V.dp(16), t2 - V.dp(14), l, (t2 + b) / 2));
+            }
             return p;
         }
 

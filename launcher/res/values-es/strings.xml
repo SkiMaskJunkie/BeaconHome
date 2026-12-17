@@ -552,4 +552,6 @@
     <string name="setup_apps_none_ticked">No hay nada marcado. Continúa cuando quieras.</string>
     <string name="setup_nb_skip_note">Sin Nuvio Beacon, Seguir viendo y los perfiles quedan vacíos. Puedes instalarla más tarde.</string>
     <string name="setup_installing">INSTALANDO</string>
+    <string name="setup_nbi_only">Solo si tienes una suscripción IPTV. ¿No sabes qué es? Sáltala.</string>
+    <string name="setup_optional">OPCIONAL</string>
 </resources>

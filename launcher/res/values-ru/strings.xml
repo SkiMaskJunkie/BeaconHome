@@ -554,4 +554,6 @@
     <string name="setup_apps_none_ticked">Ничего не отмечено. Продолжайте, когда будете готовы.</string>
     <string name="setup_nb_skip_note">Без Nuvio Beacon «Продолжить просмотр» и профили останутся пустыми. Его можно установить позже.</string>
     <string name="setup_installing">УСТАНОВКА</string>
+    <string name="setup_nbi_only">Только если у вас есть IPTV-подписка. Не знаете, что это? Пропустите.</string>
+    <string name="setup_optional">НЕОБЯЗАТЕЛЬНО</string>
 </resources>
