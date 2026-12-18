@@ -41,7 +41,7 @@ final class AmbientView extends FrameLayout {
     private NowPlayingViews.Cover musicCover;
     private NowPlayingViews.Dots musicDots;
     private NowPlayingViews.Progress musicProgress;
-    private TextView musicApp, musicTitle, musicArtist;
+    private TextView musicApp, musicTop, musicSub;
     private LinearLayout controls;
     private final NowPlayingViews.Btn[] btns = new NowPlayingViews.Btn[3];
     private int btnFocus = NowPlayingViews.Btn.PLAY;
@@ -73,17 +73,17 @@ final class AmbientView extends FrameLayout {
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
         ap.topMargin = V.dp(9);
         col.addView(musicApp, ap);
-        musicTitle = V.text(c, "", 40, 800, V.TEXT);
-        musicTitle.setLetterSpacing(-0.02f);
-        V.ellipsize(musicTitle);
-        musicTitle.setMaxWidth(V.dp(620));
+        musicTop = V.text(c, "", 40, 800, V.TEXT);
+        musicTop.setLetterSpacing(-0.02f);
+        scrolls(musicTop);
+        musicTop.setMaxWidth(V.dp(620));
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
         tp.topMargin = V.dp(3);
-        col.addView(musicTitle, tp);
-        musicArtist = V.text(c, "", 18, 500, U.alpha(V.TEXT, 0.75f));
-        V.ellipsize(musicArtist);
-        musicArtist.setMaxWidth(V.dp(620));
-        col.addView(musicArtist, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
+        col.addView(musicTop, tp);
+        musicSub = V.text(c, "", 18, 500, U.alpha(V.TEXT, 0.75f));
+        scrolls(musicSub);
+        musicSub.setMaxWidth(V.dp(620));
+        col.addView(musicSub, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
         musicProgress = new NowPlayingViews.Progress(c);
         LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(U.MATCH, V.dp(NowPlayingViews.Progress.HEIGHT_DP));
         pp.topMargin = V.dp(6);
@@ -117,6 +117,22 @@ final class AmbientView extends FrameLayout {
         }
         music.addView(controls, new LayoutParams(U.WRAP, U.WRAP, Gravity.CENTER));
         addView(music, new LayoutParams(U.MATCH, U.MATCH));
+    }
+
+    /** A line that slides sideways, round and round, when it's too long to fit (instead of ending in "..."). */
+    private static void scrolls(TextView t) {
+        t.setSingleLine(true);
+        t.setEllipsize(TextUtils.TruncateAt.MARQUEE);
+        t.setMarqueeRepeatLimit(-1);
+        t.setHorizontalFadingEdgeEnabled(true);
+        t.setFadingEdgeLength(V.dp(24));
+    }
+
+    private static void setScrolling(TextView t, CharSequence s) {
+        if (TextUtils.equals(t.getText(), s)) return; // same text: let it keep scrolling where it is
+        t.setText(s);
+        t.setSelected(false);
+        t.setSelected(true); // starts the scroll (a TextView scrolls only while selected or focused)
     }
 
     /** True while the screensaver shows the music (OK then plays or pauses instead of opening a title). */
@@ -178,8 +194,10 @@ final class AmbientView extends FrameLayout {
             musicCover.bind(t);
             musicDots.bind(np, t);
             musicApp.setText(L.s(getContext(), R.string.np_title) + "  \u00b7  " + np.appName(t.pkg));
-            musicTitle.setText(t.title);
-            musicArtist.setText(t.artist != null ? t.artist : "");
+            // the artist big on top, the song under it (no artist: just the song, big)
+            boolean art = !TextUtils.isEmpty(t.artist);
+            setScrolling(musicTop, art ? t.artist : t.title);
+            setScrolling(musicSub, art ? t.title : "");
             btns[NowPlayingViews.Btn.PLAY].setPlaying(t.playing);
             musicProgress.bind(np, t);
         } else showControls(false);

@@ -773,7 +773,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private LinearLayout npBox;
     private NowPlayingViews.Cover npCover;
     private NowPlayingViews.Dots npDots;
-    private TextView npTitle, npArtist;
+    private TextView npTop, npSub;
     private View npTip;
 
     private void startNowPlaying() {
@@ -789,8 +789,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         npCover.bind(t);
         npDots.bind(np, t);
         if (t != null) {
-            npTitle.setText(t.title);
-            npArtist.setText(t.artist != null ? t.artist : appName(t.pkg));
+            // the artist on top (bigger), the song under it; no artist: the song on top, the app under it
+            boolean art = !TextUtils.isEmpty(t.artist);
+            npTop.setText(art ? t.artist : t.title);
+            npSub.setText(art ? t.title : appName(t.pkg));
         }
         npBox.setVisibility(show ? View.VISIBLE : View.GONE);
         npBox.setContentDescription(t == null ? null : t.title + (t.artist != null ? ", " + t.artist : ""));
@@ -809,16 +811,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout col = U.col(this);
         npDots = new NowPlayingViews.Dots(this);
         col.addView(npDots, new LinearLayout.LayoutParams(U.MATCH, V.dp(NowPlayingViews.Dots.HEIGHT_DP)));
-        npTitle = V.text(this, "", 10.5f, 700, V.TEXT);
-        V.ellipsize(npTitle);
-        npTitle.setMaxWidth(V.dp(180));
-        heroShadow(npTitle);
-        col.addView(npTitle, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
-        npArtist = V.dim(V.text(this, "", 8, 500, V.TEXT), 0.62f);
-        V.ellipsize(npArtist);
-        npArtist.setMaxWidth(V.dp(180));
-        heroShadow(npArtist);
-        col.addView(npArtist, lp(U.WRAP, U.WRAP, 0, 0, 0, 0)); // WRAP: a MATCH_PARENT line wouldn't count towards the width
+        npTop = V.text(this, "", 10.5f, 700, V.TEXT);
+        V.ellipsize(npTop);
+        npTop.setMaxWidth(V.dp(180));
+        heroShadow(npTop);
+        col.addView(npTop, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
+        npSub = V.dim(V.text(this, "", 8, 500, V.TEXT), 0.62f);
+        V.ellipsize(npSub);
+        npSub.setMaxWidth(V.dp(180));
+        heroShadow(npSub);
+        col.addView(npSub, lp(U.WRAP, U.WRAP, 0, 0, 0, 0)); // WRAP: a MATCH_PARENT line wouldn't count towards the width
         box.addView(col, lp(U.WRAP, U.WRAP, 9, 0, 0, 0));
         // selected: a glass pill with the accent outline round it all, and pause (or play) on the cover
         box.setOnFocusChangeListener((v, has) -> {
@@ -967,7 +969,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout left = U.row(this);
         left.setClipChildren(false);
         left.addView(menu, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
-        left.addView(buildNowPlaying(), lp(U.WRAP, V.dp(46), 20, 0, 0, 0));
+        final View npView = buildNowPlaying();
+        left.addView(npView, lp(U.WRAP, V.dp(46), 20, 0, 0, 0));
         bar.addView(left, U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Centre: clock + weather
@@ -984,6 +987,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroShadow(weatherText);
         mid.addView(weatherText);
         bar.addView(mid, U.flp(U.WRAP, U.WRAP, Gravity.CENTER));
+        // Now playing sits centred in the space between the menu pill and the clock (at least 20dp from the pill)
+        View.OnLayoutChangeListener centreNp = (v, l, t, r, b, ol, ot, or, ob) -> {
+            if (npView.getVisibility() != View.VISIBLE || mid.getWidth() == 0) return;
+            int gap = mid.getLeft() - (left.getLeft() + menu.getRight());
+            int want = Math.max(V.dp(20), (gap - npView.getWidth()) / 2);
+            LinearLayout.LayoutParams nl = (LinearLayout.LayoutParams) npView.getLayoutParams();
+            if (nl.leftMargin != want) { nl.leftMargin = want; npView.post(npView::requestLayout); }
+        };
+        npView.addOnLayoutChangeListener(centreNp);
+        mid.addOnLayoutChangeListener(centreNp);
 
         if (np != null) showTrack(np.track()); // Home rebuilt: keep showing the song
         refreshUpdatePill();

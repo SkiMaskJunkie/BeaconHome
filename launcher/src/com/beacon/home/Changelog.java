@@ -32,9 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
-            new Entry("Now playing", "Dec 18", "Music playing in the background shows on Home: its cover, the song and dots that rise with the music", null,
-                    Icon.PLAY, "It sits right beside the beacon menu. Press OK on it to pause or play, hold OK for previous, next or to open the app",
-                    Icon.MOON, "While music plays, the screensaver shows it too: the cover, the dots, the song and the artist, over the cover's colours flowing with the music. A bar shows how far into the song you are. OK brings up previous, pause and next, with the time played and left",
+            new Entry("Now playing", "Dec 18", "Music playing in the background shows on Home: its cover, the artist and song, and dots that rise with the music", null,
+                    Icon.PLAY, "It sits centred between the beacon menu and the clock. Press OK on it to pause or play, hold OK for previous, next, to open the app or to start the screensaver",
+                    Icon.MOON, "While music plays, the screensaver shows it too: the cover, the dots, the artist and the song (long names scroll), over the cover's colours flowing with the music. A bar shows how far into the song you are. OK brings up previous, pause and next, with the time played and left",
                     Icon.GEAR, "Turn it on in Menu > System > Now playing. If Android asks to allow network debugging, choose Always allow",
                     Icon.COMPASS, "New update notice: no more Update available pill. The compass in the beacon menu glows in colour while an update waits, and pressing it goes straight to Update beacon"),
             new Entry("Device check-up", "Dec 17", "See storage, memory, network and time since the last restart, and tidy up in one press", null,
