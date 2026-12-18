@@ -136,8 +136,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // over fresh items, which would lose a rating stored on the old ones.
     private final java.util.Map<Object, String> cwRatings = new java.util.HashMap<>();
     private TextView cwSel;   // the backdrop title's full episode name or time left, above the heading
-    private View cwAnchor;    // the focused Continue watching item at the last layout, and where it sat
-    private int cwAnchorLeft;
 
     // state
     private boolean ambient, started, coldStart = true, swallowUp, receiversOn;
@@ -4594,14 +4592,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         h.addView(cwTonight, lp(U.WRAP, U.WRAP, 8, 0, 0, 4));
         cwBlock.addView(h);
         cwRow = row(cwBlock, 11);
-        // Pills opening and closing must not slide the selected item along: keep it where it was.
-        cwRow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            View f = cwRow.getFocusedChild();
-            if (f != null && f == cwAnchor && f.getLeft() != cwAnchorLeft && cwRow.getParent() instanceof HorizontalScrollView)
-                ((HorizontalScrollView) cwRow.getParent()).scrollBy(f.getLeft() - cwAnchorLeft, 0);
-            cwAnchor = f;
-            cwAnchorLeft = f == null ? 0 : f.getLeft();
-        });
+        // Pills opening and closing must not slide the selected item along: it stays right under the heading.
+        if (cwRow.getParent() instanceof AnchoredRow) ((AnchoredRow) cwRow.getParent()).live = true;
         cwBlock.addView(space(8));
         col.addView(cwBlock, new LinearLayout.LayoutParams(U.MATCH, U.WRAP));
         cwBlock.setVisibility(View.GONE);
@@ -6227,7 +6219,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         first.requestFocus();
         // Pills open around the selection and the row can still be laying out new titles: make sure it ends up
         // scrolled fully left, so the first title is never left hanging off the left edge.
-        cwAnchor = null;
         scrollCwToStart();
         U.MAIN.postDelayed(() -> { if (cwRow != null && cwRow.getChildCount() > 0 && cwRow.getChildAt(0).hasFocus()) scrollCwToStart(); }, 350);
     }
@@ -6576,12 +6567,69 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * so nothing is ever pushed against the screen edge where the focus ring and scale get clipped.
      */
     static final class AnchoredRow extends HorizontalScrollView {
+        /**
+         * Items in the row change width while you move (Continue watching pills folding and opening): the row then
+         * slides itself, aiming every frame at where the selected item is now, not where it was when the move began,
+         * and keeps it pinned at the margin while the pills around it finish moving.
+         */
+        boolean live;
+        private android.animation.ValueAnimator glide;
+        private View glideTo;
+
         AnchoredRow(Context c) { super(c); setSmoothScrollingEnabled(true); }
+
         @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) {
             if (getChildCount() == 0) return 0;
+            if (live && selected() != null) { slide(); return 0; }
+            return aim(r.left) - getScrollX();
+        }
+
+        private int aim(int left) {
             int max = Math.max(0, getChildAt(0).getWidth() - getWidth());
-            int target = Math.max(0, Math.min(max, r.left - V.dp(EDGE)));
-            return target - getScrollX();
+            return Math.max(0, Math.min(max, left - V.dp(EDGE)));
+        }
+
+        /** The row's selected item, if the selection is in this row. */
+        private View selected() {
+            View c = getChildCount() == 0 ? null : getChildAt(0);
+            return c instanceof ViewGroup ? ((ViewGroup) c).getFocusedChild() : null;
+        }
+
+        private void slide() {
+            View f = selected();
+            if (f == null) return;
+            if (glide != null && glide.isRunning()) {
+                if (glideTo == f) return;   // already on its way there
+                glide.cancel();
+            }
+            final int from = getScrollX();
+            if (aim(f.getLeft()) == from) return;
+            glideTo = f;
+            final android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            a.setDuration(220);
+            a.setInterpolator(new DecelerateInterpolator());
+            a.addUpdateListener(an -> {
+                View g = selected();
+                if (g == null) { an.cancel(); return; }
+                int to = aim(g.getLeft());   // where it is now: pills may have opened or closed since the start
+                scrollTo(Math.round(from + (to - from) * (Float) an.getAnimatedValue()), 0);
+            });
+            glide = a;
+            a.start();
+        }
+
+        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            super.onLayout(changed, l, t, r, b);
+            if (!live || glide != null && glide.isRunning()) return;
+            View f = selected();
+            if (f == null || !f.isLaidOut()) return;
+            int to = aim(f.getLeft());
+            if (to != getScrollX()) scrollTo(to, 0);
+        }
+
+        @Override protected void onDetachedFromWindow() {
+            if (glide != null) glide.cancel();
+            super.onDetachedFromWindow();
         }
     }
 }
