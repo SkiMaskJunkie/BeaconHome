@@ -9,6 +9,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 **Dec 18** · Music playing in the background shows on Home: its cover, the song and dots that rise with the music
 
 - It sits right beside the beacon menu. Press OK on it to pause or play, hold OK for previous, next or to open the app
+- While music plays, the screensaver shows it too: the cover, the dots, the song and the artist, over the cover's colours flowing with the music. OK plays or pauses
 - Turn it on in Menu > System > Now playing. If Android asks to allow network debugging, choose Always allow
 - New update notice: no more Update available pill. The compass in the beacon menu glows in colour while an update waits, and pressing it goes straight to Update beacon
 
