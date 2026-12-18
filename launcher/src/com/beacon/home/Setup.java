@@ -133,7 +133,7 @@ final class Setup {
 
         void open() {
             steps.clear();
-            if (!h.beaconIsHome() && !HomeButtonService.helperOn(h)) steps.add(HOME);
+            steps.add(HOME);   // always; when beacon is already Home it's ticked and Continue is selected
             steps.add(APPS);   // always: Nuvio Beacon first, then our other apps (installed ones are marked)
             steps.add(VIEW);
             steps.add(COLORS);
@@ -482,9 +482,12 @@ final class Setup {
 
         View stepHome(LinearLayout col) {
             heading(col, R.string.setup_home_kicker, t(R.string.setup_home_title), t(R.string.setup_home_sub));
-            View first = addOption(col, Icon.COMPASS, t(R.string.setup_home_go), t(R.string.setup_home_go_sub), null, false,
+            boolean done = h.beaconIsHome() || HomeButtonService.helperOn(h);
+            View first = addOption(col, Icon.COMPASS, t(R.string.setup_home_go), t(R.string.setup_home_go_sub),
+                    done ? t(R.string.setup_home_done) : null, done,
                     h::switchHomeScreen);   // its own dialogs; the helper install then opens Accessibility
             note(col, t(R.string.setup_home_note));
+            if (done && focusTag == null) focusTag = "continue";   // nothing to do here: straight on
             return first;
         }
 
@@ -869,6 +872,7 @@ final class Setup {
         View stepNowPlaying(LinearLayout col, LinearLayout side) {
             heading(col, R.string.setup_np_kicker, t(R.string.setup_np_title), t(R.string.setup_np_sub));
             boolean on = NowPlaying.enabled(h);
+            if (on && focusTag == null) focusTag = "continue";   // already on: straight on
             final String onKey = "opt#" + t(R.string.setup_np_on);
             View first = addOption(col, Icon.PLAY, t(R.string.setup_np_on), t(R.string.setup_np_on_sub), null, on,
                     () -> h.enableNowPlaying(() -> refresh(onKey)));
