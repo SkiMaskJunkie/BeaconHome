@@ -13,6 +13,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 - Turn it on in Menu > System > Now playing. If Android asks to allow network debugging, choose Always allow
 - New update notice: no more Update available pill. The compass in the beacon menu glows in colour while an update waits, "Update ready" slides out of the beacon menu every few seconds (down under it while music plays), and pressing it goes straight to Update beacon
 - Continue watching with Animations on: the selected title now always stays right under the heading while pills open and close around it
+- Lighter on memory: title and service logos are kept at the size they're shown instead of up to four times bigger, so they look the same and take less room. When the TV runs short of memory during a film, beacon now hands back its row pictures
 
 ## Device check-up
 
