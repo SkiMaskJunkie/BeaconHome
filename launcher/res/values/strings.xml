@@ -667,4 +667,15 @@
     <string name="wn_st_home">Home</string>
     <string name="wn_st_player">Player</string>
     <string name="wn_st_again">Had SmartTube from beacon before? It\'s been renamed SmartTube Beacon and is now a new app, so the old one won\'t get updates. Download it again from Menu, %1$s, %2$s.</string>
+    <string name="setup_np_kicker">NOW PLAYING</string>
+    <string name="setup_np_title">Show what\'s playing?</string>
+    <string name="setup_np_sub">When music plays in the background, beacon shows its cover, the song and the artist at the top of Home, and the screensaver turns into a music view.</string>
+    <string name="setup_np_on">Turn on Now playing</string>
+    <string name="setup_np_on_sub">Press OK on it to pause or play</string>
+    <string name="setup_np_off">Not now</string>
+    <string name="setup_np_note">Android may ask to allow network debugging, once. Choose Always allow. You can change this later in Menu, System, Now playing.</string>
+    <string name="setup_ss_music_title">Playing music?</string>
+    <string name="setup_ss_music_sub">The screensaver shows the song instead: its cover, a progress bar and a glow that moves with the music. Needs Now playing turned on.</string>
+    <string name="setup_ss_shows">Your shows</string>
+    <string name="setup_ss_music_chip">While music plays</string>
 </resources>

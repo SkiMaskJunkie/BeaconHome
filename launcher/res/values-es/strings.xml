@@ -667,4 +667,15 @@
     <string name="wn_st_home">Inicio</string>
     <string name="wn_st_player">Reproductor</string>
     <string name="wn_st_again">¿Tenías SmartTube de beacon? Ahora se llama SmartTube Beacon y es una app nueva, así que la antigua no recibirá actualizaciones. Descárgala de nuevo en Menú, %1$s, %2$s.</string>
+    <string name="setup_np_kicker">REPRODUCIENDO</string>
+    <string name="setup_np_title">¿Mostrar lo que suena?</string>
+    <string name="setup_np_sub">Cuando suena música en segundo plano, beacon muestra la portada, la canción y el artista arriba en Inicio, y el salvapantallas se convierte en una vista de música.</string>
+    <string name="setup_np_on">Activar Reproduciendo</string>
+    <string name="setup_np_on_sub">Pulsa OK sobre ella para pausar o reproducir</string>
+    <string name="setup_np_off">Ahora no</string>
+    <string name="setup_np_note">Android puede pedir permitir la depuración de red, una vez. Elige Permitir siempre. Puedes cambiarlo luego en Menú, Sistema, Reproduciendo.</string>
+    <string name="setup_ss_music_title">¿Suena música?</string>
+    <string name="setup_ss_music_sub">El salvapantallas muestra la canción: su portada, una barra de progreso y un brillo que se mueve con la música. Requiere Reproduciendo activado.</string>
+    <string name="setup_ss_shows">Tus series</string>
+    <string name="setup_ss_music_chip">Mientras suena música</string>
 </resources>

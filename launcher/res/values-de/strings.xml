@@ -656,4 +656,15 @@
     <string name="wn_st_home">Start</string>
     <string name="wn_st_player">Player</string>
     <string name="wn_st_again">SmartTube schon über beacon installiert? Es heißt jetzt SmartTube Beacon und ist eine neue App, die alte bekommt keine Updates mehr. Lade es erneut unter Menü, %1$s, %2$s.</string>
+    <string name="setup_np_kicker">LÄUFT GERADE</string>
+    <string name="setup_np_title">Zeigen, was läuft?</string>
+    <string name="setup_np_sub">Läuft Musik im Hintergrund, zeigt beacon Cover, Song und Künstler oben auf dem Startbildschirm, und der Bildschirmschoner wird zur Musikansicht.</string>
+    <string name="setup_np_on">„Läuft gerade“ einschalten</string>
+    <string name="setup_np_on_sub">OK drücken zum Pausieren oder Abspielen</string>
+    <string name="setup_np_off">Nicht jetzt</string>
+    <string name="setup_np_note">Android fragt eventuell einmal nach Netzwerk-Debugging. Wähle „Immer zulassen“. Später änderbar unter Menü, System, Läuft gerade.</string>
+    <string name="setup_ss_music_title">Läuft Musik?</string>
+    <string name="setup_ss_music_sub">Der Bildschirmschoner zeigt dann den Song: Cover, Fortschrittsbalken und ein Leuchten, das sich zur Musik bewegt. „Läuft gerade“ muss an sein.</string>
+    <string name="setup_ss_shows">Deine Serien</string>
+    <string name="setup_ss_music_chip">Während Musik läuft</string>
 </resources>

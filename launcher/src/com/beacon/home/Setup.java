@@ -46,7 +46,7 @@ final class Setup {
     static final int DOCK_DEFAULT = 1;
 
     private static final String WELCOME = "welcome", HOME = "home", NUVIO = "nuvio", VIEW = "view", COLORS = "colors",
-            ROW = "row", WEATHER = "weather", ADS = "ads", APPS = "apps", SS = "ss", DONE = "done";
+            ROW = "row", WEATHER = "weather", ADS = "ads", APPS = "apps", NP = "np", SS = "ss", DONE = "done";
 
     /** While the wizard is up, Home's screensaver timer waits. */
     static boolean showing;
@@ -140,6 +140,7 @@ final class Setup {
             steps.add(ROW);
             steps.add(WEATHER);
             steps.add(ADS);
+            steps.add(NP);   // Now playing, just before the screensaver (it changes the screensaver too)
             steps.add(SS);
 
             d = new Dialog(h, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
@@ -253,6 +254,7 @@ final class Setup {
                 case WEATHER: first = stepWeather(col); break;
                 case ADS: first = stepAds(col, side); break;
                 case APPS: first = stepApps(col, side); break;
+                case NP: first = stepNowPlaying(col, side); break;
                 case SS: first = stepScreensaver(col, side); break;
                 case DONE: first = stepDone(col, side); break;
                 default: first = stepWelcome(col); break;
@@ -804,13 +806,12 @@ final class Setup {
             View first = addOption(col, Icon.MOON, t(R.string.setup_ss_yes), null, null, min > 0, () -> {
                 if (prefs.getInt(U.P_AMBIENT_MIN, 3) == 0) prefs.edit().putInt(U.P_AMBIENT_MIN, 3).apply();
             });
-            // What beacon's screensaver looks like, while "Yes" is highlighted
-            final ImageView shot = new ImageView(h);
-            shot.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            V.round(shot, 14);
+            // What beacon's screensaver looks like, while "Yes" is highlighted: your shows, fading to the music
+            // screensaver and back every few seconds
+            final FrameLayout shot = fadingShot("asset:setup-screensaver.jpg", R.string.setup_ss_shows,
+                    "asset:wn-np-saver.jpg", R.string.setup_ss_music_chip, V.dp(420), V.dp(420 * 9 / 16f));
             shot.setAlpha(0f);
             side.addView(shot, new LinearLayout.LayoutParams(U.MATCH, V.dp(420 * 9 / 16f)));
-            Img.load(h, "asset:setup-screensaver.jpg", V.dp(420), b -> { if (b != null) shot.setImageBitmap(b); });
             final View.OnFocusChangeListener style = first.getOnFocusChangeListener();
             first.setOnFocusChangeListener((v, has) -> {
                 if (style != null) style.onFocusChange(v, has);
@@ -818,6 +819,20 @@ final class Setup {
                 shot.animate().alpha(has ? 1f : 0f).setDuration(220).start();
             });
             addOption(col, Icon.EYE, t(R.string.setup_ss_no), null, null, min == 0, () -> { prefs.edit().putInt(U.P_AMBIENT_MIN, 0).apply(); });
+            // Music: the screensaver shows the song instead (with Now playing on)
+            LinearLayout music = new LinearLayout(h);
+            music.setPadding(V.dp(12), V.dp(10), V.dp(12), V.dp(10));
+            music.setBackground(V.shape(U.alpha(V.accent(), 0.08f), 12, U.alpha(V.accent(), 0.25f)));
+            Icon mi = new Icon(h, Icon.SPEAKER);
+            mi.setColor(V.accent());
+            music.addView(mi, lp(V.dp(14), V.dp(14), 0, 1, 9, 0));
+            LinearLayout mt = U.col(h);
+            mt.addView(V.text(h, t(R.string.setup_ss_music_title), 11, 800, V.TEXT));
+            TextView ms = V.dim(V.text(h, t(R.string.setup_ss_music_sub), 9.5f, 500, V.TEXT), 0.72f);
+            ms.setLineSpacing(0, 1.3f);
+            mt.addView(ms, lp(U.MATCH, U.WRAP, 0, 2, 0, 0));
+            music.addView(mt, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
+            col.addView(music, lp(U.MATCH, U.WRAP, 0, 4, 0, 0));
             if (weakDevice(h)) {
                 // Only on devices short of memory: the same switch as System > Reduced memory mode
                 final boolean lm = U.lowMem(h);
@@ -848,6 +863,85 @@ final class Setup {
                 col.addView(card, lp(U.MATCH, U.WRAP, 0, 10, 0, 0));
             }
             return first;
+        }
+
+        /** Now playing: turn it on (grants its access through network debugging) or not now. */
+        View stepNowPlaying(LinearLayout col, LinearLayout side) {
+            heading(col, R.string.setup_np_kicker, t(R.string.setup_np_title), t(R.string.setup_np_sub));
+            boolean on = NowPlaying.enabled(h);
+            final String onKey = "opt#" + t(R.string.setup_np_on);
+            View first = addOption(col, Icon.PLAY, t(R.string.setup_np_on), t(R.string.setup_np_on_sub), null, on,
+                    () -> h.enableNowPlaying(() -> refresh(onKey)));
+            addOption(col, Icon.EYE, t(R.string.setup_np_off), null, null, !on && U.prefs(h).contains(NowPlaying.P_ON) && !U.prefs(h).getBoolean(NowPlaying.P_ON, true),
+                    h::disableNowPlaying);
+            TextView note = V.dim(V.text(h, t(R.string.setup_np_note), 9.5f, 500, V.TEXT), 0.6f);
+            note.setLineSpacing(0, 1.3f);
+            col.addView(note, lp(U.MATCH, U.WRAP, 0, 4, 0, 0));
+            // On Home and in the screensaver
+            int w = V.dp(320), hh = V.dp(180);
+            LinearLayout.LayoutParams a = new LinearLayout.LayoutParams(w, hh);
+            a.gravity = Gravity.CENTER_HORIZONTAL;
+            side.addView(still("asset:wn-np-home.jpg", R.string.wn_on_home, w, hh), a);
+            LinearLayout.LayoutParams b = new LinearLayout.LayoutParams(w, hh);
+            b.gravity = Gravity.CENTER_HORIZONTAL;
+            b.topMargin = V.dp(12);
+            side.addView(still("asset:wn-np-saver.jpg", R.string.wn_in_saver, w, hh), b);
+            return first;
+        }
+
+        /** A rounded picture with a small label in its bottom-right corner. */
+        FrameLayout still(String uri, int label, int w, int hh) {
+            FrameLayout f = new FrameLayout(h);
+            f.setBackground(V.shape(0xFF000000, 14, 0x1FFFFFFF));
+            V.round(f, 14);
+            final ImageView iv = new ImageView(h);
+            iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            f.addView(iv, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            Img.load(h, uri, w, bm -> { if (bm != null) iv.setImageBitmap(bm); });
+            f.addView(chip(t(label)), chipLp());
+            return f;
+        }
+
+        TextView chip(String s) {
+            TextView c = V.text(h, s, 8, 700, V.TEXT);
+            c.setPadding(V.dp(8), V.dp(4), V.dp(8), V.dp(4));
+            c.setBackground(V.shape(0xC70A0C12, 10, 0x24FFFFFF));
+            return c;
+        }
+
+        FrameLayout.LayoutParams chipLp() {
+            FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.END);
+            p.setMargins(0, 0, V.dp(8), V.dp(8));
+            return p;
+        }
+
+        /** Two pictures that fade into each other (1 s) every 5 s while the step is up, each with its label. */
+        FrameLayout fadingShot(String uri1, final int label1, String uri2, final int label2, int w, int hh) {
+            final FrameLayout f = still(uri1, label1, w, hh);
+            final TextView c1 = (TextView) f.getChildAt(1);
+            final ImageView two = new ImageView(h);
+            two.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            two.setAlpha(0f);
+            f.addView(two, 1, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
+            Img.load(h, uri2, w, bm -> { if (bm != null) two.setImageBitmap(bm); });
+            final String step = cur;
+            final boolean[] second = {false};
+            final Runnable[] flip = new Runnable[1];
+            flip[0] = () -> {
+                if (d == null || !d.isShowing() || !step.equals(cur) || !f.isAttachedToWindow()) return;
+                second[0] = !second[0];
+                two.animate().cancel();
+                two.animate().alpha(second[0] ? 1f : 0f).setDuration(1000).start();
+                final String next = t(second[0] ? label2 : label1);
+                c1.animate().cancel();
+                c1.animate().alpha(0f).setDuration(300).withEndAction(() -> {
+                    c1.setText(next);
+                    c1.animate().alpha(1f).setDuration(300).start();
+                }).start();
+                f.postDelayed(flip[0], 5000);
+            };
+            f.postDelayed(flip[0], 4000);
+            return f;
         }
 
         View stepDone(LinearLayout col, LinearLayout side) {

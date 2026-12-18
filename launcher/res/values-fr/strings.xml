@@ -658,4 +658,15 @@
     <string name="wn_st_home">Accueil</string>
     <string name="wn_st_player">Lecteur</string>
     <string name="wn_st_again">Vous aviez SmartTube via beacon ? Il s\'appelle maintenant SmartTube Beacon et c\'est une nouvelle appli : l\'ancienne ne sera plus mise à jour. Téléchargez-la à nouveau via Menu, %1$s, %2$s.</string>
+    <string name="setup_np_kicker">EN COURS DE LECTURE</string>
+    <string name="setup_np_title">Afficher ce qui joue ?</string>
+    <string name="setup_np_sub">Quand de la musique joue en arrière-plan, beacon affiche la pochette, le morceau et l\'artiste en haut de l\'accueil, et l\'économiseur d\'écran devient une vue musique.</string>
+    <string name="setup_np_on">Activer En cours de lecture</string>
+    <string name="setup_np_on_sub">Appuyez sur OK pour mettre en pause ou lire</string>
+    <string name="setup_np_off">Pas maintenant</string>
+    <string name="setup_np_note">Android peut demander une fois d\'autoriser le débogage réseau. Choisissez Toujours autoriser. Modifiable plus tard dans Menu, Système, En cours de lecture.</string>
+    <string name="setup_ss_music_title">De la musique ?</string>
+    <string name="setup_ss_music_sub">L\'économiseur affiche alors le morceau : pochette, barre de progression et une lueur qui bouge avec la musique. Nécessite En cours de lecture.</string>
+    <string name="setup_ss_shows">Vos séries</string>
+    <string name="setup_ss_music_chip">Pendant la musique</string>
 </resources>

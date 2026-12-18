@@ -656,4 +656,15 @@
     <string name="wn_st_home">Ana ekran</string>
     <string name="wn_st_player">Oynatıcı</string>
     <string name="wn_st_again">SmartTube\'u daha önce beacon\'dan mı yüklediniz? Adı SmartTube Beacon oldu ve artık yeni bir uygulama, eskisi güncelleme almayacak. Menü, %1$s, %2$s içinden yeniden indirin.</string>
+    <string name="setup_np_kicker">ŞİMDİ ÇALIYOR</string>
+    <string name="setup_np_title">Çalanı göster?</string>
+    <string name="setup_np_sub">Arka planda müzik çalarken beacon ana ekranın üstünde kapağı, şarkıyı ve sanatçıyı gösterir; ekran koruyucu da müzik görünümüne dönüşür.</string>
+    <string name="setup_np_on">Şimdi çalıyor\'u aç</string>
+    <string name="setup_np_on_sub">Duraklatmak ya da oynatmak için OK\'a basın</string>
+    <string name="setup_np_off">Şimdi değil</string>
+    <string name="setup_np_note">Android bir kez ağ hata ayıklamasına izin isteyebilir. Her zaman izin ver\'i seçin. Sonra Menü, Sistem, Şimdi çalıyor\'dan değiştirebilirsiniz.</string>
+    <string name="setup_ss_music_title">Müzik mi çalıyor?</string>
+    <string name="setup_ss_music_sub">Ekran koruyucu şarkıyı gösterir: kapak, ilerleme çubuğu ve müzikle hareket eden bir ışıltı. Şimdi çalıyor açık olmalı.</string>
+    <string name="setup_ss_shows">Dizileriniz</string>
+    <string name="setup_ss_music_chip">Müzik çalarken</string>
 </resources>

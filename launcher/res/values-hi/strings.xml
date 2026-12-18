@@ -656,4 +656,15 @@
     <string name="wn_st_home">होम</string>
     <string name="wn_st_player">प्लेयर</string>
     <string name="wn_st_again">पहले beacon से SmartTube लिया था? इसका नाम अब SmartTube Beacon है और यह नया ऐप है, इसलिए पुराने को अपडेट नहीं मिलेंगे। मेन्यू, %1$s, %2$s से फिर से डाउनलोड करें।</string>
+    <string name="setup_np_kicker">अभी चल रहा है</string>
+    <string name="setup_np_title">क्या चल रहा है, दिखाएँ?</string>
+    <string name="setup_np_sub">जब बैकग्राउंड में संगीत चलता है, beacon होम के ऊपर कवर, गाना और कलाकार दिखाता है, और स्क्रीनसेवर संगीत दृश्य बन जाता है।</string>
+    <string name="setup_np_on">अभी चल रहा है चालू करें</string>
+    <string name="setup_np_on_sub">रोकने या चलाने के लिए उस पर OK दबाएँ</string>
+    <string name="setup_np_off">अभी नहीं</string>
+    <string name="setup_np_note">Android एक बार नेटवर्क डीबगिंग की अनुमति माँग सकता है। हमेशा अनुमति दें चुनें। बाद में मेन्यू, सिस्टम, अभी चल रहा है में बदल सकते हैं।</string>
+    <string name="setup_ss_music_title">संगीत चल रहा है?</string>
+    <string name="setup_ss_music_sub">स्क्रीनसेवर गाना दिखाता है: कवर, प्रोग्रेस बार और संगीत के साथ हिलती चमक। अभी चल रहा है चालू होना चाहिए।</string>
+    <string name="setup_ss_shows">आपके शो</string>
+    <string name="setup_ss_music_chip">संगीत चलते समय</string>
 </resources>

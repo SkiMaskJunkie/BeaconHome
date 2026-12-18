@@ -675,4 +675,15 @@
     <string name="wn_st_home">Главная</string>
     <string name="wn_st_player">Плеер</string>
     <string name="wn_st_again">Уже был SmartTube из beacon? Он переименован в SmartTube Beacon и стал новым приложением, поэтому старое не будет обновляться. Скачайте снова: Меню, %1$s, %2$s.</string>
+    <string name="setup_np_kicker">СЕЙЧАС ИГРАЕТ</string>
+    <string name="setup_np_title">Показывать, что играет?</string>
+    <string name="setup_np_sub">Когда в фоне играет музыка, beacon показывает обложку, песню и исполнителя вверху главного экрана, а заставка становится музыкальной.</string>
+    <string name="setup_np_on">Включить «Сейчас играет»</string>
+    <string name="setup_np_on_sub">Нажмите OK, чтобы пауза или воспроизведение</string>
+    <string name="setup_np_off">Не сейчас</string>
+    <string name="setup_np_note">Android может один раз попросить разрешить отладку по сети. Выберите «Всегда разрешать». Изменить можно позже: Меню, Система, Сейчас играет.</string>
+    <string name="setup_ss_music_title">Играет музыка?</string>
+    <string name="setup_ss_music_sub">Заставка покажет песню: обложку, полосу прогресса и свечение, которое движется с музыкой. Нужна включённая функция «Сейчас играет».</string>
+    <string name="setup_ss_shows">Ваши сериалы</string>
+    <string name="setup_ss_music_chip">Когда играет музыка</string>
 </resources>

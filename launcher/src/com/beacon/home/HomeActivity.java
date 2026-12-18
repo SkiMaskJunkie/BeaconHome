@@ -1078,24 +1078,39 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 startNowPlaying();
                 return;
             }
-            prefs.edit().putBoolean(NowPlaying.P_ON, true).apply();
-            if (NowPlaying.granted(this)) { paint.run(); startNowPlaying(); return; }
-            Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
-            final android.content.Context app = getApplicationContext();
-            U.IO.execute(() -> {
-                final String out = AdbLocal.exec(app, NowPlaying.grantCommand(app));
-                U.MAIN.postDelayed(() -> {
-                    if (out == null || !NowPlaying.granted(this)) {
-                        adbFailed();
-                    } else {
-                        Toast.makeText(this, t(R.string.done), Toast.LENGTH_SHORT).show();
-                        startNowPlaying();
-                    }
-                    paint.run();
-                }, 600);
-            });
+            enableNowPlaying(paint);
         });
         return row;
+    }
+
+    /**
+     * Turns Now playing on (menu row and the setup wizard): grants the access it needs through network debugging
+     * if it hasn't got it yet, then starts it. [after] runs once it's settled, on or not.
+     */
+    void enableNowPlaying(final Runnable after) {
+        prefs.edit().putBoolean(NowPlaying.P_ON, true).apply();
+        if (NowPlaying.granted(this)) { startNowPlaying(); if (after != null) after.run(); return; }
+        Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
+        final android.content.Context app = getApplicationContext();
+        U.IO.execute(() -> {
+            final String out = AdbLocal.exec(app, NowPlaying.grantCommand(app));
+            U.MAIN.postDelayed(() -> {
+                if (isDestroyed()) return;
+                if (out == null || !NowPlaying.granted(this)) {
+                    adbFailed();
+                } else {
+                    Toast.makeText(this, t(R.string.done), Toast.LENGTH_SHORT).show();
+                    startNowPlaying();
+                }
+                if (after != null) after.run();
+            }, 600);
+        });
+    }
+
+    /** "Not now" in the setup wizard. */
+    void disableNowPlaying() {
+        prefs.edit().putBoolean(NowPlaying.P_ON, false).apply();
+        startNowPlaying();
     }
 
     // ------------------------------------------------------------------ top bar

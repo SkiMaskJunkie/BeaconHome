@@ -651,4 +651,15 @@
     <string name="wn_st_home">Beranda</string>
     <string name="wn_st_player">Pemutar</string>
     <string name="wn_st_again">Pernah memasang SmartTube dari beacon? Namanya kini SmartTube Beacon dan menjadi aplikasi baru, jadi yang lama tidak akan diperbarui. Unduh lagi dari Menu, %1$s, %2$s.</string>
+    <string name="setup_np_kicker">SEDANG DIPUTAR</string>
+    <string name="setup_np_title">Tampilkan yang diputar?</string>
+    <string name="setup_np_sub">Saat musik diputar di latar belakang, beacon menampilkan sampul, lagu, dan artis di atas Beranda, dan screensaver menjadi tampilan musik.</string>
+    <string name="setup_np_on">Aktifkan Sedang diputar</string>
+    <string name="setup_np_on_sub">Tekan OK untuk jeda atau putar</string>
+    <string name="setup_np_off">Nanti saja</string>
+    <string name="setup_np_note">Android mungkin meminta izin debugging jaringan, sekali. Pilih Selalu izinkan. Bisa diubah nanti di Menu, Sistem, Sedang diputar.</string>
+    <string name="setup_ss_music_title">Sedang memutar musik?</string>
+    <string name="setup_ss_music_sub">Screensaver menampilkan lagunya: sampul, bilah progres, dan cahaya yang bergerak mengikuti musik. Perlu Sedang diputar aktif.</string>
+    <string name="setup_ss_shows">Tontonan Anda</string>
+    <string name="setup_ss_music_chip">Saat musik diputar</string>
 </resources>
