@@ -268,6 +268,7 @@
     <string name="unpin_home">Bỏ ghim khỏi Màn hình chính</string>
     <string name="up_to_date_build">Đã mới nhất (bản %1$s) · chọn để kiểm tra lại</string>
     <string name="update_available">Có bản cập nhật</string>
+    <string name="update_ready">Bản cập nhật sẵn sàng</string>
     <string name="update_beacon">Cập nhật beacon</string>
     <string name="update_not_installed">Chưa cài bản cập nhật</string>
     <string name="update_tap">Chạm để tìm phiên bản mới</string>

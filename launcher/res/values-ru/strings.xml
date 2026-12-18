@@ -276,6 +276,7 @@
     <string name="unpin_home">Открепить с главного экрана</string>
     <string name="up_to_date_build">Актуально (сборка %1$s) · выберите, чтобы проверить снова</string>
     <string name="update_available">Доступно обновление</string>
+    <string name="update_ready">Обновление готово</string>
     <string name="update_beacon">Обновить beacon</string>
     <string name="update_not_installed">Обновление не установлено</string>
     <string name="update_tap">Нажмите, чтобы проверить новую версию</string>

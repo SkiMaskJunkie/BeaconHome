@@ -268,6 +268,7 @@
     <string name="unpin_home">होम से अनपिन करें</string>
     <string name="up_to_date_build">अप-टू-डेट (वर्शन %1$s) · फिर जाँचने के लिए चुनें</string>
     <string name="update_available">अपडेट उपलब्ध</string>
+    <string name="update_ready">अपडेट तैयार</string>
     <string name="update_beacon">beacon अपडेट करें</string>
     <string name="update_not_installed">अपडेट इंस्टॉल नहीं हुआ</string>
     <string name="update_tap">नया वर्शन देखने के लिए दबाएँ</string>

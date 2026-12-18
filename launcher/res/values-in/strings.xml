@@ -268,6 +268,7 @@
     <string name="unpin_home">Lepas dari Beranda</string>
     <string name="up_to_date_build">Terbaru (versi %1$s) · pilih untuk memeriksa lagi</string>
     <string name="update_available">Pembaruan tersedia</string>
+    <string name="update_ready">Pembaruan siap</string>
     <string name="update_beacon">Perbarui beacon</string>
     <string name="update_not_installed">Pembaruan tidak terpasang</string>
     <string name="update_tap">Ketuk untuk mencari versi baru</string>

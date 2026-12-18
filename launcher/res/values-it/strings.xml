@@ -268,6 +268,7 @@
     <string name="unpin_home">Togli dalla Home</string>
     <string name="up_to_date_build">Aggiornato (versione %1$s) · seleziona per ricontrollare</string>
     <string name="update_available">Aggiornamento disponibile</string>
+    <string name="update_ready">Aggiornamento pronto</string>
     <string name="update_beacon">Aggiorna beacon</string>
     <string name="update_not_installed">Aggiornamento non installato</string>
     <string name="update_tap">Tocca per cercare una nuova versione</string>

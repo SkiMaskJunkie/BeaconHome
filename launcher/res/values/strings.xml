@@ -276,6 +276,7 @@
     <string name="unpin_home">Unpin from Home</string>
     <string name="up_to_date_build">Up to date (build %1$s) · select to check again</string>
     <string name="update_available">Update available</string>
+    <string name="update_ready">Update ready</string>
     <string name="update_beacon">Update beacon</string>
     <string name="update_not_installed">Update not installed</string>
     <string name="update_tap">Tap to check for a new build</string>

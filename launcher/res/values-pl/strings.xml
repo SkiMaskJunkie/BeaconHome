@@ -268,6 +268,7 @@
     <string name="unpin_home">Odepnij od ekranu głównego</string>
     <string name="up_to_date_build">Aktualne (wersja %1$s) · wybierz, aby sprawdzić ponownie</string>
     <string name="update_available">Dostępna aktualizacja</string>
+    <string name="update_ready">Aktualizacja gotowa</string>
     <string name="update_beacon">Zaktualizuj beacon</string>
     <string name="update_not_installed">Nie zainstalowano aktualizacji</string>
     <string name="update_tap">Dotknij, aby sprawdzić nową wersję</string>

@@ -268,6 +268,7 @@
     <string name="unpin_home">Retirer de l’accueil</string>
     <string name="up_to_date_build">À jour (version %1$s) · sélectionnez pour revérifier</string>
     <string name="update_available">Mise à jour disponible</string>
+    <string name="update_ready">Mise à jour prête</string>
     <string name="update_beacon">Mettre à jour beacon</string>
     <string name="update_not_installed">Mise à jour non installée</string>
     <string name="update_tap">Appuyez pour rechercher une nouvelle version</string>

@@ -268,6 +268,7 @@
     <string name="unpin_home">Ana ekrandan kaldır</string>
     <string name="up_to_date_build">Güncel (sürüm %1$s) · tekrar denetlemek için seçin</string>
     <string name="update_available">Güncelleme var</string>
+    <string name="update_ready">Güncelleme hazır</string>
     <string name="update_beacon">beacon’ı güncelle</string>
     <string name="update_not_installed">Güncelleme yüklenmedi</string>
     <string name="update_tap">Yeni sürüm aramak için dokunun</string>
