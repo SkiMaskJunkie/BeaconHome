@@ -1109,6 +1109,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         labRow.addView(div, lp(V.dp(1), V.dp(15), 2, 0, 9, 0));
         labRow.addView(new GradText(this, t(R.string.update_ready), 13), lp(U.WRAP, U.WRAP, 0, 0, 7, 0));
         labBox.addView(labRow, new FrameLayout.LayoutParams(U.WRAP, U.MATCH, Gravity.START | Gravity.CENTER_VERTICAL));
+        // The pill lets its glow spill (clipChildren off), which also stops this box clipping the label to its own
+        // width; clip to the box's outline instead, so the label only shows as far as the box has opened.
+        labBox.setOutlineProvider(android.view.ViewOutlineProvider.BOUNDS);
+        labBox.setClipToOutline(true);
         menu.addView(labBox, new LinearLayout.LayoutParams(0, U.MATCH));
         updLabBox = labBox;
         updLabRow = labRow;
