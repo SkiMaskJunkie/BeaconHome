@@ -626,5 +626,5 @@
     <string name="np_play">चलाएँ</string>
     <string name="np_pause">रोकें</string>
     <string name="np_open">%1$s खोलें</string>
-    <string name="ss_np_hint">चलाने या रोकने के लिए OK, बाहर निकलने के लिए Back</string>
+    <string name="ss_np_hint">संगीत नियंत्रण के लिए OK, बाहर निकलने के लिए Back</string>
 </resources>

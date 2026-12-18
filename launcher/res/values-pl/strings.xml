@@ -636,5 +636,5 @@
     <string name="np_play">Odtwórz</string>
     <string name="np_pause">Wstrzymaj</string>
     <string name="np_open">Otwórz %1$s</string>
-    <string name="ss_np_hint">OK, aby odtworzyć lub wstrzymać, Wstecz, aby wyjść</string>
+    <string name="ss_np_hint">OK – sterowanie muzyką, Wstecz, aby wyjść</string>
 </resources>

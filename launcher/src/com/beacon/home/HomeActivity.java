@@ -508,14 +508,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         lastInput = System.currentTimeMillis();
         if (e.getAction() == KeyEvent.ACTION_DOWN) lastKeyAt = android.os.SystemClock.elapsedRealtime();
         if (ambient) {
+            if (ambientView != null && ambientView.musicKey(e)) return true; // music on screen: OK opens its controls
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
                 int k = e.getKeyCode();
                 if (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(e);
                 boolean select = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER;
-                if (select && ambientView != null && ambientView.musicShowing()) {
-                    if (e.getRepeatCount() == 0) ambientView.toggleMusic(); // music on screen: OK plays or pauses, the screensaver stays
-                    return true;
-                }
                 AmbientView shown = select ? ambientView : null;
                 if (shown != null) shown.openCurrent();
                 exitAmbient(true);

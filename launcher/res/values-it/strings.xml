@@ -628,5 +628,5 @@
     <string name="np_play">Riproduci</string>
     <string name="np_pause">Pausa</string>
     <string name="np_open">Apri %1$s</string>
-    <string name="ss_np_hint">OK per riprodurre o mettere in pausa, Indietro per uscire</string>
+    <string name="ss_np_hint">OK per i controlli della musica, Indietro per uscire</string>
 </resources>

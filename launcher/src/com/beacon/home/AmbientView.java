@@ -41,6 +41,10 @@ final class AmbientView extends FrameLayout {
     private NowPlayingViews.Cover musicCover;
     private NowPlayingViews.Dots musicDots;
     private TextView musicApp, musicTitle, musicArtist;
+    private LinearLayout controls;
+    private final NowPlayingViews.Btn[] btns = new NowPlayingViews.Btn[3];
+    private int btnFocus = NowPlayingViews.Btn.PLAY;
+    private final Runnable hideControls = () -> showControls(false);
 
     private void buildMusic(Context c) {
         music = new FrameLayout(c);
@@ -86,6 +90,20 @@ final class AmbientView extends FrameLayout {
         rl.leftMargin = V.dp(48);
         rl.bottomMargin = V.dp(72);
         music.addView(row, rl);
+
+        // OK brings up previous / play-pause / next in the middle, play-pause selected; they hide after 6 s
+        controls = new LinearLayout(c);
+        controls.setOrientation(LinearLayout.HORIZONTAL);
+        controls.setGravity(Gravity.CENTER_VERTICAL);
+        controls.setVisibility(View.GONE);
+        for (int i = 0; i < 3; i++) {
+            btns[i] = new NowPlayingViews.Btn(c, i);
+            int size = V.dp(i == NowPlayingViews.Btn.PLAY ? 92 : 68);
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(size, size);
+            bp.leftMargin = bp.rightMargin = V.dp(18);
+            controls.addView(btns[i], bp);
+        }
+        music.addView(controls, new LayoutParams(U.WRAP, U.WRAP, Gravity.CENTER));
         addView(music, new LayoutParams(U.MATCH, U.MATCH));
     }
 
@@ -93,6 +111,52 @@ final class AmbientView extends FrameLayout {
     boolean musicShowing() { return music != null && music.getVisibility() == View.VISIBLE; }
 
     void toggleMusic() { if (np != null) np.toggle(); }
+
+    boolean controlsShowing() { return controls != null && controls.getVisibility() == View.VISIBLE; }
+
+    private void showControls(boolean on) {
+        U.MAIN.removeCallbacks(hideControls);
+        if (on) {
+            U.MAIN.postDelayed(hideControls, 6000);
+            if (controlsShowing()) return;
+            btnFocus = NowPlayingViews.Btn.PLAY;
+            for (int i = 0; i < 3; i++) btns[i].setOn(i == btnFocus);
+            controls.setVisibility(View.VISIBLE);
+            controls.setAlpha(0f);
+            controls.animate().alpha(1f).setDuration(200).start();
+        } else if (controlsShowing()) {
+            controls.animate().alpha(0f).setDuration(250).withEndAction(() -> controls.setVisibility(View.GONE)).start();
+        }
+    }
+
+    /**
+     * Keys while the music is on screen. OK opens the controls; with them open, Left/Right move, OK presses,
+     * Back or Up/Down close them. Returns false for keys the screensaver should handle as usual (exit).
+     */
+    boolean musicKey(android.view.KeyEvent e) {
+        if (!musicShowing()) return false;
+        int k = e.getKeyCode();
+        boolean select = k == android.view.KeyEvent.KEYCODE_DPAD_CENTER || k == android.view.KeyEvent.KEYCODE_ENTER
+                || k == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER;
+        boolean open = controlsShowing();
+        if (!open && !select) return false;
+        if (e.getAction() != android.view.KeyEvent.ACTION_DOWN) return true;
+        if (!open) { if (e.getRepeatCount() == 0) showControls(true); return true; }
+        showControls(true); // any key keeps them up a while longer
+        if (k == android.view.KeyEvent.KEYCODE_DPAD_LEFT || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
+            int to = Math.max(0, Math.min(2, btnFocus + (k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1)));
+            if (to != btnFocus) { btns[btnFocus].setOn(false); btnFocus = to; btns[to].setOn(true); }
+        } else if (select) {
+            if (e.getRepeatCount() > 0 || np == null) return true;
+            if (btnFocus == NowPlayingViews.Btn.PREV) np.previous();
+            else if (btnFocus == NowPlayingViews.Btn.NEXT) np.next();
+            else np.toggle();
+        } else if (k == android.view.KeyEvent.KEYCODE_BACK || k == android.view.KeyEvent.KEYCODE_DPAD_UP
+                || k == android.view.KeyEvent.KEYCODE_DPAD_DOWN || k == android.view.KeyEvent.KEYCODE_ESCAPE) {
+            showControls(false);
+        }
+        return true;
+    }
 
     private void showMusic(NowPlaying.Track t) {
         boolean on = t != null;
@@ -102,7 +166,8 @@ final class AmbientView extends FrameLayout {
             musicApp.setText(L.s(getContext(), R.string.np_title) + "  \u00b7  " + np.appName(t.pkg));
             musicTitle.setText(t.title);
             musicArtist.setText(t.artist != null ? t.artist : "");
-        }
+            btns[NowPlayingViews.Btn.PLAY].setPlaying(t.playing);
+        } else showControls(false);
         musicBg.bind(np, t);
         if (on == musicShowing()) return;
         music.setVisibility(on ? View.VISIBLE : View.GONE);

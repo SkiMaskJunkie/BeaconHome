@@ -342,6 +342,61 @@ final class NowPlayingViews {
         }
     }
 
+    /** A round button of the screensaver's music controls: previous, play/pause or next. Focused: white. */
+    static final class Btn extends View {
+        static final int PREV = 0, PLAY = 1, NEXT = 2;
+        private final int kind;
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), glyph = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path tri = new Path();
+        private boolean playing, on;
+
+        Btn(Context c, int kind) { super(c); this.kind = kind; }
+
+        void setPlaying(boolean p) { if (p != playing) { playing = p; invalidate(); } }
+
+        void setOn(boolean o) {
+            on = o;
+            animate().scaleX(o ? 1.12f : 1f).scaleY(o ? 1.12f : 1f).setDuration(140).start();
+            invalidate();
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f, r = Math.min(w, h) / 2f;
+            fill.setColor(on ? 0xFFFFFFFF : 0x66000000);
+            c.drawCircle(cx, cy, r, fill);
+            if (!on) {
+                fill.setColor(0x33FFFFFF);
+                fill.setStyle(Paint.Style.STROKE);
+                fill.setStrokeWidth(V.dpf(1.5f));
+                c.drawCircle(cx, cy, r - V.dpf(0.75f), fill);
+                fill.setStyle(Paint.Style.FILL);
+            }
+            glyph.setColor(on ? 0xFF15171F : 0xFFFFFFFF);
+            float s = r * 0.34f;
+            if (kind == PLAY && playing) { // pause: two rounded bars
+                float bw = s * 0.42f, gap = s * 0.4f, rr = bw * 0.35f;
+                c.drawRoundRect(cx - gap / 2f - bw, cy - s, cx - gap / 2f, cy + s, rr, rr, glyph);
+                c.drawRoundRect(cx + gap / 2f, cy - s, cx + gap / 2f + bw, cy + s, rr, rr, glyph);
+                return;
+            }
+            if (kind == PLAY) { triangle(c, cx + s * 0.12f, cy, s, 1); return; }
+            float dir = kind == NEXT ? 1 : -1, bw = s * 0.22f;
+            triangle(c, cx - dir * s * 0.12f, cy, s * 0.85f, dir);
+            float bx = cx + dir * s * 0.7f;
+            c.drawRoundRect(Math.min(bx, bx + dir * bw), cy - s * 0.85f, Math.max(bx, bx + dir * bw), cy + s * 0.85f, bw * 0.4f, bw * 0.4f, glyph);
+        }
+
+        /** A triangle pointing right (dir 1) or left (-1), centred on cx. */
+        private void triangle(Canvas c, float cx, float cy, float s, float dir) {
+            tri.reset();
+            tri.moveTo(cx - dir * s * 0.8f, cy - s);
+            tri.lineTo(cx + dir * s * 0.8f, cy);
+            tri.lineTo(cx - dir * s * 0.8f, cy + s);
+            tri.close();
+            c.drawPath(tri, glyph);
+        }
+    }
+
     static int mix(int a, int b, float p) {
         int r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * p);
         int g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * p);
