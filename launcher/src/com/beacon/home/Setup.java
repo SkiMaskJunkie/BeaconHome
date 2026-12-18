@@ -944,8 +944,14 @@ final class Setup {
         private float phase; // 0..1 over one 4.5 s wave
         private ValueAnimator anim;
 
-        PulseMark(Context c) {
+        /** Small marks (menu pill, menu rows) lift the rings so they still read at 15-20dp. */
+        private final boolean small;
+
+        PulseMark(Context c) { this(c, false); }
+
+        PulseMark(Context c, boolean small) {
             super(c);
+            this.small = small;
             ring.setStyle(Paint.Style.STROKE);
             glow.setStyle(Paint.Style.STROKE);
             glow.setMaskFilter(new android.graphics.BlurMaskFilter(V.dpf(3), android.graphics.BlurMaskFilter.Blur.NORMAL));
@@ -982,12 +988,12 @@ final class Setup {
         private static float ease(float x) { return (float) (0.5 - 0.5 * Math.cos(Math.PI * x)); }
 
         @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), hgt = getHeight(), cx = w / 2f, cy = hgt / 2f, u = Math.min(w, hgt) / 100f;
+            float w = getWidth(), hgt = getHeight(), cx = w / 2f, cy = hgt / 2f, u = Math.min(w, hgt) / 100f * (small ? 0.74f : 1f); // small: room for the glow
             Shader sh = new LinearGradient(0, 0, w, hgt, 0xFF7FE3FF, 0xFFA78BFA, Shader.TileMode.CLAMP);
             ring.setShader(sh);
             glow.setShader(sh);
             star.setShader(sh);
-            float[] radius = {30, 38, 46}, alpha = {0.8f, 0.48f, 0.24f}, width = {4f, 3.5f, 3f};
+            float[] radius = {30, 38, 46}, alpha = small ? new float[] {1f, 0.72f, 0.48f} : new float[] {0.8f, 0.48f, 0.24f}, width = {4f, 3.5f, 3f};
             for (int i = 0; i < 3; i++) {
                 float k = wave(phase - i * 0.1f);
                 float r = radius[i] * u * (1f + 0.05f * k);

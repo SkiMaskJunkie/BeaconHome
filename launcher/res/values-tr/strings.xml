@@ -618,4 +618,12 @@
     <string name="chk_mem_apps">Uygulamalara göre bellek</string>
     <string name="chk_mem_apps_sub">Her uygulamanın ne kadar bellek kullandığını gör</string>
     <string name="chk_mem_none">Uygulama listesi okunamadı. Ağ üzerinden hata ayıklamanın hâlâ açık olduğunu kontrol edin.</string>
+    <string name="np_title">Şimdi çalıyor</string>
+    <string name="np_sub">Arka planda çalan müzik, Ana ekranda</string>
+    <string name="np_hint">Oynatmak veya duraklatmak için OK · daha fazlası için OK\'u basılı tutun · %1$s</string>
+    <string name="np_previous">Önceki</string>
+    <string name="np_next">Sonraki</string>
+    <string name="np_play">Oynat</string>
+    <string name="np_pause">Duraklat</string>
+    <string name="np_open">%1$s uygulamasını aç</string>
 </resources>

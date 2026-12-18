@@ -618,4 +618,12 @@
     <string name="chk_mem_apps">Speicher pro App</string>
     <string name="chk_mem_apps_sub">Sehen, wie viel Arbeitsspeicher jede App nutzt</string>
     <string name="chk_mem_none">Die App-Liste ließ sich nicht lesen. Prüfe, ob Netzwerk-Debugging noch an ist.</string>
+    <string name="np_title">Läuft gerade</string>
+    <string name="np_sub">Musik, die im Hintergrund läuft, auf dem Startbildschirm</string>
+    <string name="np_hint">OK zum Abspielen oder Pausieren · OK halten für mehr · %1$s</string>
+    <string name="np_previous">Zurück</string>
+    <string name="np_next">Weiter</string>
+    <string name="np_play">Abspielen</string>
+    <string name="np_pause">Pause</string>
+    <string name="np_open">%1$s öffnen</string>
 </resources>

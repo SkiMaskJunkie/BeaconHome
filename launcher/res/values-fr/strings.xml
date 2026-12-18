@@ -620,4 +620,12 @@
     <string name="chk_mem_apps">Mémoire par appli</string>
     <string name="chk_mem_apps_sub">Voir combien de mémoire chaque appli utilise</string>
     <string name="chk_mem_none">Impossible de lire la liste des applis. Vérifiez que le débogage réseau est toujours activé.</string>
+    <string name="np_title">En cours de lecture</string>
+    <string name="np_sub">La musique jouée en arrière-plan, sur l\'accueil</string>
+    <string name="np_hint">OK pour lire ou mettre en pause · maintenez OK pour plus · %1$s</string>
+    <string name="np_previous">Précédent</string>
+    <string name="np_next">Suivant</string>
+    <string name="np_play">Lire</string>
+    <string name="np_pause">Pause</string>
+    <string name="np_open">Ouvrir %1$s</string>
 </resources>

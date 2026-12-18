@@ -43,7 +43,7 @@ Needs Android TV / Google TV 8 or newer. Install the Android TV build of Nuvio t
 
 beacon updates itself from this repo's Releases:
 
-- Open the beacon menu (top-left pill) → **Updates → Update beacon**, or select the **Update available** pill on Home, which opens the same page and checks right away. It checks GitHub and shows whether you're up to date; if a newer build exists, press it again to download and install it, then confirm Android's install prompt. The first time, Android may ask you to allow installs from beacon (*Settings → Apps → Special app access → Install unknown apps*).
+- Open the beacon menu (top-left pill) → **Updates → Update beacon**, or, when the compass in the beacon pill glows in colour (an update is waiting), just press the pill: it opens the same page and checks right away. It checks GitHub and shows whether you're up to date; if a newer build exists, press it again to download and install it, then confirm Android's install prompt. The first time, Android may ask you to allow installs from beacon (*Settings → Apps → Special app access → Install unknown apps*).
 - With **Check for updates** switched on (the default), beacon checks about twice a day and shows a small notice on Home when a new build is out.
 - After the install finishes beacon reopens by itself. For that to work on every update, run `install-beacon.bat` or `update-beacon.bat` once from a PC, which also grants the permission it needs. Every build is published as its own numbered release (for example `v3.3.108`), and the build number is shown under *Updates → About*. You can always download an APK from Releases by hand instead.
 

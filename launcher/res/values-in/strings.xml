@@ -613,4 +613,12 @@
     <string name="chk_mem_apps">Memori per aplikasi</string>
     <string name="chk_mem_apps_sub">Lihat berapa memori yang dipakai tiap aplikasi</string>
     <string name="chk_mem_none">Daftar aplikasi tidak bisa dibaca. Pastikan debugging jaringan masih aktif.</string>
+    <string name="np_title">Sedang diputar</string>
+    <string name="np_sub">Musik yang diputar di latar belakang, di Beranda</string>
+    <string name="np_hint">OK untuk putar atau jeda · tahan OK untuk lainnya · %1$s</string>
+    <string name="np_previous">Sebelumnya</string>
+    <string name="np_next">Berikutnya</string>
+    <string name="np_play">Putar</string>
+    <string name="np_pause">Jeda</string>
+    <string name="np_open">Buka %1$s</string>
 </resources>

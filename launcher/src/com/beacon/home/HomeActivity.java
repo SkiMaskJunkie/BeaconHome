@@ -285,6 +285,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         U.MAIN.removeCallbacks(cwPoll);
         U.MAIN.postDelayed(cwPoll, cwPollMs());
         checkWallSoon(WALL_CHECK_MS);
+        startNowPlaying();
     }
 
     @Override protected void onResume() {
@@ -304,18 +305,34 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (Updater.due(this)) U.MAIN.postDelayed(() -> Updater.check(this, (info, ok) -> refreshUpdatePill()), 6000);
     }
 
-    /** Shows the "Update available" pill while a newer build is known, hides it once that build is installed. */
+    /** While a newer beacon build is known, the menu pill's mark glows in colour; back to the plain mark once installed. */
     private void refreshUpdatePill() {
-        if (updatePill == null) return;
+        if (menuMarkBox == null) return;
         boolean on = Updater.pending(this);
-        if (!on && updatePill.hasFocus()) menuPill.requestFocus();
-        updatePill.setVisibility(on ? View.VISIBLE : View.GONE);
+        boolean glowing = menuMarkBox.getChildAt(0) instanceof Setup.PulseMark;
+        if (on == glowing) return;
+        menuMarkBox.removeAllViews();
+        if (on) {
+            menuMarkBox.addView(new Setup.PulseMark(this, true), new FrameLayout.LayoutParams(V.dp(24), V.dp(24), Gravity.CENTER));
+            if (menuPill != null) menuPill.setContentDescription(t(R.string.update_available));
+        } else {
+            menuMarkBox.addView(menuMark, new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
+            if (menuPill != null) menuPill.setContentDescription(t(R.string.menu_customise));
+        }
+    }
+
+    /** The glowing menu pill: opens Updates & apps on Update beacon, ready to install with one more press. */
+    private void openMenuToUpdate() {
+        menuPage = "updates";
+        showMenu();
+        if (pendingUpdate == null) checkOrInstallUpdate();
     }
 
     @Override protected void onStop() {
         super.onStop();
         started = false;
         if (menuOpen) closeMenu();   // leaving Home (a film, another app) closes the menu too
+        if (np != null) np.stop();
         if (player != null) player.stop();
         if (wall != null) wall.pause();
         stopGif();
@@ -749,6 +766,131 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return v;
     }
 
+    // ------------------------------------------------------------------ now playing
+
+    private NowPlaying np;
+    private NowPlayingRing npRing;
+    private View npTip;
+
+    private void startNowPlaying() {
+        if (np == null) np = new NowPlaying(this, this::showTrack);
+        np.stop();
+        np.start();
+    }
+
+    private void showTrack(NowPlaying.Track t) {
+        if (npRing == null) return;
+        boolean show = t != null;
+        if (!show && npRing.hasFocus() && menuPill != null) menuPill.requestFocus();
+        npRing.bind(np, t);
+        npRing.setVisibility(show ? View.VISIBLE : View.GONE);
+        npRing.setContentDescription(t == null ? null : t.title + (t.artist != null ? ", " + t.artist : ""));
+        if (!show) hideNpTip();
+        else if (npTip != null) showNpTip();
+    }
+
+    /** Centres the ring between the menu pill (and anything beside it) and the clock. */
+    private void placeNpRing(View left, View mid) {
+        if (npRing == null || topBar == null) return;
+        float a = left.getRight(), b = mid.getLeft(), w = V.dp(NowPlayingRing.SIZE_DP);
+        float x = (a + b) / 2f - w / 2f - topBar.getPaddingLeft();
+        if (Math.abs(npRing.getTranslationX() - x) > 0.5f) npRing.setTranslationX(x);
+    }
+
+    private final Runnable showNpTipIfFocused = () -> { if (npRing != null && npRing.hasFocus()) showNpTip(); };
+
+    /** Under the focused ring: the song, the artist and what OK does. */
+    private void showNpTip() {
+        hideNpTip();
+        NowPlaying.Track tr = np == null ? null : np.track();
+        if (npRing == null || ui == null || menuOpen || tr == null) return;
+        LinearLayout box = U.col(this);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(V.dp(10), V.dp(6), V.dp(10), V.dp(7));
+        box.setBackground(V.shape(U.alpha(0xFF1E212A, 0.92f), 9, 0));
+        TextView title = V.text(this, tr.title + (tr.artist != null && !tr.artist.isEmpty() ? "  \u00b7  " + tr.artist : ""), 11, 700, V.TEXT);
+        V.ellipsize(title);
+        title.setMaxWidth(V.dp(260));
+        box.addView(title);
+        box.addView(V.dim(V.text(this, t(R.string.np_hint, appName(tr.pkg)), 8.5f, 500, V.TEXT), 0.65f));
+        int[] r = new int[2], u = new int[2];
+        npRing.getLocationInWindow(r);
+        ui.getLocationInWindow(u);
+        box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
+        int cover = V.dp(NowPlayingRing.COVER_DP);
+        lp.topMargin = r[1] - u[1] + (npRing.getHeight() + cover) / 2 + V.dp(26);
+        lp.leftMargin = Math.max(V.dp(8), r[0] - u[0] + npRing.getWidth() / 2 - box.getMeasuredWidth() / 2);
+        box.setAlpha(0f);
+        ui.addView(box, lp);
+        box.animate().alpha(1f).setDuration(150).start();
+        npTip = box;
+    }
+
+    private void hideNpTip() {
+        if (npTip != null && ui != null) ui.removeView(npTip);
+        npTip = null;
+    }
+
+    private String appName(String pkg) {
+        try { return getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)).toString(); }
+        catch (Throwable t) { return pkg; }
+    }
+
+    /** Hold OK on the ring: previous, next, open the app that's playing. */
+    private void showNpMenu() {
+        final NowPlaying.Track tr = np == null ? null : np.track();
+        if (tr == null) return;
+        new ActionSheet(this, tr.title)
+                .add(t(R.string.np_previous), Icon.PREV, () -> np.previous())
+                .add(t(tr.playing ? R.string.np_pause : R.string.np_play), Icon.PLAY, () -> np.toggle())
+                .add(t(R.string.np_next), Icon.NEXT, () -> np.next())
+                .add(t(R.string.np_open, appName(tr.pkg)), Icon.APPS, () -> {
+                    Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(tr.pkg);
+                    if (i == null) i = getPackageManager().getLaunchIntentForPackage(tr.pkg);
+                    if (i != null) try { startActivity(i); } catch (Throwable ignored) {}
+                })
+                .show();
+    }
+
+    /**
+     * Menu > System > Now playing. Turning it on the first time gives beacon notification access (to see what's
+     * playing) and audio output levels (for the dots) through network debugging, the same way as the Ad Blocker.
+     */
+    private View nowPlayingRow() {
+        final LinearLayout row = menuButton(Icon.PLAY, t(R.string.np_title), t(R.string.np_sub), () -> {});
+        final TextView state = V.text(this, "", 10, 800, V.TEXT);
+        final Runnable paint = () -> state.setText(t(NowPlaying.enabled(this) ? R.string.on_caps : R.string.off_caps));
+        paint.run();
+        trail(row, state, U.WRAP, U.WRAP);
+        menuRefreshers.add(paint);
+        row.setOnClickListener(v -> {
+            if (NowPlaying.enabled(this)) {
+                prefs.edit().putBoolean(NowPlaying.P_ON, false).apply();
+                paint.run();
+                startNowPlaying();
+                return;
+            }
+            prefs.edit().putBoolean(NowPlaying.P_ON, true).apply();
+            if (NowPlaying.granted(this)) { paint.run(); startNowPlaying(); return; }
+            Toast.makeText(this, t(R.string.working), Toast.LENGTH_SHORT).show();
+            final android.content.Context app = getApplicationContext();
+            U.IO.execute(() -> {
+                final String out = AdbLocal.exec(app, NowPlaying.grantCommand(app));
+                U.MAIN.postDelayed(() -> {
+                    if (out == null || !NowPlaying.granted(this)) {
+                        adbFailed();
+                    } else {
+                        Toast.makeText(this, t(R.string.done), Toast.LENGTH_SHORT).show();
+                        startNowPlaying();
+                    }
+                    paint.run();
+                }, 600);
+            });
+        });
+        return row;
+    }
+
     // ------------------------------------------------------------------ top bar
 
     private void buildTopBar() {
@@ -759,37 +901,32 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin = V.dp(26 + (EDGE - 48) / 2);
         bar.setPadding(V.dp(EDGE), 0, V.dp(EDGE), 0);
 
-        // Left: beacon menu pill (customise Home)
+        // Left: beacon menu pill (customise Home). While a newer beacon build waits, its mark turns into the
+        // colour compass with glowing rings, and Select goes straight to Update beacon (Back: the whole menu).
         LinearLayout menu = V.pill(this, 34, 12, 12);
-        Icon mi = new Icon(this, Icon.BEACON);
-        menu.addView(mi, new LinearLayout.LayoutParams(V.dp(14), V.dp(14)));
+        menu.setClipChildren(false);
+        FrameLayout markBox = new FrameLayout(this);
+        markBox.setClipChildren(false);
+        menuMark = new Icon(this, Icon.BEACON);
+        markBox.addView(menuMark, new FrameLayout.LayoutParams(V.dp(14), V.dp(14), Gravity.CENTER));
+        menu.addView(markBox, new LinearLayout.LayoutParams(V.dp(18), V.dp(18)));
+        menuMarkBox = markBox;
         TextView mt = V.text(this, "beacon", 15, 800, V.TEXT);
         mt.setLetterSpacing(-0.02f);
-        menu.addView(mt, lp(U.WRAP, U.WRAP, 7, 0, 6, 0));
+        menu.addView(mt, lp(U.WRAP, U.WRAP, 5, 0, 6, 0));
         Icon chev = new Icon(this, Icon.CHEVRON_DOWN);
         menu.addView(chev, new LinearLayout.LayoutParams(V.dp(11), V.dp(11)));
         V.tint(menu, V.TEXT);
         menu.setContentDescription(t(R.string.menu_customise));
-        menu.setOnClickListener(v -> { if (menuOpen) closeMenu(); else showMenu(); });
+        menu.setOnClickListener(v -> {
+            if (menuOpen) closeMenu();
+            else if (Updater.pending(this)) openMenuToUpdate();
+            else showMenu();
+        });
         menuPill = menu;
         LinearLayout left = U.row(this);
         left.setClipChildren(false);
         left.addView(menu, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
-
-
-        // Next to the menu, only while a newer beacon build exists: Select opens Settings at the update options.
-        LinearLayout up = V.pill(this, 34, 12, 14);
-        View dot = new View(this);
-        dot.setBackground(V.shape(V.accent(), 4, 0));
-        up.addView(dot, new LinearLayout.LayoutParams(V.dp(8), V.dp(8)));
-        TextView ut = V.text(this, t(R.string.update_available), 13, 700, V.TEXT);
-        up.addView(ut, lp(U.WRAP, U.WRAP, 8, 0, 0, 0));
-        V.tint(up, V.TEXT);
-        up.setContentDescription(t(R.string.update_available));
-        up.setVisibility(View.GONE);
-        up.setOnClickListener(v -> openMenuTo("updates"));
-        updatePill = up;
-        left.addView(up, lp(U.WRAP, V.dp(34), 10, 0, 0, 0));
         bar.addView(left, U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Centre: clock + weather
@@ -806,6 +943,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         heroShadow(weatherText);
         mid.addView(weatherText);
         bar.addView(mid, U.flp(U.WRAP, U.WRAP, Gravity.CENTER));
+
+        // Now playing: the song's cover in a ring of dots, halfway between the menu pill and the clock
+        npRing = new NowPlayingRing(this);
+        npRing.setVisibility(View.GONE);
+        npRing.setOnClickListener(v -> { if (np != null) np.toggle(); });
+        npRing.setLongClickable(true);
+        npRing.setOnLongClickListener(v -> { Sfx.select(); hideNpTip(); showNpMenu(); return true; });
+        npRing.setOnFocusChangeListener((v, has) -> { if (has) U.MAIN.postDelayed(showNpTipIfFocused, 300); else { U.MAIN.removeCallbacks(showNpTipIfFocused); hideNpTip(); } });
+        bar.addView(npRing, U.flp(V.dp(NowPlayingRing.SIZE_DP), V.dp(NowPlayingRing.SIZE_DP), Gravity.START | Gravity.CENTER_VERTICAL));
+        final View leftF = left, midF = mid;
+        bar.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> placeNpRing(leftF, midF));
+        if (np != null) showTrack(np.track()); // Home rebuilt: keep showing the song
+        refreshUpdatePill();
 
         // Right: profile, ad blocking, TV inputs, settings
         LinearLayout right = U.row(this);
@@ -1881,7 +2031,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // ------------------------------------------------------------------ beacon menu (Veil-style dropdown)
 
     private LinearLayout menuPanel;
-    private View menuPill, updatePill;
+    private View menuPill;
+    private Icon menuMark;
+    private FrameLayout menuMarkBox;
     private boolean menuOpen, reopenMenu;
 
     private void showMenu() { showMenu(false); }
@@ -2443,7 +2595,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private void setUpdateState(String t) {
         updateState = t;
-        if (updateSub != null) updateSub.setText(t);
+        if (updateSub == null) return;
+        if (t != null && Updater.pending(this)) {
+            android.text.SpannableString sp = new android.text.SpannableString(t);
+            sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF7FE3FF), 0, sp.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            updateSub.setText(sp);
+        } else updateSub.setText(t);
     }
 
     // ------------------------------------------------------------------ Nuvio Beacon download (Updates page)
@@ -2873,6 +3030,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return row;
     }
 
+    /** A row that points at a waiting beacon update: the pulsing colour compass on the right, its line in cyan. */
+    private void glowRow(LinearLayout row) {
+        FrameLayout box = new FrameLayout(this);
+        box.setClipChildren(false);
+        row.setClipChildren(false);
+        box.addView(new Setup.PulseMark(this, true), new FrameLayout.LayoutParams(V.dp(30), V.dp(30), Gravity.CENTER));
+        trail(row, box, V.dp(22), V.dp(22));
+        View tx = row.getChildAt(1);
+        if (tx instanceof LinearLayout && ((LinearLayout) tx).getChildCount() > 1) {
+            View st = ((LinearLayout) tx).getChildAt(1);
+            if (st instanceof TextView) {
+                // a colour span, so focus re-tinting the row leaves the line cyan
+                TextView tv = (TextView) st;
+                android.text.SpannableString sp = new android.text.SpannableString(tv.getText());
+                sp.setSpan(new android.text.style.ForegroundColorSpan(0xFF7FE3FF), 0, sp.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                tv.setText(sp);
+            }
+        }
+    }
+
     /**
      * Puts something on the right edge of a menu row (an arrow, a chevron or a value). The title and subtext take
      * the rest of the row and cut long text short, so whatever sits on the right lines up in every row.
@@ -2889,7 +3066,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /** A hub row: opens one of the menu's pages. Back from that page lands on this row again. */
     private void addHubRow(String page, int icon, String title, String sub, int bottom) {
-        View row = hubRow(icon, title, sub, () -> openMenuPage(page));
+        View row;
+        if ("updates".equals(page) && Updater.pending(this)) {
+            // an update is waiting: the row carries the pulsing compass instead of the arrow
+            LinearLayout r = menuButton(icon, title, sub, () -> openMenuPage(page));
+            glowRow(r);
+            row = r;
+        } else {
+            row = hubRow(icon, title, sub, () -> openMenuPage(page));
+        }
         menuKeyed.put(page, row);
         menuPanel.addView(row, lp(U.MATCH, V.dp(48), 0, 0, 0, bottom));
     }
@@ -3172,6 +3357,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 closeMenu();
                 U.MAIN.postDelayed(this::openCheckUp, 250);
             }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+            menuPanel.addView(nowPlayingRow(), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.ORBIT, t(R.string.low_mem), U.P_LOW_MEM, false), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             View hidden = valueRow(Icon.APPS, t(R.string.hidden_apps), () -> L.p(this, R.plurals.hidden_count, hiddenCount()), () -> {
                 android.content.SharedPreferences.Editor e = prefs.edit();
@@ -3188,6 +3374,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         } else if ("updates".equals(page)) {
             LinearLayout ur = menuButton(Icon.CHECK, t(R.string.update_beacon), updateState != null ? updateState : t(R.string.update_tap), this::checkOrInstallUpdate);
             updateSub = (TextView) ((LinearLayout) ur.getChildAt(1)).getChildAt(1);
+            if (Updater.pending(this)) glowRow(ur);
             menuFirst = ur;
             menuPanel.addView(ur, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
             menuPanel.addView(toggleButton(Icon.CHECK, t(R.string.check_updates), Updater.P_AUTO, true), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));

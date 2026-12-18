@@ -620,4 +620,12 @@
     <string name="chk_mem_apps">Memoria per app</string>
     <string name="chk_mem_apps_sub">Guarda quanta memoria usa ogni app</string>
     <string name="chk_mem_none">Impossibile leggere l\'elenco delle app. Controlla che il debug di rete sia ancora attivo.</string>
+    <string name="np_title">In riproduzione</string>
+    <string name="np_sub">La musica in sottofondo, nella Home</string>
+    <string name="np_hint">OK per riprodurre o mettere in pausa · tieni premuto OK per altro · %1$s</string>
+    <string name="np_previous">Precedente</string>
+    <string name="np_next">Successivo</string>
+    <string name="np_play">Riproduci</string>
+    <string name="np_pause">Pausa</string>
+    <string name="np_open">Apri %1$s</string>
 </resources>
