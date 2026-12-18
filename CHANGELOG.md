@@ -11,6 +11,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 - It sits centred between the beacon menu and the clock. Press OK on it to pause or play, hold OK for previous, next, to open the app or to start the screensaver
 - While music plays, the screensaver shows it too: the cover, the dots, the song and the artist (long names scroll), over the cover's colours flowing with the music. A bar shows how far into the song you are. OK brings up previous, pause and next, with the time played and left
 - Turn it on in Menu > System > Now playing. If Android asks to allow network debugging, choose Always allow
+- Setup has a Now playing step before Screensaver, and the Screensaver step shows what it looks like while music plays
 - After a big update, a What's new card now pops up once Home is back, with a page for each highlight. Open it again from Menu > Updates & downloads > What's new > Update highlights
 - New update notice: no more Update available pill. The compass in the beacon menu glows in colour while an update waits, "Update ready" slides out of the beacon menu every few seconds (down under it while music plays), and pressing it goes straight to Update beacon
 - Continue watching with Animations on: the selected title now always stays right under the heading while pills open and close around it
