@@ -194,10 +194,9 @@ final class AmbientView extends FrameLayout {
             musicCover.bind(t);
             musicDots.bind(np, t);
             musicApp.setText(L.s(getContext(), R.string.np_title) + "  \u00b7  " + np.appName(t.pkg));
-            // the artist big on top, the song under it (no artist: just the song, big)
-            boolean art = !TextUtils.isEmpty(t.artist);
-            setScrolling(musicTop, art ? t.artist : t.title);
-            setScrolling(musicSub, art ? t.title : "");
+            // the song big on top, the artist under it, like music apps do
+            setScrolling(musicTop, t.title);
+            setScrolling(musicSub, t.artist != null ? t.artist : "");
             btns[NowPlayingViews.Btn.PLAY].setPlaying(t.playing);
             musicProgress.bind(np, t);
         } else showControls(false);

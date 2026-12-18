@@ -789,10 +789,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         npCover.bind(t);
         npDots.bind(np, t);
         if (t != null) {
-            // the artist on top (bigger), the song under it; no artist: the song on top, the app under it
-            boolean art = !TextUtils.isEmpty(t.artist);
-            npTop.setText(art ? t.artist : t.title);
-            npSub.setText(art ? t.title : appName(t.pkg));
+            // the song on top (bigger), the artist under it (no artist: the app's name), like music apps do
+            npTop.setText(t.title);
+            npSub.setText(!TextUtils.isEmpty(t.artist) ? t.artist : appName(t.pkg));
         }
         npBox.setVisibility(show ? View.VISIBLE : View.GONE);
         npBox.setContentDescription(t == null ? null : t.title + (t.artist != null ? ", " + t.artist : ""));
