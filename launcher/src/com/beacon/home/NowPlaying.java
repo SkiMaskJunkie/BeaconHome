@@ -32,6 +32,8 @@ final class NowPlaying {
         final String pkg, title, artist;
         final Bitmap art;
         final boolean playing;
+        /** Song length in ms, 0 when the app doesn't say. */
+        long duration;
         Track(String pkg, String title, String artist, Bitmap art, boolean playing) {
             this.pkg = pkg; this.title = title; this.artist = artist; this.art = art; this.playing = playing;
         }
@@ -52,7 +54,6 @@ final class NowPlaying {
 
     /** Latest band levels 0..1 (null: no real levels, the ring makes its own). Written on the visualizer's thread. */
     volatile float[] levels;
-    private Visualizer viz;
     private final float[] smooth = new float[BANDS];
     private final float[] floor = new float[BANDS], top = new float[BANDS], raw = new float[BANDS];
     private float beatAvg;
@@ -198,7 +199,20 @@ final class NowPlaying {
             lastSrc = src;
             lastArt = art;
         }
-        publish(new Track(c.getPackageName(), title, artist, art, playing));
+        Track t = new Track(c.getPackageName(), title, artist, art, playing);
+        t.duration = Math.max(0, md.getLong(MediaMetadata.METADATA_KEY_DURATION));
+        publish(t);
+    }
+
+    /** Where the song is now in ms, worked out from the app's last report; -1 when unknown. */
+    long position() {
+        MediaController c = current();
+        PlaybackState s = c == null ? null : c.getPlaybackState();
+        if (s == null || s.getPosition() < 0) return -1;
+        long pos = s.getPosition();
+        if (s.getState() == PlaybackState.STATE_PLAYING && s.getLastPositionUpdateTime() > 0)
+            pos += (long) ((SystemClock.elapsedRealtime() - s.getLastPositionUpdateTime()) * s.getPlaybackSpeed());
+        return Math.max(0, pos);
     }
 
     private void publish(Track t) {
@@ -209,29 +223,52 @@ final class NowPlaying {
 
     // ---------------------------------------------------------------- music levels
 
+    // Android lets only one visualizer on the output work reliably: Home and the screensaver each made their
+    // own, and Home's went quiet for good once the screensaver's took over. Now one is shared by every
+    // NowPlaying that wants levels, and released when the last one lets go.
+    private static final java.util.concurrent.CopyOnWriteArrayList<NowPlaying> VIZ_USERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static Visualizer shared;
+    private static final Runnable VIZ_RETRY = NowPlaying::openShared;
+
     private void startViz() {
-        if (viz != null) return;
-        if (ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { levels = null; return; }
+        if (VIZ_USERS.contains(this)) { if (shared == null) openShared(); return; }
+        VIZ_USERS.add(this);
+        openShared();
+    }
+
+    private void stopViz() {
+        VIZ_USERS.remove(this);
+        levels = null;
+        if (VIZ_USERS.isEmpty()) closeShared();
+    }
+
+    private static void openShared() {
+        U.MAIN.removeCallbacks(VIZ_RETRY);
+        if (shared != null || VIZ_USERS.isEmpty()) return;
+        Context c = VIZ_USERS.get(0).ctx;
+        if (c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
         try {
             Visualizer v = new Visualizer(0); // 0: everything the device is playing
             int[] range = Visualizer.getCaptureSizeRange();
             v.setCaptureSize(Math.max(range[0], Math.min(range[1], 512)));
             v.setDataCaptureListener(new Visualizer.OnDataCaptureListener() {
                 @Override public void onWaveFormDataCapture(Visualizer vz, byte[] w, int rate) {}
-                @Override public void onFftDataCapture(Visualizer vz, byte[] fft, int rate) { levels = bands(fft); }
+                @Override public void onFftDataCapture(Visualizer vz, byte[] fft, int rate) {
+                    for (NowPlaying n : VIZ_USERS) n.levels = n.bands(fft);
+                }
             }, Math.min(Visualizer.getMaxCaptureRate(), 20000), false, true);
             v.setEnabled(true);
-            viz = v;
+            shared = v;
         } catch (Throwable t) {
-            viz = null;
-            levels = null;
+            shared = null;
+            U.MAIN.postDelayed(VIZ_RETRY, 2000); // busy for a moment (another app, or ours closing): try again
         }
     }
 
-    private void stopViz() {
-        if (viz != null) try { viz.setEnabled(false); viz.release(); } catch (Throwable ignored) {}
-        viz = null;
-        levels = null;
+    private static void closeShared() {
+        U.MAIN.removeCallbacks(VIZ_RETRY);
+        if (shared != null) try { shared.setEnabled(false); shared.release(); } catch (Throwable ignored) {}
+        shared = null;
     }
 
     /**

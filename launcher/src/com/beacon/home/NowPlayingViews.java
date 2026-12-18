@@ -397,6 +397,81 @@ final class NowPlayingViews {
         }
     }
 
+    /**
+     * The song's progress under the title in the screensaver: a thin bar, cyan to purple like the dots.
+     * With the music controls up it also shows a knob, the time played (left) and the time left (right).
+     * Hidden when the app doesn't say how long the song is.
+     */
+    static final class Progress extends View {
+        static final int HEIGHT_DP = 34;
+        private final Paint track = new Paint(Paint.ANTI_ALIAS_FLAG), fill = new Paint(Paint.ANTI_ALIAS_FLAG),
+                knob = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF r = new android.graphics.RectF();
+        private NowPlaying source;
+        private long duration;
+        private boolean detail, playing;
+        private float shaderW = -1;
+
+        Progress(Context c) {
+            super(c);
+            track.setColor(0x2EFFFFFF);
+            knob.setColor(0xFFFFFFFF);
+            knob.setShadowLayer(V.dpf(5), 0, 0, 0xCC7FD6F5);
+            setLayerType(LAYER_TYPE_SOFTWARE, null); // the knob's glow
+            text.setTypeface(V.font(c, 600));
+            text.setTextSize(V.dpf(13));
+            text.setColor(0xD9F2F5F8);
+            text.setFontFeatureSettings("tnum");
+        }
+
+        void bind(NowPlaying src, NowPlaying.Track t) {
+            source = src;
+            duration = t == null ? 0 : t.duration;
+            playing = t != null && t.playing;
+            setVisibility(duration > 0 ? VISIBLE : INVISIBLE);
+            invalidate();
+        }
+
+        /** Knob and times on (while the music controls are up) or off. */
+        void setDetail(boolean d) { detail = d; invalidate(); }
+
+        @Override protected void onMeasure(int wSpec, int hSpec) {
+            setMeasuredDimension(MeasureSpec.getMode(wSpec) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(wSpec) : 0, V.dp(HEIGHT_DP));
+        }
+
+        @Override protected void onDraw(Canvas c) {
+            if (duration <= 0 || source == null) return;
+            long pos = source.position();
+            if (pos < 0) return;
+            pos = Math.min(pos, duration);
+            float w = getWidth(), pad = V.dpf(5), y = V.dpf(10), bh = V.dpf(3);
+            if (shaderW != w) {
+                shaderW = w;
+                fill.setShader(new android.graphics.LinearGradient(pad, 0, w - pad, 0, 0xFF7FD6F5, 0xFFA472FF, Shader.TileMode.CLAMP));
+            }
+            float x0 = pad, x1 = w - pad, px = x0 + (x1 - x0) * pos / (float) duration;
+            r.set(x0, y - bh / 2, x1, y + bh / 2);
+            c.drawRoundRect(r, bh / 2, bh / 2, track);
+            r.set(x0, y - bh / 2, Math.max(x0 + bh, px), y + bh / 2);
+            c.drawRoundRect(r, bh / 2, bh / 2, fill);
+            if (detail) {
+                c.drawCircle(px, y, V.dpf(4.5f), knob);
+                float ty = y + V.dpf(22);
+                text.setTextAlign(Paint.Align.LEFT);
+                c.drawText(clock(pos), x0, ty, text);
+                text.setTextAlign(Paint.Align.RIGHT);
+                c.drawText("-" + clock(duration - pos), x1, ty, text);
+            }
+            if (playing) postInvalidateDelayed(detail ? 250 : 1000);
+        }
+
+        private static String clock(long ms) {
+            long s = ms / 1000;
+            return s >= 3600 ? String.format(java.util.Locale.US, "%d:%02d:%02d", s / 3600, s / 60 % 60, s % 60)
+                    : String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60);
+        }
+    }
+
     static int mix(int a, int b, float p) {
         int r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * p);
         int g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * p);

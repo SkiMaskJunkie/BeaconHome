@@ -40,6 +40,7 @@ final class AmbientView extends FrameLayout {
     private NowPlayingViews.Glow musicBg;
     private NowPlayingViews.Cover musicCover;
     private NowPlayingViews.Dots musicDots;
+    private NowPlayingViews.Progress musicProgress;
     private TextView musicApp, musicTitle, musicArtist;
     private LinearLayout controls;
     private final NowPlayingViews.Btn[] btns = new NowPlayingViews.Btn[3];
@@ -83,6 +84,12 @@ final class AmbientView extends FrameLayout {
         V.ellipsize(musicArtist);
         musicArtist.setMaxWidth(V.dp(620));
         col.addView(musicArtist, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
+        musicProgress = new NowPlayingViews.Progress(c);
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(U.MATCH, V.dp(NowPlayingViews.Progress.HEIGHT_DP));
+        pp.topMargin = V.dp(6);
+        pp.leftMargin = -V.dp(5); // its bar starts 5dp in (room for the knob): line it up with the text
+        pp.rightMargin = -V.dp(5);
+        col.addView(musicProgress, pp);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
         cp.leftMargin = V.dp(24);
         row.addView(col, cp);
@@ -127,9 +134,11 @@ final class AmbientView extends FrameLayout {
             btnFocus = NowPlayingViews.Btn.PLAY;
             for (int i = 0; i < 3; i++) btns[i].setOn(i == btnFocus);
             controls.setVisibility(View.VISIBLE);
+            musicProgress.setDetail(true);
             controls.setAlpha(0f);
             controls.animate().alpha(1f).setDuration(200).start();
         } else if (controlsShowing()) {
+            musicProgress.setDetail(false);
             controls.animate().alpha(0f).setDuration(250).withEndAction(() -> controls.setVisibility(View.GONE)).start();
         }
     }
@@ -172,6 +181,7 @@ final class AmbientView extends FrameLayout {
             musicTitle.setText(t.title);
             musicArtist.setText(t.artist != null ? t.artist : "");
             btns[NowPlayingViews.Btn.PLAY].setPlaying(t.playing);
+            musicProgress.bind(np, t);
         } else showControls(false);
         musicBg.bind(np, t);
         if (on == musicShowing()) return;
