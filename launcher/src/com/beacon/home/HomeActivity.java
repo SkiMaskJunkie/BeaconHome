@@ -769,7 +769,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     // ------------------------------------------------------------------ now playing
 
     private NowPlaying np;
-    private NowPlayingRing npRing;
+    private LinearLayout npBox;
+    private NowPlayingViews.Cover npCover;
+    private NowPlayingViews.Dots npDots;
+    private TextView npTitle, npArtist;
     private View npTip;
 
     private void startNowPlaying() {
@@ -779,56 +782,81 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     }
 
     private void showTrack(NowPlaying.Track t) {
-        if (npRing == null) return;
+        if (npBox == null) return;
         boolean show = t != null;
-        if (!show && npRing.hasFocus() && menuPill != null) menuPill.requestFocus();
-        npRing.bind(np, t);
-        npRing.setVisibility(show ? View.VISIBLE : View.GONE);
-        // Right from the menu pill lands on the ring; Left from the ring goes back to the pill
-        if (menuPill != null) {
-            if (npRing.getId() == View.NO_ID) npRing.setId(View.generateViewId());
-            menuPill.setNextFocusRightId(show ? npRing.getId() : View.NO_ID);
-            npRing.setNextFocusLeftId(menuPill.getId());
+        if (!show && npBox.hasFocus() && menuPill != null) menuPill.requestFocus();
+        npCover.bind(t);
+        npDots.bind(np, t);
+        if (t != null) {
+            npTitle.setText(t.title);
+            npArtist.setText(t.artist != null ? t.artist : appName(t.pkg));
         }
-        npRing.setContentDescription(t == null ? null : t.title + (t.artist != null ? ", " + t.artist : ""));
+        npBox.setVisibility(show ? View.VISIBLE : View.GONE);
+        npBox.setContentDescription(t == null ? null : t.title + (t.artist != null ? ", " + t.artist : ""));
         if (!show) hideNpTip();
-        else if (npTip != null) showNpTip();
     }
 
-    /** Centres the ring between the menu pill (and anything beside it) and the clock. */
-    private void placeNpRing(View left, View mid) {
-        if (npRing == null || topBar == null) return;
-        float a = left.getRight(), b = mid.getLeft(), w = V.dp(NowPlayingRing.SIZE_DP);
-        // a real margin, not a translation: focus search (Right from the menu pill) only sees layout positions
-        int x = Math.max(0, Math.round((a + b) / 2f - w / 2f - topBar.getPaddingLeft()));
-        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) npRing.getLayoutParams();
-        if (p.leftMargin != x) { p.leftMargin = x; npRing.post(() -> npRing.setLayoutParams(p)); }
+    /** Beside the menu pill: the cover, then the dots with the song and artist under them. OK plays or pauses. */
+    private View buildNowPlaying() {
+        final LinearLayout box = U.row(this);
+        box.setFocusable(true);
+        box.setFocusableInTouchMode(true);
+        box.setPadding(0, 0, V.dp(13), 0);
+        box.setVisibility(View.GONE);
+        npCover = new NowPlayingViews.Cover(this);
+        box.addView(npCover, new LinearLayout.LayoutParams(V.dp(46), V.dp(46)));
+        LinearLayout col = U.col(this);
+        npDots = new NowPlayingViews.Dots(this);
+        col.addView(npDots, new LinearLayout.LayoutParams(U.MATCH, V.dp(NowPlayingViews.Dots.HEIGHT_DP)));
+        npTitle = V.text(this, "", 10.5f, 700, V.TEXT);
+        V.ellipsize(npTitle);
+        npTitle.setMaxWidth(V.dp(180));
+        heroShadow(npTitle);
+        col.addView(npTitle, lp(U.WRAP, U.WRAP, 0, 2, 0, 0));
+        npArtist = V.dim(V.text(this, "", 8, 500, V.TEXT), 0.62f);
+        V.ellipsize(npArtist);
+        npArtist.setMaxWidth(V.dp(180));
+        heroShadow(npArtist);
+        col.addView(npArtist);
+        box.addView(col, lp(U.WRAP, U.WRAP, 9, 0, 0, 0));
+        // selected: a glass pill with the accent outline round it all, and pause (or play) on the cover
+        box.setOnFocusChangeListener((v, has) -> {
+            if (has) {
+                android.graphics.drawable.GradientDrawable g = V.shape(U.alpha(0xFF282B38, 0.92f), 23, 0);
+                g.setStroke(V.dp(2), V.accent());
+                box.setBackground(g);
+                U.MAIN.postDelayed(showNpTipIfFocused, 300);
+            } else {
+                box.setBackground(null);
+                U.MAIN.removeCallbacks(showNpTipIfFocused);
+                hideNpTip();
+            }
+            npCover.setSelectedLook(has);
+        });
+        box.setOnClickListener(v -> { if (np != null) np.toggle(); });
+        box.setLongClickable(true);
+        box.setOnLongClickListener(v -> { Sfx.select(); hideNpTip(); showNpMenu(); return true; });
+        npBox = box;
+        return box;
     }
 
-    private final Runnable showNpTipIfFocused = () -> { if (npRing != null && npRing.hasFocus()) showNpTip(); };
+    private final Runnable showNpTipIfFocused = () -> { if (npBox != null && npBox.hasFocus()) showNpTip(); };
 
-    /** Under the focused ring: the song, the artist and what OK does. */
+    /** Under the focused song: what OK and holding OK do. */
     private void showNpTip() {
         hideNpTip();
         NowPlaying.Track tr = np == null ? null : np.track();
-        if (npRing == null || ui == null || menuOpen || tr == null) return;
+        if (npBox == null || ui == null || menuOpen || tr == null) return;
         LinearLayout box = U.col(this);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(V.dp(10), V.dp(6), V.dp(10), V.dp(7));
         box.setBackground(V.shape(U.alpha(0xFF1E212A, 0.92f), 9, 0));
-        TextView title = V.text(this, tr.title + (tr.artist != null && !tr.artist.isEmpty() ? "  \u00b7  " + tr.artist : ""), 11, 700, V.TEXT);
-        V.ellipsize(title);
-        title.setMaxWidth(V.dp(260));
-        box.addView(title);
-        box.addView(V.dim(V.text(this, t(R.string.np_hint, appName(tr.pkg)), 8.5f, 500, V.TEXT), 0.65f));
+        box.addView(V.dim(V.text(this, t(R.string.np_hint, appName(tr.pkg)), 8.5f, 500, V.TEXT), 0.75f));
         int[] r = new int[2], u = new int[2];
-        npRing.getLocationInWindow(r);
+        npBox.getLocationInWindow(r);
         ui.getLocationInWindow(u);
-        box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
-        int cover = V.dp(NowPlayingRing.COVER_DP);
-        lp.topMargin = r[1] - u[1] + (npRing.getHeight() + cover) / 2 + V.dp(26);
-        lp.leftMargin = Math.max(V.dp(8), r[0] - u[0] + npRing.getWidth() / 2 - box.getMeasuredWidth() / 2);
+        lp.topMargin = r[1] - u[1] + npBox.getHeight() + V.dp(8);
+        lp.leftMargin = r[0] - u[0];
         box.setAlpha(0f);
         ui.addView(box, lp);
         box.animate().alpha(1f).setDuration(150).start();
@@ -936,6 +964,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout left = U.row(this);
         left.setClipChildren(false);
         left.addView(menu, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
+        left.addView(buildNowPlaying(), lp(U.WRAP, V.dp(46), 10, 0, 0, 0));
         bar.addView(left, U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Centre: clock + weather
@@ -953,16 +982,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         mid.addView(weatherText);
         bar.addView(mid, U.flp(U.WRAP, U.WRAP, Gravity.CENTER));
 
-        // Now playing: the song's cover in a ring of dots, halfway between the menu pill and the clock
-        npRing = new NowPlayingRing(this);
-        npRing.setVisibility(View.GONE);
-        npRing.setOnClickListener(v -> { if (np != null) np.toggle(); });
-        npRing.setLongClickable(true);
-        npRing.setOnLongClickListener(v -> { Sfx.select(); hideNpTip(); showNpMenu(); return true; });
-        npRing.setOnFocusChangeListener((v, has) -> { if (has) U.MAIN.postDelayed(showNpTipIfFocused, 300); else { U.MAIN.removeCallbacks(showNpTipIfFocused); hideNpTip(); } });
-        bar.addView(npRing, U.flp(V.dp(NowPlayingRing.SIZE_DP), V.dp(NowPlayingRing.SIZE_DP), Gravity.START | Gravity.CENTER_VERTICAL));
-        final View leftF = left, midF = mid;
-        bar.addOnLayoutChangeListener((v, l, tp, r, b, ol, ot, or, ob) -> placeNpRing(leftF, midF));
         if (np != null) showTrack(np.track()); // Home rebuilt: keep showing the song
         refreshUpdatePill();
 
