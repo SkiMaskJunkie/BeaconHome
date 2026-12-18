@@ -247,7 +247,7 @@ final class Setup {
 
             View first;
             switch (cur) {
-                case HOME: first = stepHome(col); break;
+                case HOME: first = stepHome(col, side); break;
                 case VIEW: first = stepView(col); break;
                 case COLORS: first = stepColors(col); break;
                 case ROW: first = stepRow(col); break;
@@ -480,7 +480,7 @@ final class Setup {
             return first;
         }
 
-        View stepHome(LinearLayout col) {
+        View stepHome(LinearLayout col, LinearLayout side) {
             heading(col, R.string.setup_home_kicker, t(R.string.setup_home_title), t(R.string.setup_home_sub));
             boolean done = h.beaconIsHome() || HomeButtonService.helperOn(h);
             View first = addOption(col, Icon.COMPASS, t(R.string.setup_home_go), t(R.string.setup_home_go_sub),
@@ -488,6 +488,12 @@ final class Setup {
                     h::switchHomeScreen);   // its own dialogs; the helper install then opens Accessibility
             note(col, t(R.string.setup_home_note));
             if (done && focusTag == null) focusTag = "continue";   // nothing to do here: straight on
+            // The remote's Home button leading to beacon
+            final ImageView pic = new ImageView(h);
+            pic.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            V.round(pic, 16);
+            side.addView(pic, new LinearLayout.LayoutParams(U.MATCH, V.dp(420 * 725 / 840f)));
+            Img.load(h, "asset:setup-home-button.jpg", V.dp(420), b -> { if (b != null) pic.setImageBitmap(b); });
             return first;
         }
 
