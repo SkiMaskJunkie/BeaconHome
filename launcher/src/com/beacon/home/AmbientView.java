@@ -96,6 +96,11 @@ final class AmbientView extends FrameLayout {
         controls.setOrientation(LinearLayout.HORIZONTAL);
         controls.setGravity(Gravity.CENTER_VERTICAL);
         controls.setVisibility(View.GONE);
+        // room for the selected button to grow (x1.12): the fade-in draws into a layer the size of this row,
+        // which cut off its top and bottom until the fade ended
+        controls.setPadding(V.dp(12), V.dp(12), V.dp(12), V.dp(12));
+        controls.setClipChildren(false);
+        controls.setClipToPadding(false);
         for (int i = 0; i < 3; i++) {
             btns[i] = new NowPlayingViews.Btn(c, i);
             int size = V.dp(i == NowPlayingViews.Btn.PLAY ? 92 : 68);
