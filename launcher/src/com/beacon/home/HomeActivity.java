@@ -784,6 +784,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!show && npRing.hasFocus() && menuPill != null) menuPill.requestFocus();
         npRing.bind(np, t);
         npRing.setVisibility(show ? View.VISIBLE : View.GONE);
+        // Right from the menu pill lands on the ring; Left from the ring goes back to the pill
+        if (menuPill != null) {
+            if (npRing.getId() == View.NO_ID) npRing.setId(View.generateViewId());
+            menuPill.setNextFocusRightId(show ? npRing.getId() : View.NO_ID);
+            npRing.setNextFocusLeftId(menuPill.getId());
+        }
         npRing.setContentDescription(t == null ? null : t.title + (t.artist != null ? ", " + t.artist : ""));
         if (!show) hideNpTip();
         else if (npTip != null) showNpTip();
@@ -793,8 +799,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void placeNpRing(View left, View mid) {
         if (npRing == null || topBar == null) return;
         float a = left.getRight(), b = mid.getLeft(), w = V.dp(NowPlayingRing.SIZE_DP);
-        float x = (a + b) / 2f - w / 2f - topBar.getPaddingLeft();
-        if (Math.abs(npRing.getTranslationX() - x) > 0.5f) npRing.setTranslationX(x);
+        // a real margin, not a translation: focus search (Right from the menu pill) only sees layout positions
+        int x = Math.max(0, Math.round((a + b) / 2f - w / 2f - topBar.getPaddingLeft()));
+        FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) npRing.getLayoutParams();
+        if (p.leftMargin != x) { p.leftMargin = x; npRing.post(() -> npRing.setLayoutParams(p)); }
     }
 
     private final Runnable showNpTipIfFocused = () -> { if (npRing != null && npRing.hasFocus()) showNpTip(); };
@@ -924,6 +932,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             else showMenu();
         });
         menuPill = menu;
+        menu.setId(View.generateViewId());
         LinearLayout left = U.row(this);
         left.setClipChildren(false);
         left.addView(menu, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
@@ -976,7 +985,6 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Like the rows below: Right on the last button and Left on the menu pill stay put instead of jumping off the bar.
         gear.setId(View.generateViewId());
         gear.setNextFocusRightId(gear.getId());
-        menu.setId(View.generateViewId());
         menu.setNextFocusLeftId(menu.getId());
     }
 
