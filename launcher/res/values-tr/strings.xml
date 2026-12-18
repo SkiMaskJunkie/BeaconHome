@@ -626,4 +626,5 @@
     <string name="np_play">Oynat</string>
     <string name="np_pause">Duraklat</string>
     <string name="np_open">%1$s uygulamasını aç</string>
+    <string name="ss_np_hint">Oynatmak veya duraklatmak için OK, çıkmak için Geri</string>
 </resources>

@@ -626,4 +626,5 @@
     <string name="np_play">Abspielen</string>
     <string name="np_pause">Pause</string>
     <string name="np_open">%1$s öffnen</string>
+    <string name="ss_np_hint">OK zum Abspielen oder Pausieren, Zurück zum Beenden</string>
 </resources>

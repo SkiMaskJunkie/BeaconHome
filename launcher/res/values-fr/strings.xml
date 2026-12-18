@@ -628,4 +628,5 @@
     <string name="np_play">Lire</string>
     <string name="np_pause">Pause</string>
     <string name="np_open">Ouvrir %1$s</string>
+    <string name="ss_np_hint">OK pour lire ou mettre en pause, Retour pour quitter</string>
 </resources>

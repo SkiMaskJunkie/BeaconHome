@@ -645,4 +645,5 @@
     <string name="np_play">Воспроизвести</string>
     <string name="np_pause">Пауза</string>
     <string name="np_open">Открыть %1$s</string>
+    <string name="ss_np_hint">OK — пуск или пауза, Назад — выход</string>
 </resources>

@@ -621,4 +621,5 @@
     <string name="np_play">Putar</string>
     <string name="np_pause">Jeda</string>
     <string name="np_open">Buka %1$s</string>
+    <string name="ss_np_hint">OK untuk putar atau jeda, Kembali untuk keluar</string>
 </resources>

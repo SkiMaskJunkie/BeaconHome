@@ -621,4 +621,5 @@
     <string name="np_play">Phát</string>
     <string name="np_pause">Tạm dừng</string>
     <string name="np_open">Mở %1$s</string>
+    <string name="ss_np_hint">OK để phát hoặc tạm dừng, Quay lại để thoát</string>
 </resources>

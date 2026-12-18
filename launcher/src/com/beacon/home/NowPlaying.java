@@ -65,7 +65,13 @@ final class NowPlaying {
     };
     private final MediaSessionManager.OnActiveSessionsChangedListener sessions = list -> attach(list);
 
-    NowPlaying(Context c, Listener l) {
+    /** Size the cover is kept at (small on Home, big in the screensaver). */
+    private final int artPx;
+
+    NowPlaying(Context c, Listener l) { this(c, l, 64); }
+
+    NowPlaying(Context c, Listener l, int artDp) {
+        artPx = V.dp(artDp);
         ctx = c.getApplicationContext();
         listener = l;
         msm = (MediaSessionManager) ctx.getSystemService(Context.MEDIA_SESSION_SERVICE);
@@ -110,6 +116,12 @@ final class NowPlaying {
     }
 
     Track track() { return track; }
+
+    /** The app that is playing, by name (for "Now playing · Spotify"). */
+    String appName(String pkg) {
+        try { return ctx.getPackageManager().getApplicationLabel(ctx.getPackageManager().getApplicationInfo(pkg, 0)).toString(); }
+        catch (Throwable t) { return pkg; }
+    }
 
     void toggle() {
         MediaController c = current();
@@ -181,7 +193,7 @@ final class NowPlaying {
             art = lastArt;
         } else {
             // a small copy, so a big cover doesn't sit in memory
-            int s = Math.min(V.dp(64), Math.max(src.getWidth(), src.getHeight()));
+            int s = Math.min(artPx, Math.max(src.getWidth(), src.getHeight()));
             try { art = Bitmap.createScaledBitmap(src, s, s, true); } catch (Throwable t) { art = null; }
             lastSrc = src;
             lastArt = art;

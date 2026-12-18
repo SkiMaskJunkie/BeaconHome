@@ -30,6 +30,86 @@ final class AmbientView extends FrameLayout {
     private final TextView clock, temp, label, title, line;
     private final Icon wIcon;
     private final ImageView logo;
+    private TextView hint;
+
+    // ---------------------------------------------------------------- now playing
+    // While music plays in the background, the screensaver shows it instead of the title stills: the cover
+    // blurred behind, the square cover (rounded corners) bottom-left, the rising dots, "Now playing · app", song and artist.
+    private NowPlaying np;
+    private FrameLayout music;
+    private NowPlayingViews.Glow musicBg;
+    private NowPlayingViews.Cover musicCover;
+    private NowPlayingViews.Dots musicDots;
+    private TextView musicApp, musicTitle, musicArtist;
+
+    private void buildMusic(Context c) {
+        music = new FrameLayout(c);
+        music.setVisibility(View.GONE);
+        musicBg = new NowPlayingViews.Glow(c);
+        music.addView(musicBg, new LayoutParams(U.MATCH, U.MATCH));
+        View veil = new View(c);
+        veil.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[] {0xB8000000, 0x4D000000, 0x73000000}));
+        music.addView(veil, new LayoutParams(U.MATCH, U.MATCH));
+        LinearLayout row = new LinearLayout(c);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        musicCover = new NowPlayingViews.Cover(c);
+        musicCover.setCorner(V.dpf(12)); // the screensaver shows a square cover with slightly rounded corners
+        musicCover.setElevation(V.dpf(12));
+        musicCover.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), V.dpf(12)); }
+        });
+        row.addView(musicCover, new LinearLayout.LayoutParams(V.dp(150), V.dp(150)));
+        LinearLayout col = new LinearLayout(c);
+        col.setOrientation(LinearLayout.VERTICAL);
+        musicDots = new NowPlayingViews.Dots(c, 2.4f);
+        col.addView(musicDots, new LinearLayout.LayoutParams(U.MATCH, V.dp(NowPlayingViews.Dots.HEIGHT_DP * 2.4f)));
+        musicApp = V.caps(c, "", 11, 0xFF7FD6F5);
+        LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        ap.topMargin = V.dp(9);
+        col.addView(musicApp, ap);
+        musicTitle = V.text(c, "", 40, 800, V.TEXT);
+        musicTitle.setLetterSpacing(-0.02f);
+        V.ellipsize(musicTitle);
+        musicTitle.setMaxWidth(V.dp(620));
+        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        tp.topMargin = V.dp(3);
+        col.addView(musicTitle, tp);
+        musicArtist = V.text(c, "", 18, 500, U.alpha(V.TEXT, 0.75f));
+        V.ellipsize(musicArtist);
+        musicArtist.setMaxWidth(V.dp(620));
+        col.addView(musicArtist, new LinearLayout.LayoutParams(U.WRAP, U.WRAP));
+        LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(U.WRAP, U.WRAP);
+        cp.leftMargin = V.dp(24);
+        row.addView(col, cp);
+        LayoutParams rl = new LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.START);
+        rl.leftMargin = V.dp(48);
+        rl.bottomMargin = V.dp(72);
+        music.addView(row, rl);
+        addView(music, new LayoutParams(U.MATCH, U.MATCH));
+    }
+
+    /** True while the screensaver shows the music (OK then plays or pauses instead of opening a title). */
+    boolean musicShowing() { return music != null && music.getVisibility() == View.VISIBLE; }
+
+    void toggleMusic() { if (np != null) np.toggle(); }
+
+    private void showMusic(NowPlaying.Track t) {
+        boolean on = t != null;
+        if (on) {
+            musicCover.bind(t);
+            musicDots.bind(np, t);
+            musicApp.setText(L.s(getContext(), R.string.np_title) + "  \u00b7  " + np.appName(t.pkg));
+            musicTitle.setText(t.title);
+            musicArtist.setText(t.artist != null ? t.artist : "");
+        }
+        musicBg.bind(np, t);
+        if (on == musicShowing()) return;
+        music.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on) wall.pause(); else if (running) wall.resume();
+        text.setVisibility(on ? View.INVISIBLE : View.VISIBLE);
+        if (hint != null) hint.setText(L.s(getContext(), on ? R.string.ss_np_hint : R.string.ss_hint));
+    }
     private final LinearLayout text;
     private final List<Nuvio.Item> items = new ArrayList<>();
     private int idx;
@@ -52,6 +132,7 @@ final class AmbientView extends FrameLayout {
         View bottom = new View(c);
         bottom.setBackground(new GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, new int[] {0xE6000000, 0x00000000}));
         addView(bottom, new LayoutParams(U.MATCH, (int) (U.H * 0.6f), Gravity.BOTTOM));
+        buildMusic(c);
 
         // top-left mark
         LinearLayout mark = new LinearLayout(c);
@@ -116,7 +197,7 @@ final class AmbientView extends FrameLayout {
         text.setAlpha(0f);
 
         // small hint along the bottom edge
-        TextView hint = V.text(c, L.s(c, R.string.ss_hint), 11, 400, U.alpha(V.TEXT, 0.6f));
+        hint = V.text(c, L.s(c, R.string.ss_hint), 11, 400, U.alpha(V.TEXT, 0.6f));
         hint.setLetterSpacing(0.04f);
         LayoutParams hl = new LayoutParams(U.WRAP, U.WRAP, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
         hl.bottomMargin = V.dp(16);
@@ -161,6 +242,8 @@ final class AmbientView extends FrameLayout {
 
     void start() {
         running = true;
+        if (np == null) np = new NowPlaying(getContext(), this::showMusic, 200);
+        np.start();
         wall.resume();
         tickClock.run();
         loadWeather();
@@ -170,6 +253,7 @@ final class AmbientView extends FrameLayout {
 
     void stop() {
         running = false;
+        if (np != null) np.stop();
         token++;
         U.MAIN.removeCallbacks(next);
         U.MAIN.removeCallbacks(tickClock);
@@ -187,6 +271,7 @@ final class AmbientView extends FrameLayout {
     private final Runnable next = new Runnable() {
         @Override public void run() {
             if (!running || items.isEmpty()) return;
+            if (musicShowing()) { U.MAIN.postDelayed(this, 10000); return; } // the music is on screen: no stills meanwhile
             if (idx >= items.size()) { Collections.shuffle(items); idx = 0; }
             final Nuvio.Item it = items.get(idx++);
             final int tk = ++token;
