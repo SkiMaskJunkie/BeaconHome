@@ -620,7 +620,7 @@
     <string name="chk_mem_none">Não foi possível ler a lista de apps. Confira se a depuração pela rede ainda está ativada.</string>
     <string name="np_title">A tocar agora</string>
     <string name="np_sub">Música a tocar em segundo plano, no Início</string>
-    <string name="np_hint">OK para tocar ou pausar · segure OK para mais · %1$s</string>
+    <string name="np_hint">OK para tocar ou pausar · segure OK para mais</string>
     <string name="np_previous">Anterior</string>
     <string name="np_next">Seguinte</string>
     <string name="np_play">Reproduzir</string>

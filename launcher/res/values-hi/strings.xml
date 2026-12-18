@@ -620,7 +620,7 @@
     <string name="chk_mem_none">ऐप सूची नहीं पढ़ी जा सकी। देखें कि नेटवर्क डीबगिंग अब भी चालू है।</string>
     <string name="np_title">अभी चल रहा है</string>
     <string name="np_sub">बैकग्राउंड में चल रहा संगीत, होम पर</string>
-    <string name="np_hint">चलाने या रोकने के लिए OK · और विकल्पों के लिए OK दबाए रखें · %1$s</string>
+    <string name="np_hint">चलाने या रोकने के लिए OK · और विकल्पों के लिए OK दबाए रखें</string>
     <string name="np_previous">पिछला</string>
     <string name="np_next">अगला</string>
     <string name="np_play">चलाएँ</string>

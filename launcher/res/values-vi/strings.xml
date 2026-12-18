@@ -615,7 +615,7 @@
     <string name="chk_mem_none">Không đọc được danh sách ứng dụng. Hãy kiểm tra gỡ lỗi qua mạng vẫn đang bật.</string>
     <string name="np_title">Đang phát</string>
     <string name="np_sub">Nhạc đang phát trong nền, trên Màn hình chính</string>
-    <string name="np_hint">OK để phát hoặc tạm dừng · giữ OK để xem thêm · %1$s</string>
+    <string name="np_hint">OK để phát hoặc tạm dừng · giữ OK để xem thêm</string>
     <string name="np_previous">Trước</string>
     <string name="np_next">Tiếp</string>
     <string name="np_play">Phát</string>

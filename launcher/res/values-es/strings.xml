@@ -631,7 +631,7 @@
     <string name="chk_mem_none">No se pudo leer la lista de apps. Comprueba que la depuración por red sigue activada.</string>
     <string name="np_title">Reproduciendo</string>
     <string name="np_sub">Música que suena de fondo, en Inicio</string>
-    <string name="np_hint">OK para reproducir o pausar · mantén OK para más · %1$s</string>
+    <string name="np_hint">OK para reproducir o pausar · mantén OK para más</string>
     <string name="np_previous">Anterior</string>
     <string name="np_next">Siguiente</string>
     <string name="np_play">Reproducir</string>

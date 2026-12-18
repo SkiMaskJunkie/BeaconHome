@@ -817,7 +817,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         V.ellipsize(npArtist);
         npArtist.setMaxWidth(V.dp(180));
         heroShadow(npArtist);
-        col.addView(npArtist);
+        col.addView(npArtist, lp(U.WRAP, U.WRAP, 0, 0, 0, 0)); // WRAP: a MATCH_PARENT line wouldn't count towards the width
         box.addView(col, lp(U.WRAP, U.WRAP, 9, 0, 0, 0));
         // selected: a glass pill with the accent outline round it all, and pause (or play) on the cover
         box.setOnFocusChangeListener((v, has) -> {
@@ -850,13 +850,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout box = U.col(this);
         box.setPadding(V.dp(10), V.dp(6), V.dp(10), V.dp(7));
         box.setBackground(V.shape(U.alpha(0xFF1E212A, 0.92f), 9, 0));
-        box.addView(V.dim(V.text(this, t(R.string.np_hint, appName(tr.pkg)), 8.5f, 500, V.TEXT), 0.75f));
+        box.addView(V.dim(V.text(this, t(R.string.np_hint), 8.5f, 500, V.TEXT), 0.75f));
         int[] r = new int[2], u = new int[2];
         npBox.getLocationInWindow(r);
         ui.getLocationInWindow(u);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(U.WRAP, U.WRAP, Gravity.TOP | Gravity.START);
         lp.topMargin = r[1] - u[1] + npBox.getHeight() + V.dp(8);
-        lp.leftMargin = r[0] - u[0];
+        box.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        lp.leftMargin = Math.max(V.dp(8), Math.min(r[0] - u[0], ui.getWidth() - box.getMeasuredWidth() - V.dp(8))); // stays on screen
         box.setAlpha(0f);
         ui.addView(box, lp);
         box.animate().alpha(1f).setDuration(150).start();
