@@ -137,7 +137,7 @@ final class NowPlayingViews {
                 else if (real != null) target = real[Math.min(NowPlaying.BANDS - 1, Math.round(p * (NowPlaying.BANDS - 1)))];
                 else target = still ? 0.35f : fake(p, t);
                 float s = shown[i];
-                s += (target - s) * (target > s ? 0.6f : 0.25f);
+                s += (target - s) * (target > s ? 0.65f : 0.35f);
                 if (Math.abs(target - s) > 0.01f) moving = true;
                 shown[i] = s;
                 int col = mix(0xFF7FD6F5, 0xFFA472FF, p);

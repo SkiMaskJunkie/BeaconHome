@@ -54,7 +54,8 @@ final class NowPlaying {
     volatile float[] levels;
     private Visualizer viz;
     private final float[] smooth = new float[BANDS];
-    private float peak = 1f;
+    private final float[] floor = new float[BANDS], top = new float[BANDS], raw = new float[BANDS];
+    private boolean seen;
 
     private final MediaController.Callback callback = new MediaController.Callback() {
         @Override public void onPlaybackStateChanged(PlaybackState state) { recompute(); }
@@ -220,27 +221,43 @@ final class NowPlaying {
         levels = null;
     }
 
-    /** FFT bytes -> BANDS log-spaced levels 0..1, quick up and slow down, scaled to the loudest recent moment. */
+    /**
+     * FFT bytes -> BANDS levels 0..1, lively like a hi-fi meter: each band is measured in decibels against its
+     * own recent quietest and loudest moments (treble is far quieter than bass, so one shared scale left it
+     * at a dot or two), then pushed up a little. Quick to jump, slower to fall.
+     */
     private float[] bands(byte[] fft) {
         int n = fft.length / 2;
         float[] out = new float[BANDS];
-        float max = 0f;
         for (int b = 0; b < BANDS; b++) {
-            int lo = Math.max(1, (int) Math.floor(Math.pow(n, (double) b / BANDS)));
-            int hi = Math.max(lo + 1, (int) Math.floor(Math.pow(n, (double) (b + 1) / BANDS)));
-            float sum = 0f;
+            // log-spaced bins from ~40 Hz up; the lowest bands get at least one bin each
+            int lo = Math.max(1, (int) Math.floor(Math.pow(n, 0.15 + 0.85 * b / BANDS)));
+            int hi = Math.max(lo + 1, (int) Math.floor(Math.pow(n, 0.15 + 0.85 * (b + 1) / BANDS)));
+            float mag = 0f;
             for (int k = lo; k < hi && k < n; k++) {
                 float re = fft[2 * k], im = fft[2 * k + 1];
-                sum = Math.max(sum, (float) Math.hypot(re, im));
+                mag = Math.max(mag, (float) Math.hypot(re, im));
             }
-            float v = (float) Math.log1p(sum);
-            float s = smooth[b];
-            s = v > s ? v : s * 0.85f + v * 0.15f;
-            smooth[b] = s;
-            max = Math.max(max, s);
+            float db = 20f * (float) Math.log10(mag + 1f);   // 0 .. ~45
+            if (!seen) { floor[b] = db; top[b] = db + 6f; }
+            top[b] = Math.max(db, top[b] - 0.3f);             // loudest recently, sinks ~6 dB a second
+            floor[b] = Math.min(db, floor[b] + 0.12f);        // quietest recently, rises ~2.4 dB a second
+            float range = Math.max(6f, top[b] - floor[b]);
+            float v = Math.max(0f, Math.min(1f, (db - floor[b]) / range));
+            raw[b] = db < 3f ? 0f : (float) Math.pow(v, 0.65); // a little more height; silence stays flat
         }
-        peak = Math.max(max, peak * 0.995f);
-        for (int b = 0; b < BANDS; b++) out[b] = peak > 0.01f ? Math.min(1f, smooth[b] / peak) : 0f;
+        // the beat (bass and low mids) lifts every column a bit, so the whole row bounces like the preview
+        float beat = 0f;
+        for (int b = 0; b < 8; b++) beat += raw[b];
+        beat /= 8f;
+        for (int b = 0; b < BANDS; b++) {
+            float v = raw[b] == 0f ? 0f : Math.min(1f, 0.65f * raw[b] + 0.45f * beat);
+            float s = smooth[b];
+            s = v > s ? v : s * 0.6f + v * 0.4f;
+            smooth[b] = s;
+            out[b] = s;
+        }
+        seen = true;
         return out;
     }
 }
