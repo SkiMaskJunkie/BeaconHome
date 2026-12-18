@@ -49,6 +49,64 @@ final class Img {
         return uri == null ? null : mem.get(uri + "@" + reqW);
     }
 
+    /** Width picked for a picture fitted into a box (uri|maxW|maxH), so a later look-up finds it in memory. */
+    private static final java.util.Map<String, Integer> fitW = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Logos are shown inside a box (say 420 x 78 dp), so a wide picture is limited by the box's height and is drawn
+     * far narrower than the box. Decoding it at the box's full width kept three to ten times the pixels that ever
+     * reach the screen; this decodes it at exactly the size it is drawn (never smaller), so it looks the same.
+     */
+    static Bitmap cachedFit(String uri, int maxW, int maxH) {
+        if (uri == null) return null;
+        Integer w = fitW.get(uri + "|" + maxW + "|" + maxH);
+        return w == null ? null : cached(uri, w);
+    }
+
+    static void loadFit(Context c, String uri, int maxW, int maxH, Cb cb) {
+        if (TextUtils.isEmpty(uri)) { cb.done(null); return; }
+        Bitmap hit = cachedFit(uri, maxW, maxH);
+        if (hit != null) { cb.done(hit); return; }
+        final Context app = c.getApplicationContext();
+        U.IO.execute(() -> {
+            Bitmap b = loadFitSync(app, uri, maxW, maxH);
+            U.MAIN.post(() -> cb.done(b));
+        });
+    }
+
+    static Bitmap loadFitSync(Context c, String uri, int maxW, int maxH) {
+        if (TextUtils.isEmpty(uri)) return null;
+        String fk = uri + "|" + maxW + "|" + maxH;
+        Integer known = fitW.get(fk);
+        if (known != null) return loadSync(c, uri, known);
+        int w = maxW;
+        try {
+            File f = ready(c, uri);
+            if (f == null) return null;
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(f.getAbsolutePath(), o);
+            if (o.outWidth > 0 && o.outHeight > 0 && maxH > 0) {
+                // the width it is drawn at: the box's width, or less when the box's height is the limit
+                w = Math.min(maxW, (int) Math.ceil(maxH * o.outWidth / (double) o.outHeight));
+                w = Math.max(1, Math.min(w, o.outWidth));   // never above the picture's own size (no upscaling)
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "fit " + uri, t);
+        }
+        fitW.put(fk, w);
+        return loadSync(c, uri, w);
+    }
+
+    /** The picture's file in the disk cache, fetched (or copied from the APK) when needed; null if it can't be had. */
+    private static File ready(Context c, String uri) throws Exception {
+        File f = file(c, uri);
+        // Pictures bundled in the APK are copied to the cache once; copy again after an update so a
+        // changed picture under the same name isn't hidden behind the old copy.
+        if (!f.exists() || f.length() == 0 || uri.startsWith("asset:") && f.lastModified() < installed(c)) fetch(c, uri, f);
+        return f.exists() ? f : null;
+    }
+
     static void load(Context c, String uri, int reqW, Cb cb) {
         if (TextUtils.isEmpty(uri)) { cb.done(null); return; }
         Bitmap hit = cached(uri, reqW);
@@ -66,11 +124,8 @@ final class Img {
         Bitmap hit = mem.get(key);
         if (hit != null) return hit;
         try {
-            File f = file(c, uri);
-            // Pictures bundled in the APK are copied to the cache once; copy again after an update so a
-            // changed picture under the same name isn't hidden behind the old copy.
-            if (!f.exists() || f.length() == 0 || uri.startsWith("asset:") && f.lastModified() < installed(c)) fetch(c, uri, f);
-            if (!f.exists()) return null;
+            File f = ready(c, uri);
+            if (f == null) return null;
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(f.getAbsolutePath(), o);

@@ -490,7 +490,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // Home is out of sight (a film is playing): hand back cached pictures and animations.
             Img.clear();
             stopGif();
-            if (lowMem) freePictures();
+            // Reduced memory mode always lets the row pictures go; otherwise only when the TV says it's short of
+            // memory, so on a roomy box coming back to Home stays instant and on a small stick the film gets the room.
+            if (lowMem || level >= TRIM_MEMORY_BACKGROUND) freePictures();
+        } else if (!started && level >= TRIM_MEMORY_RUNNING_LOW) {
+            freePictures();
         }
     }
 
@@ -4464,12 +4468,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     /** Streaming service logos (and Live TV), decoded once when the row is built so the hero never waits for them. */
     private final java.util.Map<String, Bitmap> svcLogos = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** The box a streaming service's logo (and anything but Continue watching) is shown in, over the hero. */
+    private static int svcLogoW() { return V.dp(420); }
+    private static int svcLogoH() { return V.dp(78); }
+
     private void prefetchServiceLogos() {
         final java.util.List<String> urls = new java.util.ArrayList<>();
         urls.add(LIVE_LOGO);
         for (Streaming.Service sv : Streaming.visible(this)) if (!TextUtils.isEmpty(sv.logo)) urls.add(sv.logo);
         final Context ac = getApplicationContext();
-        final int w = V.dp(420);
         // and the colour of each backdrop, so the glow around the picture is ready when the tile is focused
         final java.util.List<String> arts = new java.util.ArrayList<>();
         if (artMode() && V.artTint(this) && prefs.getBoolean(P_SVC_ART, true)) {
@@ -4480,7 +4487,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             for (String u : urls) {
                 if (lowMem) break;   // reduced memory mode: logos are loaded when they're shown, not kept ready
                 if (svcLogos.containsKey(u)) continue;
-                Bitmap b = Img.loadSync(ac, u, w);
+                Bitmap b = Img.loadFitSync(ac, u, svcLogoW(), svcLogoH());   // at the size the hero shows it
                 if (b != null) svcLogos.put(u, b);
             }
             for (final String a : arts) {
@@ -4496,7 +4503,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final boolean cw = heroCw;
         Bitmap pre = cw ? null : svcLogos.get(url);
         if (pre != null) { showHeroLogo(token, cw, pre); return; }
-        Img.load(this, url, V.dp(cw ? 700 : lowMem ? 300 : 420), bm -> {
+        // decoded at the size it is drawn: the box below for Continue watching, 420 x 78 dp for everything else
+        int boxW = cw ? (int) Math.ceil(getResources().getDisplayMetrics().widthPixels * 0.36f) : svcLogoW();
+        int boxH = cw ? V.dp(151) : svcLogoH();
+        Img.loadFit(this, url, boxW, boxH, bm -> {
             if (token != heroToken) return;
             if (bm == null) { heroTitle.setVisibility(View.VISIBLE); return; }   // no artwork after all: fall back to the name
             showHeroLogo(token, cw, bm);
@@ -4521,8 +4531,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // streaming services and everything else: the original size
             lpl.width = U.WRAP;
             lpl.height = U.WRAP;
-            heroLogo.setMaxHeight(V.dp(78));
-            heroLogo.setMaxWidth(V.dp(420));
+            heroLogo.setMaxHeight(svcLogoH());
+            heroLogo.setMaxWidth(svcLogoW());
         }
         heroLogo.setLayoutParams(lpl);
         heroLogo.setImageBitmap(bm);

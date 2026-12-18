@@ -425,7 +425,7 @@ final class AmbientView extends FrameLayout {
     }
 
     private void showLogo(String url, final int tk) {
-        Img.load(getContext(), url, V.dp(420), bm -> {
+        Img.loadFit(getContext(), url, V.dp(420), V.dp(120), bm -> {   // its box: decoded at the size it's drawn
             if (tk != token || bm == null) return;
             logo.setImageBitmap(bm);
             logo.setVisibility(View.VISIBLE);

@@ -143,7 +143,7 @@ public class ServiceActivity extends Activity {
         kicker.setText(genre != null ? L.s(this, R.string.svc_genre, svc.name) : L.s(this, R.string.streaming_on_nuvio));
         titleText.setText(genre != null ? genre.label(this) : svc.name);
         Img.load(this, svc.hero, HomeActivity.WALL_W, bm -> { if (bm != null && shown < 0) showBack(bm); });
-        if (genre == null && svc.logo != null) Img.load(this, svc.logo, V.dp(300), bm -> {
+        if (genre == null && svc.logo != null) Img.loadFit(this, svc.logo, V.dp(300), V.dp(78), bm -> {
             if (bm != null && shown < 0) { titleLogo.setImageBitmap(bm); titleLogo.setVisibility(View.VISIBLE); titleText.setVisibility(View.GONE); }
         });
         Streaming.Cb loaded = rs -> {
@@ -432,10 +432,10 @@ public class ServiceActivity extends Activity {
             titleLogo.setVisibility(View.VISIBLE);
             titleText.setVisibility(View.GONE);
         };
-        if (!TextUtils.isEmpty(it.logo)) Img.load(this, it.logo, V.dp(300), logoCb);
+        if (!TextUtils.isEmpty(it.logo)) Img.loadFit(this, it.logo, V.dp(300), V.dp(78), logoCb);
         else if (it.tmdbId > 0) U.IO.execute(() -> {
             String l = Streaming.tmdbLogo(getApplicationContext(), it);
-            if (l != null) U.MAIN.post(() -> { it.logo = l; Img.load(this, l, V.dp(300), logoCb); });
+            if (l != null) U.MAIN.post(() -> { it.logo = l; Img.loadFit(this, l, V.dp(300), V.dp(78), logoCb); });
         });
         String m = it.meta(this);
         meta.setText(TextUtils.isEmpty(m) ? "" : m);
