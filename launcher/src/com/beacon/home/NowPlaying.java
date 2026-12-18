@@ -55,6 +55,7 @@ final class NowPlaying {
     private Visualizer viz;
     private final float[] smooth = new float[BANDS];
     private final float[] floor = new float[BANDS], top = new float[BANDS], raw = new float[BANDS];
+    private float beatAvg;
     private boolean seen;
 
     private final MediaController.Callback callback = new MediaController.Callback() {
@@ -224,7 +225,7 @@ final class NowPlaying {
     /**
      * FFT bytes -> BANDS levels 0..1, lively like a hi-fi meter: each band is measured in decibels against its
      * own recent quietest and loudest moments (treble is far quieter than bass, so one shared scale left it
-     * at a dot or two), then pushed up a little. Quick to jump, slower to fall.
+     * at a dot or two), then given contrast and a kick on each beat. Quick to jump, quick to fall.
      */
     private float[] bands(byte[] fft) {
         int n = fft.length / 2;
@@ -240,20 +241,22 @@ final class NowPlaying {
             }
             float db = 20f * (float) Math.log10(mag + 1f);   // 0 .. ~45
             if (!seen) { floor[b] = db; top[b] = db + 6f; }
-            top[b] = Math.max(db, top[b] - 0.3f);             // loudest recently, sinks ~6 dB a second
-            floor[b] = Math.min(db, floor[b] + 0.12f);        // quietest recently, rises ~2.4 dB a second
+            top[b] = Math.max(db, top[b] - 0.4f);             // loudest recently, sinks ~8 dB a second
+            floor[b] = Math.min(db, floor[b] + 0.3f);         // quietest recently, rises ~6 dB a second
             float range = Math.max(6f, top[b] - floor[b]);
             float v = Math.max(0f, Math.min(1f, (db - floor[b]) / range));
-            raw[b] = db < 3f ? 0f : (float) Math.pow(v, 0.65); // a little more height; silence stays flat
+            raw[b] = db < 3f ? 0f : (float) Math.pow(v, 1.6);  // contrast: quiet sinks to one dot, peaks reach the top
         }
-        // the beat (bass and low mids) lifts every column a bit, so the whole row bounces like the preview
+        // each beat (bass and low mids jumping above their average) kicks every column up, then it drops
         float beat = 0f;
         for (int b = 0; b < 8; b++) beat += raw[b];
         beat /= 8f;
+        float kick = Math.max(0f, beat - beatAvg);
+        beatAvg = beatAvg * 0.9f + beat * 0.1f;
         for (int b = 0; b < BANDS; b++) {
-            float v = raw[b] == 0f ? 0f : Math.min(1f, 0.65f * raw[b] + 0.45f * beat);
+            float v = raw[b] == 0f ? 0f : Math.min(1f, 0.85f * raw[b] + kick);
             float s = smooth[b];
-            s = v > s ? v : s * 0.6f + v * 0.4f;
+            s = v > s ? v : s * 0.5f + v * 0.5f;
             smooth[b] = s;
             out[b] = s;
         }
