@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Now playing
+
+**Dec 18** · Music playing in the background shows on Home: its cover in a ring of dots that move with the song
+
+- The cover sits between the beacon menu and the clock. Press OK on it to pause or play, hold OK for previous, next or to open the app
+- Turn it on in Menu > System > Now playing. If Android asks to allow network debugging, choose Always allow
+- New update notice: no more Update available pill. The compass in the beacon menu glows in colour while an update waits, and pressing it goes straight to Update beacon
+
 ## Device check-up
 
 **Dec 17** · See storage, memory, network and time since the last restart, and tidy up in one press
