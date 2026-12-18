@@ -157,7 +157,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         @Override public void run() {
             if (!started) return;
             int mins = prefs.getInt(U.P_AMBIENT_MIN, 3);
-            if (!ambient && !Setup.showing && mins > 0 && System.currentTimeMillis() - lastInput > mins * 60000L) enterAmbient();
+            if (!ambient && !Setup.showing && !WhatsNew.showing && mins > 0 && System.currentTimeMillis() - lastInput > mins * 60000L) enterAmbient();
             U.MAIN.postDelayed(this, 10000);
         }
     };
@@ -258,8 +258,32 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         watchWake();
         Img.trim(this);
         keepRecommendationsOff();
-        if (Setup.shouldShow(this)) U.MAIN.postDelayed(() -> { if (!isFinishing()) Setup.show(this); }, 700);
+        if (Setup.shouldShow(this)) {
+            WhatsNew.markSeen(this);   // a new install gets the setup wizard, not "What's new"
+            U.MAIN.postDelayed(() -> { if (!isFinishing()) Setup.show(this); }, 700);
+        }
     }
+
+    // ------------------------------------------------------------------ "What's new" after an update
+
+    /** Once Home is back up after an update with new highlights, the "What's new" card pops up (once). */
+    private void maybeWhatsNew() {
+        if (WhatsNew.showing || !WhatsNew.pending(this)) return;
+        U.MAIN.removeCallbacks(whatsNewSoon);
+        U.MAIN.postDelayed(whatsNewSoon, 1500);
+    }
+
+    private final Runnable whatsNewSoon = new Runnable() {
+        @Override public void run() {
+            if (isFinishing() || isDestroyed() || !started || WhatsNew.showing || !WhatsNew.pending(HomeActivity.this)) return;
+            // Not over the wizard, the menu or the screensaver: try again a little later
+            if (Setup.showing || menuOpen || ambient) { U.MAIN.postDelayed(this, 3000); return; }
+            WhatsNew.show(HomeActivity.this);
+        }
+    };
+
+    /** The "What's new" card closed: count it as input, so the screensaver doesn't start straight away. */
+    void whatsNewClosed() { lastInput = System.currentTimeMillis(); }
 
     private static boolean recsChecked, helperChecked;
 
@@ -310,6 +334,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         refreshCheckDot();
         if (menuOpen) refreshMenuValues();
         if (Updater.due(this)) U.MAIN.postDelayed(() -> Updater.check(this, (info, ok) -> refreshUpdatePill()), 6000);
+        maybeWhatsNew();
     }
 
     /** While a newer beacon build is known, the menu pill's mark glows in colour; back to the plain mark once installed. */
@@ -340,7 +365,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private final Runnable updCycle = new Runnable() {
         @Override public void run() {
             if (!updLooping) return;
-            if (started && !menuOpen && !ambient && !Setup.showing) playUpdNotice();
+            if (started && !menuOpen && !ambient && !Setup.showing && !WhatsNew.showing) playUpdNotice();
             U.MAIN.postDelayed(this, UPD_EVERY);
         }
     };
@@ -3606,7 +3631,14 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             menuPanel.addView(news, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
             if ("apps".equals(openSection) && menuKeyed.get("apps") != null) menuFirst = menuKeyed.get("apps");
         } else if ("news".equals(page)) {
-            // The latest 10 updates, then a QR code to the full list on GitHub (CHANGELOG.md, built from Changelog.java)
+            // The latest update's highlights (the "What's new" card), the latest 10 updates, then a QR code to the
+            // full list on GitHub (CHANGELOG.md, built from Changelog.java)
+            View hl = menuButton(Icon.COMPASS, t(R.string.wn_highlights), t(R.string.wn_highlights_sub), () -> {
+                closeMenu();
+                U.MAIN.postDelayed(() -> WhatsNew.show(this), 250);
+            });
+            menuFirst = hl;
+            menuPanel.addView(hl, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
             for (int i = 0; i < Math.min(Changelog.SHOWN, Changelog.ENTRIES.length); i++) {
                 View e = changelogEntry(Changelog.ENTRIES[i]);
                 if (menuFirst == null) menuFirst = e;
