@@ -964,7 +964,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         LinearLayout left = U.row(this);
         left.setClipChildren(false);
         left.addView(menu, new LinearLayout.LayoutParams(U.WRAP, V.dp(34)));
-        left.addView(buildNowPlaying(), lp(U.WRAP, V.dp(46), 10, 0, 0, 0));
+        left.addView(buildNowPlaying(), lp(U.WRAP, V.dp(46), 20, 0, 0, 0));
         bar.addView(left, U.flp(U.WRAP, U.WRAP, Gravity.START | Gravity.CENTER_VERTICAL));
 
         // Centre: clock + weather
