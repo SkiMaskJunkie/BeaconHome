@@ -1206,6 +1206,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         View.OnLayoutChangeListener centreNp = (v, l, t, r, b, ol, ot, or, ob) -> {
             if (npView.getVisibility() != View.VISIBLE || mid.getWidth() == 0) return;
             int gap = mid.getLeft() - (left.getLeft() + menu.getRight());
+            // a long song name shortens (ends in "...") rather than run into the clock: the text may take what's
+            // left of the gap after 20dp each side, the cover and the padding, and never more than 180dp
+            View textCol = (View) npTop.getParent();
+            int other = npView.getWidth() - textCol.getWidth();
+            int textCap = Math.max(V.dp(60), Math.min(V.dp(180), gap - V.dp(40) - other));
+            if (npTop.getMaxWidth() != textCap) {
+                npTop.setMaxWidth(textCap);
+                npSub.setMaxWidth(textCap);
+                npView.post(npView::requestLayout);
+                return; // centred on the next pass, at the new width
+            }
             int want = Math.max(V.dp(20), (gap - npView.getWidth()) / 2);
             LinearLayout.LayoutParams nl = (LinearLayout.LayoutParams) npView.getLayoutParams();
             if (nl.leftMargin != want) { nl.leftMargin = want; npView.post(npView::requestLayout); }

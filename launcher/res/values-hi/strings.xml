@@ -619,7 +619,7 @@
     <string name="chk_mem_apps">ऐप के हिसाब से मेमोरी</string>
     <string name="chk_mem_apps_sub">देखें हर ऐप कितनी मेमोरी इस्तेमाल कर रहा है</string>
     <string name="chk_mem_none">ऐप सूची नहीं पढ़ी जा सकी। देखें कि नेटवर्क डीबगिंग अब भी चालू है।</string>
-    <string name="np_close">बंद करें</string>
+    <string name="np_close">अभी चल रहा है छिपाएँ</string>
     <string name="np_title">अभी चल रहा है</string>
     <string name="np_sub">बैकग्राउंड में चल रहा संगीत, होम पर</string>
     <string name="np_hint">चलाने या रोकने के लिए OK · और विकल्पों के लिए OK दबाए रखें</string>

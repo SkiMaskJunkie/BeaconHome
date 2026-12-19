@@ -630,7 +630,7 @@
     <string name="chk_mem_apps">Memory by app</string>
     <string name="chk_mem_apps_sub">See how much memory each app is using</string>
     <string name="chk_mem_none">Couldn\'t read the app list. Check that network debugging is still on.</string>
-    <string name="np_close">Close</string>
+    <string name="np_close">Hide Now playing</string>
     <string name="np_title">Now playing</string>
     <string name="np_sub">Music playing in the background, on Home</string>
     <string name="np_hint">OK to play or pause · hold OK for more</string>

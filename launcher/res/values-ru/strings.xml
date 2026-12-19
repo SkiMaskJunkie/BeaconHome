@@ -638,7 +638,7 @@
     <string name="chk_mem_apps">Память по приложениям</string>
     <string name="chk_mem_apps_sub">Посмотреть, сколько памяти занимает каждое приложение</string>
     <string name="chk_mem_none">Не удалось прочитать список приложений. Проверьте, что отладка по сети всё ещё включена.</string>
-    <string name="np_close">Закрыть</string>
+    <string name="np_close">Скрыть «Сейчас играет»</string>
     <string name="np_title">Сейчас играет</string>
     <string name="np_sub">Музыка, играющая в фоне, на главном экране</string>
     <string name="np_hint">OK — пуск или пауза · удерживайте OK для других действий</string>

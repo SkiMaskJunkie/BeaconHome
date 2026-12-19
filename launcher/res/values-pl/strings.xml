@@ -629,7 +629,7 @@
     <string name="chk_mem_apps">Pamięć według aplikacji</string>
     <string name="chk_mem_apps_sub">Zobacz, ile pamięci używa każda aplikacja</string>
     <string name="chk_mem_none">Nie udało się odczytać listy aplikacji. Sprawdź, czy debugowanie sieciowe jest nadal włączone.</string>
-    <string name="np_close">Zamknij</string>
+    <string name="np_close">Ukryj Teraz odtwarzane</string>
     <string name="np_title">Teraz odtwarzane</string>
     <string name="np_sub">Muzyka grająca w tle, na ekranie głównym</string>
     <string name="np_hint">OK, aby odtworzyć lub wstrzymać · przytrzymaj OK, aby zobaczyć więcej</string>
