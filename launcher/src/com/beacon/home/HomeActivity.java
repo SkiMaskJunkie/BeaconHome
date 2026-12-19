@@ -1043,7 +1043,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         catch (Throwable t) { return pkg; }
     }
 
-    /** Hold OK on Now playing: previous, play/pause, next, open the app that's playing, start the screensaver. */
+    /** Hold OK on Now playing: previous, play/pause, next, open the app that's playing, start the screensaver, close. */
     private void showNpMenu() {
         final NowPlaying.Track tr = np == null ? null : np.track();
         if (tr == null) return;
@@ -1057,6 +1057,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     if (i != null) try { startActivity(i); } catch (Throwable ignored) {}
                 })
                 .add(t(R.string.ss_start), Icon.MOON, () -> U.MAIN.postDelayed(this::enterAmbient, 300))
+                .add(t(R.string.np_close), Icon.CLOSE, () -> np.close())
                 .show();
     }
 

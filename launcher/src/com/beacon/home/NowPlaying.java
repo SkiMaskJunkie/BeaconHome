@@ -46,7 +46,11 @@ final class NowPlaying {
     private final MediaSessionManager msm;
     private final ComponentName component;
     private List<MediaController> controllers = new ArrayList<>();
-    private final HashMap<String, Long> pausedSeen = new HashMap<>();
+    // Shared by Home and the screensaver (each has its own NowPlaying): a song paused 4 minutes ago must not get
+    // a fresh 5 minutes just because the screensaver started, or because Home came back.
+    private static final HashMap<String, Long> pausedSeen = new HashMap<>();
+    /** The song closed from the hold-OK menu ("pkg|title"): hidden until another song comes on. */
+    private static String closed;
     private Track track;
     private Bitmap lastSrc, lastArt;
     private boolean started;
@@ -132,6 +136,13 @@ final class NowPlaying {
         else c.getTransportControls().play();
     }
 
+    /** Hides Now playing (Home and screensaver) until another song comes on. */
+    void close() {
+        if (track == null) return;
+        closed = track.pkg + "|" + track.title;
+        publish(null);
+    }
+
     void next() { MediaController c = current(); if (c != null) c.getTransportControls().skipToNext(); }
 
     void previous() { MediaController c = current(); if (c != null) c.getTransportControls().skipToPrevious(); }
@@ -172,7 +183,11 @@ final class NowPlaying {
             pausedSeen.remove(c.getPackageName());
         } else {
             Long seen = pausedSeen.get(c.getPackageName());
-            if (seen == null) { seen = now; pausedSeen.put(c.getPackageName(), seen); }
+            // when it paused, by the app's own report (the last position update), if that's earlier
+            long at = st != null ? st.getLastPositionUpdateTime() : 0;
+            if (at > 0 && at <= now && (seen == null || at < seen)) seen = at;
+            if (seen == null) seen = now;
+            pausedSeen.put(c.getPackageName(), seen);
             long pausedFor = now - seen;
             if (pausedFor >= HIDE_AFTER_PAUSE_MS) { publish(null); return; }
             U.MAIN.postDelayed(recheck, HIDE_AFTER_PAUSE_MS - pausedFor + 500);
@@ -180,6 +195,11 @@ final class NowPlaying {
         String title = md.getString(MediaMetadata.METADATA_KEY_TITLE);
         if (title == null || title.trim().isEmpty()) title = md.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE);
         if (title == null || title.trim().isEmpty()) { publish(null); return; }
+        String key = c.getPackageName() + "|" + title;
+        if (closed != null) {
+            if (closed.equals(key)) { publish(null); return; }
+            closed = null; // another song: show again
+        }
         String artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST);
         if (artist == null) artist = md.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE);
         if (artist == null) artist = md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
