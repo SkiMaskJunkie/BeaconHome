@@ -660,6 +660,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         endRearrange(false);
         boolean alreadyHome = started;
         if (menuOpen) closeMenu();   // Home closes the beacon menu, wherever in it you are
+        CheckUp.close();             // and the device check-up
         if (ambient) exitAmbient(true);
         if (alreadyHome) focusFirstApp(); else focusDefault();
     }

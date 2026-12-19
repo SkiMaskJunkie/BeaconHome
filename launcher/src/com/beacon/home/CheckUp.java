@@ -177,7 +177,21 @@ final class CheckUp {
 
     /** Opens the check-up over Home. adLabel: what the ad blocker is set to ("AdGuard DNS"), or null when off. */
     static void show(HomeActivity h, String adLabel, Runnable onClose) {
-        new Panel(h, adLabel, onClose).open();
+        close();
+        open = new Panel(h, adLabel, onClose);
+        open.open();
+    }
+
+    /** The check-up on screen, if any. */
+    private static Panel open;
+
+    /** Closes the check-up if it's showing (the remote's Home button). True if there was one. */
+    static boolean close() {
+        Panel p = open;
+        open = null;
+        if (p == null || p.d == null || !p.d.isShowing()) return false;
+        try { p.d.dismiss(); } catch (Throwable ignored) {}
+        return true;
     }
 
     private static final class Panel {
@@ -226,7 +240,10 @@ final class CheckUp {
             lp.bottomMargin = V.dp(20);
             root.addView(sv, lp);
             d.setContentView(root);
-            d.setOnDismissListener(x -> { if (onClose != null) onClose.run(); });
+            d.setOnDismissListener(x -> {
+                if (CheckUp.open == this) CheckUp.open = null;
+                if (onClose != null) onClose.run();
+            });
             d.setOnKeyListener((dlg, code, ev) -> {
                 if (code == KeyEvent.KEYCODE_BACK && ev.getAction() == KeyEvent.ACTION_UP) {
                     Sfx.back();
