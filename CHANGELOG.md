@@ -8,7 +8,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 
 **Dec 18** · Music playing in the background shows on Home: its cover, the song and artist, and dots that rise with the music
 
-- It sits centred between the beacon menu and the clock. Press OK on it to pause or play, hold OK for previous, next, to open the app or to start the screensaver
+- It sits centred between the beacon menu and the clock. Press OK on it to pause or play, hold OK for previous, next, to open the app, to start the screensaver, or to hide it until the next song
 - While music plays, the screensaver shows it too: the cover, the dots, the song and the artist (long names scroll), over the cover's colours flowing with the music. A bar shows how far into the song you are. OK brings up previous, pause and next, with the time played and left
 - Turn it on in Menu > System > Now playing. If Android asks to allow network debugging, choose Always allow
 - Setup has a Now playing step before Screensaver, and the Screensaver step shows what it looks like while music plays
