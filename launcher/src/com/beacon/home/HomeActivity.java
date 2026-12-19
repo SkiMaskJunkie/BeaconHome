@@ -3663,7 +3663,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             View full = changelogQr();
             if (full != null) menuPanel.addView(full, lp(U.MATCH, U.WRAP, 0, 6, 0, 0));
             menuPanel.addView(new View(this), lp(U.MATCH, V.dp(6), 0, 0, 0, 0));
-            menuPanel.addView(menuButton(Icon.INFO, t(R.string.about), t(R.string.version_x, versionName()) + "  ·  " + t(R.string.ad_free), () -> {}), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
+            // OK x7 on About switches test builds on/off (hidden, see aboutPressed)
+            LinearLayout about = menuButton(Icon.INFO, t(R.string.about), aboutSub(), this::aboutPressed);
+            aboutSub = (TextView) ((LinearLayout) about.getChildAt(1)).getChildAt(1);
+            menuPanel.addView(about, lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
         }
         menuPanel.addView(menuButton(Icon.LEFT, t(R.string.back), null, this::menuBack), lp(U.MATCH, V.dp(40), 0, 0, 0, 0));
     }
