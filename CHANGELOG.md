@@ -9,6 +9,7 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 **Dec 20** · The artwork behind Home is now full HD and in full colour
 
 - Backdrops are loaded at 1920 pixels wide instead of 1280, in full colour so skies and dark fades stay smooth. Reduced memory mode keeps the lighter 1280 pictures
+- TV shows now use the show's full-size backdrop too, so episodes look as sharp as films
 
 ## Now playing
 
