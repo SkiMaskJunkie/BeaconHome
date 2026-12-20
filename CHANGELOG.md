@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Sharper backdrops
+
+**Dec 20** · The artwork behind Home is now full HD and in full colour
+
+- Backdrops are loaded at 1920 pixels wide instead of 1280, in full colour so skies and dark fades stay smooth. Reduced memory mode keeps the lighter 1280 pictures
+
 ## Now playing
 
 **Dec 18** · Music playing in the background shows on Home: its cover, the song and artist, and dots that rise with the music
