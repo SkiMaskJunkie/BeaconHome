@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Glass music controls
+
+**Dec 20** · The screensaver's music buttons now sit in one glass capsule
+
+- Previous, Pause and Next share a frosted capsule above the song, clear of the dots
+- The white selector slides from button to button as you press Left and Right
+
 ## Prism (YouTube Music)
 
 **Dec 20** · Download Prism, a YouTube Music app, from Updates & downloads
