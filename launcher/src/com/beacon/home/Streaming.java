@@ -248,7 +248,12 @@ final class Streaming {
     }
 
     /** The series' own landscape wallpaper from the public Cinemeta catalogue ("" when there is no exact match). */
-    static String seriesWallpaper(String title) throws Exception {
+    /**
+     * A series' backdrop, found by name on Cinemeta. The show's full-size TMDB backdrop is preferred (Cinemeta's
+     * picture is Metahub's medium size, soft at 1920 px); Img.sized asks TMDB for a smaller one in Reduced memory
+     * mode. Falls back to Cinemeta's picture when TMDB has none or can't be reached.
+     */
+    static String seriesWallpaper(Context c, String title) throws Exception {
         String url = "https://v3-cinemeta.strem.io/catalog/series/top/search="
                 + java.net.URLEncoder.encode(title, "UTF-8").replace("+", "%20") + ".json";
         JSONArray m = new JSONObject(Http.get(url)).optJSONArray("metas");
@@ -256,10 +261,29 @@ final class Streaming {
         for (int i = 0; i < m.length(); i++) {
             JSONObject o = m.optJSONObject(i);
             if (o == null || !title.equalsIgnoreCase(o.optString("name"))) continue;
+            String imdb = o.optString("imdb_id", o.optString("id", ""));
+            String tmdb = tmdbSeriesBackdrop(c, imdb);
+            if (!TextUtils.isEmpty(tmdb)) return tmdb;
             String bg = o.optString("background", "");
             if (!TextUtils.isEmpty(bg)) return bg;
         }
         return "";
+    }
+
+    /** The show's TMDB backdrop at full size, looked up by IMDb id; null if there's none or no answer. */
+    private static String tmdbSeriesBackdrop(Context c, String imdb) {
+        String k = tmdbKey(c);
+        if (TextUtils.isEmpty(k) || imdb == null || !imdb.startsWith("tt")) return null;
+        try {
+            JSONObject r = new JSONObject(Http.get("https://api.themoviedb.org/3/find/" + imdb
+                    + "?api_key=" + k + "&external_source=imdb_id"));
+            JSONArray tv = r.optJSONArray("tv_results");
+            JSONObject o = tv == null ? null : tv.optJSONObject(0);
+            String bd = o == null ? null : o.optString("backdrop_path", null);
+            return bd == null || "null".equals(bd) || bd.isEmpty() ? null : "https://image.tmdb.org/t/p/original" + bd;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     static String tmdbKey(Context c) {

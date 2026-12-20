@@ -156,11 +156,12 @@ final class Nuvio {
         all.addAll(r.picks);
         for (Item it : all) {
             if (TextUtils.isEmpty(it.episode) || TextUtils.isEmpty(it.title) || !TextUtils.isEmpty(it.wall)) continue;
-            String k = "swp_" + it.title.toLowerCase(Locale.ROOT);
+            // swp2_: from Dec 20 the full-size TMDB backdrop, so the older Cinemeta-only answers are looked up again
+            String k = "swp2_" + it.title.toLowerCase(Locale.ROOT);
             String v = p.getString(k, null);
             if (v == null && network) {
                 try {
-                    v = Streaming.seriesWallpaper(it.title);
+                    v = Streaming.seriesWallpaper(c, it.title);
                     p.edit().putString(k, TextUtils.isEmpty(v) ? "-" : v).apply();
                 } catch (Throwable t) {
                     v = null; // offline: try again next time
