@@ -67,9 +67,42 @@ public class GuideActivity extends Activity {
     }
     /** Your Live TV addon link (set during setup); empty until then. */
     static final String DEFAULT_SRC = "";
-    // Channel and guide data, rebuilt every few hours by jyotiprakash101/nuvio-livetv. (Our fork's copy stopped
-    // updating on Dec 13 when GitHub turned off Actions there, so read the original directly.)
+    // Channel and guide data, rebuilt every few hours by jyotiprakash101/nuvio-livetv (RAW). Our fork builds the
+    // same data (RAW_BACKUP); it is used when the original can't be reached, or when its what's-on-now list is
+    // more than STALE_SEC old and the fork's is newer (the guide froze for days once when one of them stopped).
     static final String RAW = "https://raw.githubusercontent.com/jyotiprakash101/nuvio-livetv/data/";
+    static final String RAW_BACKUP = "https://raw.githubusercontent.com/antgash/nuvio-livetv/data/";
+    static final long STALE_SEC = 12 * 3600;
+    private static final java.util.regex.Pattern AT = java.util.regex.Pattern.compile("^\\s*\\{\\s*\"at\"\\s*:\\s*(\\d+)");
+
+    /** A data file from the original repo, or from our fork when the original fails. */
+    static String data(String path) throws Exception {
+        try {
+            return Http.get(RAW + path);
+        } catch (Exception e) {
+            Log.w(TAG, "data: original failed for " + path + ", trying backup", e);
+            return Http.get(RAW_BACKUP + path);
+        }
+    }
+
+    /** The what's-on-now file for a country: the original's, unless it's stale or missing and the fork's is newer. */
+    static String nowData(String cc) throws Exception {
+        String path = "now/" + cc + ".json", a = null, b = null;
+        try { a = Http.get(RAW + path); } catch (Exception e) { Log.w(TAG, "now: original failed", e); }
+        long atA = builtAt(a);
+        if (a != null && System.currentTimeMillis() / 1000 - atA < STALE_SEC) return a;
+        try { b = Http.get(RAW_BACKUP + path); } catch (Exception e) { Log.w(TAG, "now: backup failed", e); }
+        if (a == null && b == null) throw new Exception("no guide data for " + cc);
+        if (a == null) return b;
+        return b != null && builtAt(b) > atA ? b : a;
+    }
+
+    /** When a now/ file was built (its "at" field, Unix seconds), or 0 if unknown. */
+    private static long builtAt(String json) {
+        if (json == null) return 0;
+        java.util.regex.Matcher m = AT.matcher(json.length() > 64 ? json.substring(0, 64) : json);
+        return m.find() ? Long.parseLong(m.group(1)) : 0;
+    }
 
     static String src(Context c) { return U.prefs(c).getString(P_SRC, DEFAULT_SRC); }
 
@@ -449,8 +482,8 @@ public class GuideActivity extends Activity {
                 }
             } catch (Exception ignored) {}
             try {
-                final String c2 = Http.get(RAW + "c/" + cc + ".json");
-                final String n2 = Http.get(RAW + "now/" + cc + ".json");
+                final String c2 = data("c/" + cc + ".json");
+                final String n2 = nowData(cc);
                 write(fc, c2); write(fn, n2);
                 U.MAIN.post(() -> { if (token == loadToken) apply(cc, c2, n2); });
             } catch (Exception e) {
@@ -459,7 +492,7 @@ public class GuideActivity extends Activity {
             }
             if (countries.isEmpty()) {
                 try {
-                    JSONObject o = new JSONObject(Http.get(RAW + "countries.json"));
+                    JSONObject o = new JSONObject(data("countries.json"));
                     final Map<String, String[]> m = new LinkedHashMap<>();
                     List<String> keys = new ArrayList<>();
                     for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) keys.add(it.next());
@@ -473,7 +506,7 @@ public class GuideActivity extends Activity {
             }
             if (catNames.isEmpty()) {
                 try {
-                    JSONObject cats = new JSONObject(Http.get(RAW + "categories.json"));
+                    JSONObject cats = new JSONObject(data("categories.json"));
                     final Map<String, String> m = new HashMap<>();
                     for (java.util.Iterator<String> it = cats.keys(); it.hasNext(); ) { String k = it.next(); m.put(k, cats.optString(k)); }
                     U.MAIN.post(() -> { catNames.putAll(m); updateChips(); });
@@ -565,8 +598,8 @@ public class GuideActivity extends Activity {
                         c1 = new String(Files.readAllBytes(fc.toPath()), StandardCharsets.UTF_8);
                         if (fn.exists()) n1 = new String(Files.readAllBytes(fn.toPath()), StandardCharsets.UTF_8);
                     } else {
-                        c1 = Http.get(RAW + "c/" + cc + ".json");
-                        n1 = Http.get(RAW + "now/" + cc + ".json");
+                        c1 = data("c/" + cc + ".json");
+                        n1 = nowData(cc);
                         write(fc, c1); write(fn, n1);
                     }
                 } catch (Exception e) {
@@ -1414,10 +1447,10 @@ public class GuideActivity extends Activity {
     private void loadFullForFocus() {
         final Ch c = grid.sel();
         if (c == null || c.full || !c.guide) return;
-        final String url = RAW + "g/" + c.cc + "/" + enc(c.id) + ".json";
+        final String path = "g/" + c.cc + "/" + enc(c.id) + ".json";
         U.IO.execute(() -> {
             try {
-                final List<Prog> l = parseProgs(new JSONArray(Http.get(url)));
+                final List<Prog> l = parseProgs(new JSONArray(data(path)));
                 U.MAIN.post(() -> { if (!l.isEmpty()) { c.progs = l; } c.full = true; grid.invalidate(); if (grid.sel() == c) updateInfo(); });
             } catch (Exception e) { U.MAIN.post(() -> c.full = true); }
         });
