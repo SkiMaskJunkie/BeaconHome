@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Sharper backdrops", "Dec 20", "The artwork behind Home is now full HD and in full colour", null,
+                    Icon.EYE, "Backdrops are loaded at 1920 pixels wide instead of 1280, in full colour so skies and dark fades stay smooth. Reduced memory mode keeps the lighter 1280 pictures"),
             new Entry("Now playing", "Dec 18", "Music playing in the background shows on Home: its cover, the song and artist, and dots that rise with the music", null,
                     Icon.PLAY, "It sits centred between the beacon menu and the clock. Press OK on it to pause or play, hold OK for previous, next, to open the app, to start the screensaver, or to hide it until the next song",
                     Icon.MOON, "While music plays, the screensaver shows it too: the cover, the dots, the song and the artist (long names scroll), over the cover's colours flowing with the music. A bar shows how far into the song you are. OK brings up previous, pause and next, with the time played and left",

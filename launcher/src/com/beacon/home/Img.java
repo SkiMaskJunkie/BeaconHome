@@ -21,7 +21,8 @@ final class Img {
     interface Cb { void done(Bitmap b); }
 
     private static final String TAG = "BeaconImg";
-    private static final int FULL_KB = (int) Math.min(20 * 1024, Runtime.getRuntime().maxMemory() / 1024 / 8);
+    // 40 MB keeps about four full-quality (1920 px) backdrops ready, plus cards and logos.
+    private static final int FULL_KB = (int) Math.min(40 * 1024, Runtime.getRuntime().maxMemory() / 1024 / 5);
     private static final int LOW_KB = Math.min(8 * 1024, FULL_KB);
     private static final LruCache<String, Bitmap> mem = new LruCache<String, Bitmap>(FULL_KB) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount() / 1024; }
@@ -133,8 +134,9 @@ final class Img {
             while (o.outWidth / (sample * 2) >= reqW) sample *= 2;
             o = new BitmapFactory.Options();
             o.inSampleSize = sample;
-            // Big pictures (backdrops) are opaque: RGB_565 halves memory and upload time; logos keep alpha.
-            o.inPreferredConfig = reqW >= 900 && !uri.endsWith(".png") ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
+            // Reduced-memory backdrops (1280 px) are opaque: RGB_565 halves memory and upload time. Full-quality
+            // backdrops (1920 px) keep full colour so skies and dark fades don't band; logos keep alpha.
+            o.inPreferredConfig = reqW >= 900 && reqW < 1900 && !uri.endsWith(".png") ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
             Bitmap b = BitmapFactory.decodeFile(f.getAbsolutePath(), o);
             // Power-of-two sampling can leave a picture far bigger than needed (a 2000 px poster for a
             // 160 px card); scale it to the exact size so memory matches what's on screen.

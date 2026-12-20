@@ -142,7 +142,7 @@ public class ServiceActivity extends Activity {
         // Start on the service's own backdrop and logo, like Nuvio's folder page (a genre page: the genre's name).
         kicker.setText(genre != null ? L.s(this, R.string.svc_genre, svc.name) : L.s(this, R.string.streaming_on_nuvio));
         titleText.setText(genre != null ? genre.label(this) : svc.name);
-        Img.load(this, svc.hero, HomeActivity.WALL_W, bm -> { if (bm != null && shown < 0) showBack(bm); });
+        Img.load(this, svc.hero, HomeActivity.wallW(this), bm -> { if (bm != null && shown < 0) showBack(bm); });
         if (genre == null && svc.logo != null) Img.loadFit(this, svc.logo, V.dp(300), V.dp(78), bm -> {
             if (bm != null && shown < 0) { titleLogo.setImageBitmap(bm); titleLogo.setVisibility(View.VISIBLE); titleText.setVisibility(View.GONE); }
         });
@@ -443,7 +443,7 @@ public class ServiceActivity extends Activity {
         desc.setText(it.desc == null ? "" : it.desc);
         info.setAlpha(0.35f);
         info.animate().alpha(1f).setDuration(260).setInterpolator(new DecelerateInterpolator()).withLayer().start();
-        Img.load(this, Img.sized(it.art(), "w1280"), HomeActivity.WALL_W, bm -> { if (shown == i && bm != null) showBack(bm); });
+        Img.load(this, Img.sized(it.art(), HomeActivity.wallSize(this)), HomeActivity.wallW(this), bm -> { if (shown == i && bm != null) showBack(bm); });
     }
 
     private void showBack(android.graphics.Bitmap bm) {

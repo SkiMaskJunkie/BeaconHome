@@ -63,8 +63,14 @@ import java.util.Locale;
  */
 public class HomeActivity extends Activity implements SharedPreferences.OnSharedPreferenceChangeListener {
     private static float EDGE = 64;
-    /** Backdrops sit under a dark shade and drift slowly: 1280 px wide looks the same and uses half the memory of 1920. */
-    static final int WALL_W = 1280;
+    /**
+     * Backdrop width: 1920 px in full colour (sharp on 1080p and 4K TVs), or 1280 px in 16-bit colour in Reduced
+     * memory mode (about a quarter of the memory per picture).
+     */
+    static int wallW(Context c) { return U.lowMem(c) ? 1280 : 1920; }
+
+    /** TMDB size asked for a backdrop: TMDB has no 1920 size, so full quality takes the original (decoded to 1920). */
+    static String wallSize(Context c) { return U.lowMem(c) ? "w1280" : "original"; }
 
     private SharedPreferences prefs;
     private FrameLayout root, ui;
@@ -907,7 +913,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         Nuvio.Item pick = null;
         for (Nuvio.Item it : cwItems) if (it.key().equals(key)) { pick = it; break; }
         if (pick == null && !cwItems.isEmpty() && !SAMPLE_PKG.equals(cwItems.get(0).pkg)) pick = cwItems.get(0);
-        String a = pick == null ? null : Img.sized(pick.art(), "w1280");
+        String a = pick == null ? null : Img.sized(pick.art(), wallSize(this));
         return !TextUtils.isEmpty(a) ? a : prefs.getString(P_WALL_ART, null);
     }
 
@@ -917,7 +923,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final String art = fallbackWall();
         if (TextUtils.isEmpty(art)) return;
         final HeroWall w = wall;
-        Img.load(this, art, WALL_W, bm -> {
+        Img.load(this, art, wallW(this), bm -> {
             if (bm == null || wall != w || w.hasImage()) return;
             wallArt = art;
             w.show(bm);
@@ -4725,7 +4731,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             U.MAIN.postDelayed(() -> {
                 if (token != heroToken) return;
                 if (art.equals(wallArt) && !first) return; // same picture already up: don't fade or re-zoom it
-                Img.load(this, art, WALL_W, bm -> {
+                Img.load(this, art, wallW(this), bm -> {
                     if (bm == null) { checkWallSoon(0); return; }   // picture couldn't load (no network yet): never leave the screen bare
                     if (token != heroToken) return;
                     if (art.equals(wallArt) && !first) return;
@@ -5484,7 +5490,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         final boolean art = true;   // title artwork is always on
         String logo = art ? it.logo : null;
         cwHeroKey = it.key();
-        final String wallPic = Img.sized(it.art(), "w1280");
+        final String wallPic = Img.sized(it.art(), wallSize(this));
         rememberWall(it, wallPic);
         setHero(it.key(), label, it.title, logo, "", 0, null, wallPic);
         if (art && TextUtils.isEmpty(logo)) {
@@ -6504,7 +6510,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (!cwItems.isEmpty()) {
             // The fallback backdrop follows the first item too, not the one highlighted before the change.
             Nuvio.Item first = cwItems.get(0);
-            rememberWall(first, Img.sized(first.art(), "w1280"));
+            rememberWall(first, Img.sized(first.art(), wallSize(this)));
         }
         scrollCwToStart();
         View f = getCurrentFocus();
