@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Music in the screensaver: your choice
+
+**Dec 20** · Choose whether the screensaver switches to the song while music plays
+
+- Menu > Screensaver > Screensaver shows > Now playing music. Off: the artwork keeps going while music plays
+- The Now playing button on Home works as before either way
+
 ## Choose what the screensaver shows
 
 **Dec 20** · Pick the sources the screensaver draws its artwork from
