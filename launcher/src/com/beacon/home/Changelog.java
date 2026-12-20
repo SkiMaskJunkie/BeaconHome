@@ -33,9 +33,9 @@ final class Changelog {
 
     static final Entry[] ENTRIES = {
             new Entry("Choose what the screensaver shows", "Dec 20", "Pick the sources the screensaver draws its artwork from", null,
-                    Icon.MOON, "Menu > Screensaver > Screensaver shows: switch Continue watching, Nuvio Home rows, Nuvio Ambient Mode catalogs and Streaming services on or off",
+                    Icon.MOON, "Menu > Screensaver > Screensaver shows: switch Continue watching, Nuvio Ambient Mode catalogs and Streaming services on or off",
                     Icon.NUVIO, "Nuvio Ambient Mode catalogs shows the same titles as Nuvio Beacon's own Ambient Mode: the catalogs you pick in Nuvio's Settings > Ambient Mode. Needs the latest Nuvio Beacon",
-                    Icon.CHECK, "Open Nuvio Home rows or Streaming services to choose which rows or services it uses. Switch everything off and it shows them all, so it's never blank"),
+                    Icon.CHECK, "Open Streaming services to choose which services it uses. Switch everything off and it shows them all, so it's never blank"),
             new Entry("Sharper backdrops", "Dec 20", "The artwork behind Home is now full HD and in full colour", null,
                     Icon.EYE, "Backdrops are loaded at 1920 pixels wide instead of 1280, in full colour so skies and dark fades stay smooth. Reduced memory mode keeps the lighter 1280 pictures",
                     Icon.EYE, "TV shows now use the show's full-size backdrop too, so episodes look as sharp as films"),

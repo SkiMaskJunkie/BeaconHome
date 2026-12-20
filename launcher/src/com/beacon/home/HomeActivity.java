@@ -3547,7 +3547,9 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 () -> t(SsSources.on(this, SsSources.P_CW) ? R.string.on_caps : R.string.off_caps),
                 () -> prefs.edit().putBoolean(SsSources.P_CW, !SsSources.on(this, SsSources.P_CW)).apply()),
                 lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-        into.addView(valueRow(Icon.NUVIO, t(R.string.ss_src_rows),
+        // Nuvio Beacon publishes only its Continue Watching row to the TV's Home screen, which the switch above
+        // covers; this row only shows if a Nuvio build ever publishes other rows.
+        if (!SsSources.rowNames(nuvio).isEmpty()) into.addView(valueRow(Icon.NUVIO, t(R.string.ss_src_rows),
                 () -> SsSources.summary(this, SsSources.P_ROWS, SsSources.P_ROWS_OFF, SsSources.rowNames(nuvio)), () -> {
             List<String> names = SsSources.rowNames(nuvio);
             SsPickDialog.show(this, t(R.string.ss_src_rows), SsSources.P_ROWS, SsSources.P_ROWS_OFF, names, names, this::refreshMenuValues);
