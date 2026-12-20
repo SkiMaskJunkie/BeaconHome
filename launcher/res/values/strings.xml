@@ -125,6 +125,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube for TV with no ads, by yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, unofficial app by Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">Download SmartTube or TizenTube</string>
     <string name="tt_download">TizenTube</string>

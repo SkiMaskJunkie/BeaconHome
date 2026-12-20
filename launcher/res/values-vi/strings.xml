@@ -119,6 +119,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube cho TV không quảng cáo, của yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, ứng dụng không chính thức của Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">Tải SmartTube hoặc TizenTube</string>
     <string name="tt_download">TizenTube</string>

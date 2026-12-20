@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Prism (YouTube Music)", "Dec 20", "Download Prism, a YouTube Music app, from Updates & downloads", null,
+                    Icon.DOWNLOAD, "It sits right under SmartTube Beacon and installs the newest Prism from its GitHub page",
+                    Icon.CHECK, "Once installed, the row checks for a newer Prism and says Update when one is out"),
             new Entry("Music in the screensaver: your choice", "Dec 20", "Choose whether the screensaver switches to the song while music plays", null,
                     Icon.SPEAKER, "Menu > Screensaver > Screensaver shows > Now playing music. Off: the artwork keeps going while music plays",
                     Icon.CHECK, "The Now playing button on Home works as before either way"),

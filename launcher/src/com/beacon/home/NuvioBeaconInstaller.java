@@ -55,6 +55,13 @@ final class NuvioBeaconInstaller {
     static final Target SMARTTUBE = new Target("antgash/SmartTube-Beacon", "org.smarttube.beacon", "SmartTube", "smarttube.apk");
 
     /**
+     * Prism (Yigder/Prism): an unofficial YouTube Music app with a TV mode, someone else's repo and signing key. Its
+     * releases carry Prism.apk (plus a Windows installer, and a "models-v1" data pre-release with no APK); tags are
+     * v{version}, matching its versionName. App id com.prism.music.
+     */
+    static final Target PRISM = new Target("Yigder/Prism", "com.prism.music", "Prism", "prism.apk", "Prism.apk");
+
+    /**
      * TizenTube (reisxd/TizenTubeCobalt): YouTube for TV built on Cobalt. Its releases hold only cobalt-arm.apk and
      * cobalt-arm64.apk. beacon takes the 32-bit one, which installs on nearly every Android TV device, and the 64-bit
      * one on devices that run only 64-bit ARM apps. On x86 (an emulator) neither installs: the asset is null and the

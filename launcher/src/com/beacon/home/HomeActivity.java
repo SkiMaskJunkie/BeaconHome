@@ -3097,6 +3097,81 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
+    private TextView prSub, prTitle, prMark;
+    private String prState;
+    private boolean prBusy, prChecking;
+    /** The newest Prism release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
+    private NuvioBeaconInstaller.Release prLatest;
+    private long prCheckedAt;
+
+    private void setPrState(String t) {
+        prState = t;
+        if (prSub != null) prSub.setText(t);
+    }
+
+    private boolean prUpdateReady() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.PRISM);
+        return have != null && prLatest != null && NuvioBeaconInstaller.newer(NuvioBeaconInstaller.tagVersion(NuvioBeaconInstaller.PRISM, prLatest.tag), have);
+    }
+
+    /** Title, subtitle and the right-hand mark for the Prism row: Download, Update (with versions) or up to date. */
+    private void refreshPrismRow() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.PRISM);
+        boolean update = prUpdateReady();
+        if (prTitle != null) prTitle.setText(t(update ? R.string.pr_title : R.string.pr_title));
+        if (prMark != null) prMark.setText(have == null ? "" : t(update ? R.string.mark_update : R.string.mark_installed));
+        if (prBusy) return;
+        if (have == null) setPrState(t(R.string.pr_sub));
+        else if (update) setPrState(t(R.string.lt_update_avail, NuvioBeaconInstaller.tagVersion(NuvioBeaconInstaller.PRISM, prLatest.tag).replaceFirst("^v", ""), have));
+        else if (prChecking) setPrState(t(R.string.ver_checking, have));
+        else if (prLatest != null) setPrState(t(R.string.ver_uptodate, have));
+        else setPrState(t(R.string.ver_select, have));
+    }
+
+    /** Looks up the newest Prism release in the background when Prism is installed and the last look is stale. */
+    private void checkPrismUpdate(boolean force) {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.PRISM;
+        if (prBusy || prChecking || NuvioBeaconInstaller.installed(this, t) == null) return;
+        if (!force && prLatest != null && System.currentTimeMillis() - prCheckedAt < 10 * 60 * 1000) return;
+        prChecking = true;
+        refreshPrismRow();
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            prChecking = false;
+            if (ok && r != null) { prLatest = r; prCheckedAt = System.currentTimeMillis(); }
+            refreshPrismRow();
+            if (!ok && force && !prBusy) setPrState(t(R.string.github_retry));
+        });
+    }
+
+    /** Not installed: downloads and installs it. Installed: installs the newer release if there is one, else checks again. */
+    private void downloadPrism() {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.PRISM;
+        if (prBusy || prChecking) return;
+        String have = NuvioBeaconInstaller.installed(this, t);
+        if (have != null && !prUpdateReady()) { checkPrismUpdate(true); return; }
+        prBusy = true;
+        if (have != null) { installPrism(t, prLatest); return; }
+        setPrState(t(R.string.checking_github));
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            if (!ok || r == null) {
+                prBusy = false;
+                setPrState(t(!ok ? R.string.github_retry : R.string.no_build));
+                return;
+            }
+            prLatest = r;
+            prCheckedAt = System.currentTimeMillis();
+            installPrism(t, r);
+        });
+    }
+
+    private void installPrism(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
+        setPrState(t(R.string.downloading, 0));
+        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setPrState(t(R.string.downloading, pct)), msg -> {
+            prBusy = false;
+            setPrState(msg);
+        });
+    }
+
     private TextView ttSub, ttTitle, ttMark;
     private String ttState;
     private boolean ttBusy, ttChecking;
@@ -3279,6 +3354,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (updateSub != null) updateSub.setText(t(R.string.update_tap));
         ltLatest = null;
         stLatest = null;
+        prLatest = null;
         prefs.edit().remove(Updater.P_PEND_CODE).remove(Updater.P_PEND_PUB).apply();
         if (aboutSub != null) aboutSub.setText(aboutSub());
         showAboutToast(t(on ? R.string.test_builds_on : R.string.test_builds_off), Toast.LENGTH_LONG);
@@ -3573,7 +3649,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
     }
 
-    /** SmartTube and TizenTube downloads, shown inside the Youtube no-ads section of Updates & downloads. */
+    /** SmartTube Beacon and Prism (YouTube Music) downloads, shown inside the Youtube no-ads section of Updates & downloads. */
     private void addYoutubeRows(LinearLayout into) {
         LinearLayout st = menuButton(Icon.DOWNLOAD, t(R.string.st_download), stBusy ? stState : t(R.string.st_sub), this::downloadSmartTube);
         stTitle = (TextView) ((LinearLayout) st.getChildAt(1)).getChildAt(0);
@@ -3583,7 +3659,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         refreshSmartTubeRow();
         menuRefreshers.add(this::refreshSmartTubeRow);
         // TizenTube is no longer offered here (Anthony, Dec 17); SmartTube Beacon is the YouTube app
-        into.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+        into.addView(st, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        // Prism (Yigder/Prism), YouTube Music, right under SmartTube Beacon (Anthony, Dec 20)
+        LinearLayout pr = menuButton(Icon.DOWNLOAD, t(R.string.pr_title), prBusy ? prState : t(R.string.pr_sub), this::downloadPrism);
+        prTitle = (TextView) ((LinearLayout) pr.getChildAt(1)).getChildAt(0);
+        prSub = (TextView) ((LinearLayout) pr.getChildAt(1)).getChildAt(1);
+        prMark = V.text(this, "", 10, 800, V.TEXT);
+        trail(pr, prMark, U.WRAP, U.WRAP);
+        refreshPrismRow();
+        menuRefreshers.add(this::refreshPrismRow);
+        into.addView(pr, lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
     }
 
     /** Weather settings, shown inside the Weather section of Features. */
@@ -3712,6 +3797,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
             checkLiveTvUpdate(false);
             checkSmartTubeUpdate(false);
+            checkPrismUpdate(false);
             View news = hubRow(Icon.INFO, t(R.string.whats_new), Changelog.ENTRIES.length > 0 ? Changelog.ENTRIES[0].title + " · " + Changelog.ENTRIES[0].date : null,
                     () -> openMenuPage("news"));
             menuKeyed.put("news", news);

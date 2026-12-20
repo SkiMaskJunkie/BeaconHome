@@ -119,6 +119,8 @@
     <string name="st_download">SmartTube Beacon</string>
     <string name="st_update">SmartTube Beacon</string>
     <string name="st_sub">YouTube untuk TV tanpa iklan, oleh yuliskov</string>
+    <string name="pr_title">Prism (YouTube Music)</string>
+    <string name="pr_sub">YouTube Music, aplikasi tidak resmi dari Yigder</string>
     <string name="yt_title">Youtube no-ads</string>
     <string name="yt_sub">Unduh SmartTube atau TizenTube</string>
     <string name="tt_download">TizenTube</string>
