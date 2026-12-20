@@ -281,6 +281,14 @@
     <string name="test_builds">Testversionen an</string>
     <string name="test_builds_on">Testversionen an · beacon bietet jetzt auch Versionen an, die noch nicht für alle veröffentlicht sind</string>
     <string name="test_builds_off">Testversionen aus · wieder die Updates, die alle bekommen</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">Noch %1$d Klick bis zu den Testversionen</item>
+        <item quantity="other">Noch %1$d Klicks bis zu den Testversionen</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">Noch %1$d Klick, um die Testversionen zu verlassen</item>
+        <item quantity="other">Noch %1$d Klicks, um die Testversionen zu verlassen</item>
+    </plurals>
     <string name="volume">Lautstärke</string>
     <string name="watch_full">▶  Im Vollbild ansehen</string>
     <string name="which_nuvio">Welche Nuvio-App?</string>

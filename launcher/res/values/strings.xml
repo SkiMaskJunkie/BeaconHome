@@ -289,6 +289,14 @@
     <string name="test_builds">Test builds on</string>
     <string name="test_builds_on">Test builds on · beacon now also offers builds that haven\'t been released to everyone yet</string>
     <string name="test_builds_off">Test builds off · back to the updates everyone gets</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">You\'re %1$d press away from test builds</item>
+        <item quantity="other">You\'re %1$d presses away from test builds</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">You\'re %1$d press away from leaving test builds</item>
+        <item quantity="other">You\'re %1$d presses away from leaving test builds</item>
+    </plurals>
     <string name="volume">Volume</string>
     <string name="watch_full">▶  Watch full screen</string>
     <string name="which_nuvio">Which Nuvio app?</string>

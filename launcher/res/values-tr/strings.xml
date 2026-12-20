@@ -281,6 +281,14 @@
     <string name="test_builds">Test sürümleri açık</string>
     <string name="test_builds_on">Test sürümleri açık · beacon artık herkese henüz yayınlanmamış sürümleri de sunuyor</string>
     <string name="test_builds_off">Test sürümleri kapalı · herkesin aldığı güncellemelere dönüldü</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">Test sürümlerine %1$d basış kaldı</item>
+        <item quantity="other">Test sürümlerine %1$d basış kaldı</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">Test sürümlerinden çıkmaya %1$d basış kaldı</item>
+        <item quantity="other">Test sürümlerinden çıkmaya %1$d basış kaldı</item>
+    </plurals>
     <string name="volume">Ses düzeyi</string>
     <string name="watch_full">▶  Tam ekran izle</string>
     <string name="which_nuvio">Hangi Nuvio uygulaması?</string>

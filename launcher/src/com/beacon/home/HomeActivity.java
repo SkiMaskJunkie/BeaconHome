@@ -3248,13 +3248,22 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     /**
      * Hidden: OK pressed 7 times in a row on About switches test builds on or off (like Android's developer options).
+     * The last 4 presses show a countdown pop-up ("You're 3 presses away from test builds" / "...from leaving test builds").
      * With them on, beacon offers builds that haven't been released to everyone yet (see {@link Updater#P_TEST}).
      */
     private void aboutPressed() {
         long now = System.currentTimeMillis();
         aboutPresses = now - aboutPressedAt < 1500 ? aboutPresses + 1 : 1;
         aboutPressedAt = now;
-        if (aboutPresses < 7) return;
+        if (aboutPresses < 7) {
+            // countdown like Android's developer options, only for the last 4 presses
+            int left = 7 - aboutPresses;
+            if (left <= 4) {
+                int id = Updater.testBuilds(this) ? R.plurals.test_builds_leave_in : R.plurals.test_builds_join_in;
+                showAboutToast(L.p(this, id, left), Toast.LENGTH_SHORT);
+            }
+            return;
+        }
         aboutPresses = 0;
         boolean on = !Updater.testBuilds(this);
         prefs.edit().putBoolean(Updater.P_TEST, on).apply();
@@ -3266,7 +3275,16 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         stLatest = null;
         prefs.edit().remove(Updater.P_PEND_CODE).remove(Updater.P_PEND_PUB).apply();
         if (aboutSub != null) aboutSub.setText(aboutSub());
-        Toast.makeText(this, t(on ? R.string.test_builds_on : R.string.test_builds_off), Toast.LENGTH_LONG).show();
+        showAboutToast(t(on ? R.string.test_builds_on : R.string.test_builds_off), Toast.LENGTH_LONG);
+    }
+
+    private Toast aboutToast;
+
+    /** Replaces the last countdown pop-up straight away instead of queueing behind it. */
+    private void showAboutToast(String msg, int length) {
+        if (aboutToast != null) aboutToast.cancel();
+        aboutToast = Toast.makeText(this, msg, length);
+        aboutToast.show();
     }
 
     private void checkOrInstallUpdate() {

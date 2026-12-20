@@ -281,6 +281,14 @@
     <string name="test_builds">Versioni di prova attive</string>
     <string name="test_builds_on">Versioni di prova attive · beacon ora offre anche versioni non ancora rilasciate a tutti</string>
     <string name="test_builds_off">Versioni di prova disattivate · di nuovo gli aggiornamenti per tutti</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="one">Ancora %1$d pressione per le versioni di prova</item>
+        <item quantity="other">Ancora %1$d pressioni per le versioni di prova</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="one">Ancora %1$d pressione per uscire dalle versioni di prova</item>
+        <item quantity="other">Ancora %1$d pressioni per uscire dalle versioni di prova</item>
+    </plurals>
     <string name="volume">Volume</string>
     <string name="watch_full">▶  Guarda a schermo intero</string>
     <string name="which_nuvio">Quale app Nuvio?</string>

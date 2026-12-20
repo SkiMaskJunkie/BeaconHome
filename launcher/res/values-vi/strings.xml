@@ -281,6 +281,12 @@
     <string name="test_builds">Bản thử nghiệm đang bật</string>
     <string name="test_builds_on">Bản thử nghiệm đang bật · beacon giờ cũng cung cấp các bản chưa phát hành cho mọi người</string>
     <string name="test_builds_off">Bản thử nghiệm đã tắt · quay lại các bản cập nhật cho mọi người</string>
+    <plurals name="test_builds_join_in">
+        <item quantity="other">Còn %1$d lần nhấn nữa để vào bản thử nghiệm</item>
+    </plurals>
+    <plurals name="test_builds_leave_in">
+        <item quantity="other">Còn %1$d lần nhấn nữa để rời bản thử nghiệm</item>
+    </plurals>
     <string name="volume">Âm lượng</string>
     <string name="watch_full">▶  Xem toàn màn hình</string>
     <string name="which_nuvio">Ứng dụng Nuvio nào?</string>
