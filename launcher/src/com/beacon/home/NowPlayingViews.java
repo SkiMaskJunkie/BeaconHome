@@ -342,37 +342,104 @@ final class NowPlayingViews {
         }
     }
 
-    /** A round button of the screensaver's music controls: previous, play/pause or next. Focused: white. */
-    static final class Btn extends View {
+    /**
+     * The screensaver's music controls: previous, play/pause and next in one frosted glass capsule.
+     * The selected button is a white pill that slides from button to button: its front edge leaves first
+     * and its back edge follows a beat later, so it stretches a little on the way. Glyphs under it turn dark.
+     */
+    static final class Capsule extends View {
         static final int PREV = 0, PLAY = 1, NEXT = 2;
-        private final int kind;
-        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), glyph = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path tri = new Path();
-        private boolean playing, on;
+        static final int W_DP = 202, H_DP = 72;
+        private static final float PAD = 7, SLOT = 58, GAP = 7, SLIDE_MS = 320, LAG = 0.28f;
+        private final Paint glass = new Paint(Paint.ANTI_ALIAS_FLAG), edge = new Paint(Paint.ANTI_ALIAS_FLAG),
+                sel = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG),
+                glyph = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final android.graphics.RectF r = new android.graphics.RectF();
+        private final android.graphics.RectF ring2 = new android.graphics.RectF();
+        private final Path tri = new Path(), clip = new Path();
+        private final android.view.animation.Interpolator ease = new android.view.animation.PathInterpolator(.3f, .7f, .2f, 1f);
+        private android.animation.ValueAnimator slide;
+        private int focus = PLAY, from = PLAY;
+        private float progress = 1f, press = 1f;
+        private boolean playing;
 
-        Btn(Context c, int kind) { super(c); this.kind = kind; }
+        Capsule(Context c) {
+            super(c);
+            glass.setColor(0x24FFFFFF);
+            edge.setColor(0x38FFFFFF);
+            edge.setStyle(Paint.Style.STROKE);
+            edge.setStrokeWidth(V.dpf(0.75f));
+            sel.setColor(0xFFFFFFFF);
+            ring.setColor(0x8C7FD6F5);
+            ring.setStyle(Paint.Style.STROKE);
+            ring.setStrokeWidth(V.dpf(2));
+        }
+
+        int focus() { return focus; }
 
         void setPlaying(boolean p) { if (p != playing) { playing = p; invalidate(); } }
 
-        void setOn(boolean o) {
-            on = o;
-            animate().scaleX(o ? 1.12f : 1f).scaleY(o ? 1.12f : 1f).setDuration(140).start();
-            invalidate();
+        /** Selects a button; slides there unless {@code animate} is false (or animations are off). */
+        void setFocus(int to, boolean animate) {
+            to = Math.max(PREV, Math.min(NEXT, to));
+            if (to == focus) return;
+            if (slide != null) slide.cancel();
+            from = focus;
+            focus = to;
+            if (!animate || noAnimations(getContext())) { from = to; progress = 1f; invalidate(); return; }
+            progress = 0f;
+            slide = android.animation.ValueAnimator.ofFloat(0f, 1f);
+            slide.setDuration((long) (SLIDE_MS / (1 - LAG)));
+            slide.setInterpolator(new android.view.animation.LinearInterpolator());
+            slide.addUpdateListener(a -> { progress = (float) a.getAnimatedValue(); invalidate(); });
+            slide.start();
         }
 
+        /** A quick squeeze of the selected pill when OK is pressed. */
+        void press() {
+            if (noAnimations(getContext())) return;
+            android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0.92f, 1f);
+            a.setDuration(180);
+            a.addUpdateListener(v -> { press = (float) v.getAnimatedValue(); invalidate(); });
+            a.start();
+        }
+
+        @Override protected void onMeasure(int wSpec, int hSpec) { setMeasuredDimension(V.dp(W_DP), V.dp(H_DP)); }
+
+        private float slotLeft(int i) { return V.dpf(PAD + i * (SLOT + GAP)); }
+
+        private float eased(float x) { return ease.getInterpolation(Math.max(0f, Math.min(1f, x))); }
+
         @Override protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight(), cx = w / 2f, cy = h / 2f, r = Math.min(w, h) / 2f;
-            fill.setColor(on ? 0xFFFFFFFF : 0x66000000);
-            c.drawCircle(cx, cy, r, fill);
-            if (!on) {
-                fill.setColor(0x33FFFFFF);
-                fill.setStyle(Paint.Style.STROKE);
-                fill.setStrokeWidth(V.dpf(1.5f));
-                c.drawCircle(cx, cy, r - V.dpf(0.75f), fill);
-                fill.setStyle(Paint.Style.FILL);
-            }
-            glyph.setColor(on ? 0xFF15171F : 0xFFFFFFFF);
-            float s = r * 0.34f;
+            float w = getWidth(), h = getHeight(), z = V.dpf(SLOT), top = (h - z) / 2f;
+            r.set(0, 0, w, h);
+            c.drawRoundRect(r, h / 2f, h / 2f, glass);
+            r.inset(V.dpf(0.4f), V.dpf(0.4f));
+            c.drawRoundRect(r, h / 2f, h / 2f, edge);
+            for (int i = 0; i < 3; i++) drawGlyph(c, i, slotLeft(i) + z / 2f, h / 2f, 0xFFFFFFFF);
+
+            // the pill: leading edge runs ahead, trailing edge follows LAG later
+            float a = slotLeft(from), b = slotLeft(focus);
+            float lead = a + (b - a) * eased(progress / (1 - LAG)), trail = a + (b - a) * eased((progress - LAG) / (1 - LAG));
+            float left = Math.min(lead, trail), right = Math.max(lead, trail) + z;
+            float cx = (left + right) / 2f, cy = h / 2f, hw = (right - left) / 2f * press, hh = z / 2f * press;
+            r.set(cx - hw, cy - hh, cx + hw, cy + hh);
+            c.drawRoundRect(r, hh, hh, sel);
+            android.graphics.RectF ringR = ring2;
+            ringR.set(r);
+            ringR.inset(-V.dpf(1), -V.dpf(1));
+            c.drawRoundRect(ringR, hh + V.dpf(1), hh + V.dpf(1), ring);
+            clip.reset();
+            clip.addRoundRect(r, hh, hh, Path.Direction.CW);
+            c.save();
+            c.clipPath(clip);
+            for (int i = 0; i < 3; i++) drawGlyph(c, i, slotLeft(i) + z / 2f, cy, 0xFF15171F);
+            c.restore();
+        }
+
+        private void drawGlyph(Canvas c, int kind, float cx, float cy, int colour) {
+            glyph.setColor(colour);
+            float s = V.dpf(8.5f);
             if (kind == PLAY && playing) { // pause: two rounded bars
                 float bw = s * 0.42f, gap = s * 0.4f, rr = bw * 0.35f;
                 c.drawRoundRect(cx - gap / 2f - bw, cy - s, cx - gap / 2f, cy + s, rr, rr, glyph);

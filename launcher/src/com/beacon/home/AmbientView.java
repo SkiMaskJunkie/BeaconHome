@@ -42,9 +42,7 @@ final class AmbientView extends FrameLayout {
     private NowPlayingViews.Dots musicDots;
     private NowPlayingViews.Progress musicProgress;
     private TextView musicApp, musicTop, musicSub;
-    private LinearLayout controls;
-    private final NowPlayingViews.Btn[] btns = new NowPlayingViews.Btn[3];
-    private int btnFocus = NowPlayingViews.Btn.PLAY;
+    private NowPlayingViews.Capsule controls;
     private final Runnable hideControls = () -> showControls(false);
 
     private void buildMusic(Context c) {
@@ -98,24 +96,17 @@ final class AmbientView extends FrameLayout {
         rl.bottomMargin = V.dp(72);
         music.addView(row, rl);
 
-        // OK brings up previous / play-pause / next in the middle, play-pause selected; they hide after 6 s
-        controls = new LinearLayout(c);
-        controls.setOrientation(LinearLayout.HORIZONTAL);
-        controls.setGravity(Gravity.CENTER_VERTICAL);
+        // OK brings up previous / play-pause / next in a glass capsule above the song, play-pause selected; hides after 6 s
+        controls = new NowPlayingViews.Capsule(c);
         controls.setVisibility(View.GONE);
-        // room for the selected button to grow (x1.12): the fade-in draws into a layer the size of this row,
-        // which cut off its top and bottom until the fade ended
-        controls.setPadding(V.dp(12), V.dp(12), V.dp(12), V.dp(12));
-        controls.setClipChildren(false);
-        controls.setClipToPadding(false);
-        for (int i = 0; i < 3; i++) {
-            btns[i] = new NowPlayingViews.Btn(c, i);
-            int size = V.dp(i == NowPlayingViews.Btn.PLAY ? 92 : 68);
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(size, size);
-            bp.leftMargin = bp.rightMargin = V.dp(18);
-            controls.addView(btns[i], bp);
-        }
-        music.addView(controls, new LayoutParams(U.WRAP, U.WRAP, Gravity.CENTER));
+        LayoutParams cl = new LayoutParams(U.WRAP, U.WRAP, Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        music.addView(controls, cl);
+        // centre it about a third of the way down, clear of the dots
+        music.addOnLayoutChangeListener((v, l, t, r, b2, ol, ot, or, ob) -> {
+            int top = Math.round((b2 - t) * 0.352f) - V.dp(NowPlayingViews.Capsule.H_DP) / 2;
+            LayoutParams p = (LayoutParams) controls.getLayoutParams();
+            if (p.topMargin != top) { p.topMargin = top; controls.setLayoutParams(p); }
+        });
         addView(music, new LayoutParams(U.MATCH, U.MATCH));
     }
 
@@ -147,8 +138,7 @@ final class AmbientView extends FrameLayout {
         if (on) {
             U.MAIN.postDelayed(hideControls, 6000);
             if (controlsShowing()) return;
-            btnFocus = NowPlayingViews.Btn.PLAY;
-            for (int i = 0; i < 3; i++) btns[i].setOn(i == btnFocus);
+            controls.setFocus(NowPlayingViews.Capsule.PLAY, false);
             controls.setVisibility(View.VISIBLE);
             musicProgress.setDetail(true);
             controls.setAlpha(0f);
@@ -174,12 +164,12 @@ final class AmbientView extends FrameLayout {
         if (!open) { if (e.getRepeatCount() == 0) showControls(true); return true; }
         showControls(true); // any key keeps them up a while longer
         if (k == android.view.KeyEvent.KEYCODE_DPAD_LEFT || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) {
-            int to = Math.max(0, Math.min(2, btnFocus + (k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1)));
-            if (to != btnFocus) { btns[btnFocus].setOn(false); btnFocus = to; btns[to].setOn(true); }
+            controls.setFocus(controls.focus() + (k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1), true);
         } else if (select) {
             if (e.getRepeatCount() > 0 || np == null) return true;
-            if (btnFocus == NowPlayingViews.Btn.PREV) np.previous();
-            else if (btnFocus == NowPlayingViews.Btn.NEXT) np.next();
+            controls.press();
+            if (controls.focus() == NowPlayingViews.Capsule.PREV) np.previous();
+            else if (controls.focus() == NowPlayingViews.Capsule.NEXT) np.next();
             else np.toggle();
         } else if (k == android.view.KeyEvent.KEYCODE_BACK || k == android.view.KeyEvent.KEYCODE_DPAD_UP
                 || k == android.view.KeyEvent.KEYCODE_DPAD_DOWN || k == android.view.KeyEvent.KEYCODE_ESCAPE) {
@@ -197,7 +187,7 @@ final class AmbientView extends FrameLayout {
             // the song big on top, the artist under it, like music apps do
             setScrolling(musicTop, t.title);
             setScrolling(musicSub, t.artist != null ? t.artist : "");
-            btns[NowPlayingViews.Btn.PLAY].setPlaying(t.playing);
+            controls.setPlaying(t.playing);
             musicProgress.bind(np, t);
         } else showControls(false);
         musicBg.bind(np, t);

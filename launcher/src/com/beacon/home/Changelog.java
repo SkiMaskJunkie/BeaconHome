@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Glass music controls", "Dec 20", "The screensaver's music buttons now sit in one glass capsule", null,
+                    Icon.SPEAKER, "Previous, Pause and Next share a frosted capsule above the song, clear of the dots",
+                    Icon.CHECK, "The white selector slides from button to button as you press Left and Right"),
             new Entry("Prism (YouTube Music)", "Dec 20", "Download Prism, a YouTube Music app, from Updates & downloads", null,
                     Icon.DOWNLOAD, "It sits right under SmartTube Beacon and installs the newest Prism from its GitHub page",
                     Icon.CHECK, "Once installed, the row checks for a newer Prism and says Update when one is out"),
