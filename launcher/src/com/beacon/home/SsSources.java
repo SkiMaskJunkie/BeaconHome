@@ -41,11 +41,34 @@ final class SsSources {
     /** Every source switched off: treated as all on (the screensaver needs something). */
     private static boolean allOff(Context c) { return !on(c, P_CW) && !on(c, P_ROWS) && !on(c, P_SVC) && !on(c, P_AMB); }
 
-    /** Names of Nuvio's Home rows that the screensaver can draw from, in Nuvio's order. */
+    /** Nuvio's own "Continue Watching" Home row name, in the languages Nuvio Beacon names it in. */
+    private static final Set<String> CW_NAMES = new HashSet<>(Arrays.asList(
+            "continue watching", "continuar assistindo", "continuar a ver", "continuar viendo", "seguir viendo",
+            "continuer à regarder", "kontynuuj oglądanie", "lanjutkan menonton", "tiếp tục xem", "izlemeye devam et",
+            "продолжить просмотр", "weiterschauen", "weiter ansehen", "continua a guardare", "देखना जारी रखें"));
+
+    /**
+     * Nuvio's Continue Watching row, which the Continue watching switch already covers: known by its name, or by
+     * most of its titles being on Continue watching.
+     */
+    static boolean isCwRow(Nuvio.Result r, String channel) {
+        if (channel == null) return false;
+        if (CW_NAMES.contains(channel.trim().toLowerCase(java.util.Locale.ROOT))) return true;
+        Set<String> cw = new HashSet<>();
+        for (Nuvio.Item it : r.continueWatching) cw.add(String.valueOf(it.title));
+        if (cw.isEmpty()) return false;
+        int n = 0, hit = 0;
+        for (Nuvio.Item it : r.picks) if (channel.equals(it.channel)) { n++; if (cw.contains(String.valueOf(it.title))) hit++; }
+        return n > 0 && hit * 2 >= n;
+    }
+
+    /** Names of Nuvio's Home rows that the screensaver can draw from, in Nuvio's order (not its Continue Watching). */
     static List<String> rowNames(Nuvio.Result r) {
         Set<String> s = new LinkedHashSet<>();
         if (r != null) for (Nuvio.Item it : r.picks) if (!TextUtils.isEmpty(it.channel)) s.add(it.channel);
-        return new ArrayList<>(s);
+        List<String> out = new ArrayList<>();
+        for (String n : s) if (!isCwRow(r, n)) out.add(n);
+        return out;
     }
 
     /** Streaming services the screensaver can draw from (those on the streaming row we can list titles for). */
@@ -63,13 +86,21 @@ final class SsSources {
     static List<Nuvio.Item> own(Context c, Nuvio.Result r, List<Nuvio.Item> cw) {
         boolean all = allOff(c);
         List<Nuvio.Item> out = new ArrayList<>();
-        if (all || on(c, P_CW)) {
+        boolean cwOn = all || on(c, P_CW);
+        if (cwOn) {
             if (cw != null) out.addAll(cw);
             if (r != null) out.addAll(r.continueWatching);
         }
-        if (r != null && (all || on(c, P_ROWS))) {
+        if (r != null) {
+            // Nuvio's Continue Watching row follows the Continue watching switch, not the rows list
+            Set<String> cwRows = new HashSet<>();
+            for (Nuvio.Item it : r.picks) if (it.channel != null && !cwRows.contains(it.channel) && isCwRow(r, it.channel)) cwRows.add(it.channel);
+            boolean rowsOn = all || on(c, P_ROWS);
             Set<String> hide = all ? new HashSet<>() : off(c, P_ROWS_OFF);
-            for (Nuvio.Item it : r.picks) if (it.channel == null || !hide.contains(it.channel)) out.add(it);
+            for (Nuvio.Item it : r.picks) {
+                boolean cwRow = it.channel != null && cwRows.contains(it.channel);
+                if (cwRow ? cwOn : rowsOn && (it.channel == null || !hide.contains(it.channel))) out.add(it);
+            }
         }
         if (!hasArt(out) && !all && !on(c, P_SVC) && !on(c, P_AMB) && r != null) {
             out.addAll(r.continueWatching);
