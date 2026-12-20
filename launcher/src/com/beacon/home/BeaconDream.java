@@ -5,7 +5,6 @@ import android.service.dreams.DreamService;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /** beacon's system screensaver: the same ambient screen as Home's idle mode (see AmbientView). */
@@ -47,10 +46,9 @@ public class BeaconDream extends DreamService {
             try {
                 final Nuvio.Result r = Nuvio.load(app);
                 Nuvio.applyWallpapers(app, r, true);
-                final List<Nuvio.Item> pool = new ArrayList<>(r.continueWatching);
-                pool.addAll(r.picks);
+                final List<Nuvio.Item> pool = SsSources.own(app, r, null);
                 U.MAIN.post(() -> { if (view != null) view.setItems(pool); });
-                final List<Nuvio.Item> more = Streaming.ambientExtras(app, pool);
+                final List<Nuvio.Item> more = SsSources.extras(app, pool);
                 U.MAIN.post(() -> { if (view != null) view.addItems(more); });
             } catch (Throwable ignored) {}
         });

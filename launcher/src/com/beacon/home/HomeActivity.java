@@ -3527,6 +3527,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         into.addView(chipRow(sNames, selS, i -> prefs.edit().putInt(U.P_HERO_SECS, secs[i]).apply()),
                 lp(U.MATCH, V.dp(30), 0, 0, 0, 14));
 
+        addScreensaverSourceRows(into);
+
         if (NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.HOME_BUTTON) != null && pkgEnabled("com.google.android.apps.tv.dreamx")) {
             // Google TV: the Home button helper opens beacon's screensaver in place of Ambient mode
             into.addView(valueRow(Icon.MOON, t(R.string.ss_gtv), () -> t(ambientActivityOn() ? R.string.ss_on : R.string.off), () -> {
@@ -3536,6 +3538,33 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
         }
         into.addView(menuButton(Icon.MOON, t(R.string.ss_system), t(R.string.ss_system_sub), this::openDreamSettings), lp(U.MATCH, V.dp(48), 0, 0, 0, 0));
+    }
+
+    /** Screensaver > Shows: Continue watching on/off, and which Nuvio rows and streaming services (SsSources). */
+    private void addScreensaverSourceRows(LinearLayout into) {
+        into.addView(menuLabel(t(R.string.ss_src_shows)));
+        into.addView(valueRow(Icon.BEACON, t(R.string.ss_src_cw),
+                () -> t(SsSources.on(this, SsSources.P_CW) ? R.string.on_caps : R.string.off_caps),
+                () -> prefs.edit().putBoolean(SsSources.P_CW, !SsSources.on(this, SsSources.P_CW)).apply()),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(valueRow(Icon.NUVIO, t(R.string.ss_src_rows),
+                () -> SsSources.summary(this, SsSources.P_ROWS, SsSources.P_ROWS_OFF, SsSources.rowNames(nuvio)), () -> {
+            List<String> names = SsSources.rowNames(nuvio);
+            SsPickDialog.show(this, t(R.string.ss_src_rows), SsSources.P_ROWS, SsSources.P_ROWS_OFF, names, names, this::refreshMenuValues);
+        }), lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(valueRow(Icon.MOON, t(R.string.ss_src_amb),
+                () -> t(SsSources.on(this, SsSources.P_AMB) ? R.string.on_caps : R.string.off_caps),
+                () -> prefs.edit().putBoolean(SsSources.P_AMB, !SsSources.on(this, SsSources.P_AMB)).apply()),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(valueRow(Icon.APPS, t(R.string.ss_src_svc), () -> {
+            List<String> keys = new ArrayList<>();
+            for (Streaming.Service sv : SsSources.services(this)) keys.add(sv.key);
+            return SsSources.summary(this, SsSources.P_SVC, SsSources.P_SVC_OFF, keys);
+        }, () -> {
+            List<String> keys = new ArrayList<>(), names = new ArrayList<>();
+            for (Streaming.Service sv : SsSources.services(this)) { keys.add(sv.key); names.add(sv.name); }
+            SsPickDialog.show(this, t(R.string.ss_src_svc), SsSources.P_SVC, SsSources.P_SVC_OFF, keys, names, this::refreshMenuValues);
+        }), lp(U.MATCH, V.dp(48), 0, 0, 0, 14));
     }
 
     /** SmartTube and TizenTube downloads, shown inside the Youtube no-ads section of Updates & downloads. */
@@ -6723,8 +6752,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         stopGif();
         if (wall != null) wall.pause();
         final AmbientView av = new AmbientView(this);
-        List<Nuvio.Item> pool = new ArrayList<>(cwItems);
-        if (nuvio != null) { pool.addAll(nuvio.continueWatching); pool.addAll(nuvio.picks); }
+        final List<Nuvio.Item> cwNow = new ArrayList<>(cwItems);
+        final List<Nuvio.Item> pool = SsSources.own(this, nuvio, cwNow);
         av.setItems(pool);
         av.setAlpha(0f);
         root.addView(av, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
@@ -6735,12 +6764,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (nr != null) {
             final Nuvio.Result fr = nr;
             U.IO.execute(() -> {
-                final List<Nuvio.Item> more = Streaming.ambientExtras(getApplicationContext(), pool);
+                final List<Nuvio.Item> more = SsSources.extras(getApplicationContext(), pool);
                 U.MAIN.post(() -> { if (ambientView == av) av.addItems(more); });
                 if (Nuvio.applyWallpapers(getApplicationContext(), fr, true) > 0) U.MAIN.post(() -> {
                     if (ambientView == av) {
-                        List<Nuvio.Item> p2 = new ArrayList<>(fr.continueWatching);
-                        p2.addAll(fr.picks);
+                        List<Nuvio.Item> p2 = SsSources.own(this, fr, cwNow);
                         p2.addAll(more); // keep the streaming titles added above
                         av.setItems(p2);
                     }

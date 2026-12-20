@@ -690,4 +690,12 @@
     <string name="setup_ss_music_sub">Wygaszacz pokaże utwór: okładkę, pasek postępu i poświatę, która porusza się z muzyką. Wymaga włączonego Teraz odtwarzane.</string>
     <string name="setup_ss_shows">Twoje seriale</string>
     <string name="setup_ss_music_chip">Gdy gra muzyka</string>
+    <string name="ss_src_shows">Wygaszacz pokazuje</string>
+    <string name="ss_src_cw">Oglądaj dalej</string>
+    <string name="ss_src_rows">Rzędy ekranu głównego Nuvio</string>
+    <string name="ss_src_svc">Serwisy streamingowe</string>
+    <string name="ss_src_all">WSZYSTKO</string>
+    <string name="ss_src_use">Pokazuj w wygaszaczu</string>
+    <string name="ss_src_none">Na razie nie ma z czego wybierać. Otwórz raz Nuvio Beacon i spróbuj ponownie.</string>
+    <string name="ss_src_amb">Katalogi trybu Ambient Nuvio</string>
 </resources>

@@ -678,4 +678,12 @@
     <string name="setup_ss_music_sub">L\'économiseur affiche alors le morceau : pochette, barre de progression et une lueur qui bouge avec la musique. Nécessite En cours de lecture.</string>
     <string name="setup_ss_shows">Vos séries</string>
     <string name="setup_ss_music_chip">Pendant la musique</string>
+    <string name="ss_src_shows">L’économiseur affiche</string>
+    <string name="ss_src_cw">Reprendre</string>
+    <string name="ss_src_rows">Rangées d’accueil Nuvio</string>
+    <string name="ss_src_svc">Services de streaming</string>
+    <string name="ss_src_all">TOUT</string>
+    <string name="ss_src_use">Afficher dans l’économiseur</string>
+    <string name="ss_src_none">Rien à choisir pour l’instant. Ouvrez Nuvio Beacon une fois, puis réessayez.</string>
+    <string name="ss_src_amb">Catalogues du mode Ambiance de Nuvio</string>
 </resources>

@@ -687,4 +687,12 @@
     <string name="setup_ss_music_sub">The screensaver shows the song instead: its cover, a progress bar and a glow that moves with the music. Needs Now playing turned on.</string>
     <string name="setup_ss_shows">Your shows</string>
     <string name="setup_ss_music_chip">While music plays</string>
+    <string name="ss_src_shows">Screensaver shows</string>
+    <string name="ss_src_cw">Continue watching</string>
+    <string name="ss_src_rows">Nuvio Home rows</string>
+    <string name="ss_src_svc">Streaming services</string>
+    <string name="ss_src_all">ALL</string>
+    <string name="ss_src_use">Show in screensaver</string>
+    <string name="ss_src_none">Nothing to choose from yet. Open Nuvio Beacon once and try again.</string>
+    <string name="ss_src_amb">Nuvio Ambient Mode catalogs</string>
 </resources>

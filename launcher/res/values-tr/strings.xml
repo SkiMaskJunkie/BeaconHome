@@ -676,4 +676,12 @@
     <string name="setup_ss_music_sub">Ekran koruyucu şarkıyı gösterir: kapak, ilerleme çubuğu ve müzikle hareket eden bir ışıltı. Şimdi çalıyor açık olmalı.</string>
     <string name="setup_ss_shows">Dizileriniz</string>
     <string name="setup_ss_music_chip">Müzik çalarken</string>
+    <string name="ss_src_shows">Ekran koruyucu şunları gösterir</string>
+    <string name="ss_src_cw">İzlemeye devam et</string>
+    <string name="ss_src_rows">Nuvio ana sayfa satırları</string>
+    <string name="ss_src_svc">Yayın hizmetleri</string>
+    <string name="ss_src_all">TÜMÜ</string>
+    <string name="ss_src_use">Ekran koruyucuda göster</string>
+    <string name="ss_src_none">Henüz seçilecek bir şey yok. Nuvio Beacon’ı bir kez açıp tekrar deneyin.</string>
+    <string name="ss_src_amb">Nuvio Ortam Modu katalogları</string>
 </resources>

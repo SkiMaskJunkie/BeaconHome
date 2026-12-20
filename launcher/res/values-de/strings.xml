@@ -676,4 +676,12 @@
     <string name="setup_ss_music_sub">Der Bildschirmschoner zeigt dann den Song: Cover, Fortschrittsbalken und ein Leuchten, das sich zur Musik bewegt. „Läuft gerade“ muss an sein.</string>
     <string name="setup_ss_shows">Deine Serien</string>
     <string name="setup_ss_music_chip">Während Musik läuft</string>
+    <string name="ss_src_shows">Bildschirmschoner zeigt</string>
+    <string name="ss_src_cw">Weiterschauen</string>
+    <string name="ss_src_rows">Nuvio-Startseitenzeilen</string>
+    <string name="ss_src_svc">Streamingdienste</string>
+    <string name="ss_src_all">ALLE</string>
+    <string name="ss_src_use">Im Bildschirmschoner zeigen</string>
+    <string name="ss_src_none">Noch nichts zur Auswahl. Öffne Nuvio Beacon einmal und versuche es erneut.</string>
+    <string name="ss_src_amb">Kataloge des Nuvio-Ambient-Modus</string>
 </resources>

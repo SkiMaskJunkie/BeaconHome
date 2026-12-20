@@ -669,4 +669,12 @@
     <string name="setup_ss_music_sub">Screensaver menampilkan lagunya: sampul, bilah progres, dan cahaya yang bergerak mengikuti musik. Perlu Sedang diputar aktif.</string>
     <string name="setup_ss_shows">Tontonan Anda</string>
     <string name="setup_ss_music_chip">Saat musik diputar</string>
+    <string name="ss_src_shows">Screensaver menampilkan</string>
+    <string name="ss_src_cw">Lanjutkan menonton</string>
+    <string name="ss_src_rows">Baris Beranda Nuvio</string>
+    <string name="ss_src_svc">Layanan streaming</string>
+    <string name="ss_src_all">SEMUA</string>
+    <string name="ss_src_use">Tampilkan di screensaver</string>
+    <string name="ss_src_none">Belum ada yang bisa dipilih. Buka Nuvio Beacon sekali lalu coba lagi.</string>
+    <string name="ss_src_amb">Katalog Mode Ambient Nuvio</string>
 </resources>

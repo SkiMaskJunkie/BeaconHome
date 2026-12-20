@@ -678,4 +678,12 @@
     <string name="setup_ss_music_sub">Il salvaschermo mostra il brano: copertina, barra di avanzamento e un bagliore che si muove con la musica. Serve In riproduzione attivo.</string>
     <string name="setup_ss_shows">Le tue serie</string>
     <string name="setup_ss_music_chip">Mentre suona la musica</string>
+    <string name="ss_src_shows">Il salvaschermo mostra</string>
+    <string name="ss_src_cw">Continua a guardare</string>
+    <string name="ss_src_rows">Righe Home di Nuvio</string>
+    <string name="ss_src_svc">Servizi di streaming</string>
+    <string name="ss_src_all">TUTTI</string>
+    <string name="ss_src_use">Mostra nel salvaschermo</string>
+    <string name="ss_src_none">Ancora niente da scegliere. Apri Nuvio Beacon una volta e riprova.</string>
+    <string name="ss_src_amb">Cataloghi della modalità Ambient di Nuvio</string>
 </resources>

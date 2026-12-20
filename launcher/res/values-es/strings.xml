@@ -687,4 +687,12 @@
     <string name="setup_ss_music_sub">El salvapantallas muestra la canción: su portada, una barra de progreso y un brillo que se mueve con la música. Requiere Reproduciendo activado.</string>
     <string name="setup_ss_shows">Tus series</string>
     <string name="setup_ss_music_chip">Mientras suena música</string>
+    <string name="ss_src_shows">El salvapantallas muestra</string>
+    <string name="ss_src_cw">Seguir viendo</string>
+    <string name="ss_src_rows">Filas de inicio de Nuvio</string>
+    <string name="ss_src_svc">Servicios de streaming</string>
+    <string name="ss_src_all">TODO</string>
+    <string name="ss_src_use">Mostrar en el salvapantallas</string>
+    <string name="ss_src_none">Aún no hay nada que elegir. Abre Nuvio Beacon una vez y vuelve a intentarlo.</string>
+    <string name="ss_src_amb">Catálogos del modo ambiente de Nuvio</string>
 </resources>

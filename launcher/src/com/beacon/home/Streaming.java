@@ -214,12 +214,12 @@ final class Streaming {
      * services); when Nuvio has fewer than 24 titles of its own (little in Continue watching), the gap is filled with
      * more service titles, shrinking again as Continue watching grows. Other apps' home-screen rows are never used.
      */
-    static List<Nuvio.Item> ambientExtras(Context c, List<Nuvio.Item> own) {
+    static List<Nuvio.Item> ambientExtras(Context c, List<Nuvio.Item> own, Set<String> skip) {
         Set<String> titles = new java.util.HashSet<>();
         for (Nuvio.Item it : own) if (!TextUtils.isEmpty(it.art())) titles.add(String.valueOf(it.title));
         int want = AMBIENT_EXTRAS + Math.max(0, AMBIENT_TARGET - titles.size());
         List<Service> pool = new ArrayList<>();
-        for (Service s : visible(c)) if (canBrowse(c, s)) pool.add(s);
+        for (Service s : visible(c)) if (canBrowse(c, s) && (skip == null || !skip.contains(s.key))) pool.add(s);
         int services = Math.min(AMBIENT_SERVICES, pool.size());
         return services == 0 ? new ArrayList<>() : ambientExtras(c, pool, services, (want + services - 1) / services);
     }

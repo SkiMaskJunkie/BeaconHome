@@ -676,4 +676,12 @@
     <string name="setup_ss_music_sub">A proteção de ecrã mostra a música: a capa, uma barra de progresso e um brilho que se mexe com a música. Precisa de A tocar agora ativado.</string>
     <string name="setup_ss_shows">As suas séries</string>
     <string name="setup_ss_music_chip">Enquanto toca música</string>
+    <string name="ss_src_shows">O protetor de tela mostra</string>
+    <string name="ss_src_cw">Continuar assistindo</string>
+    <string name="ss_src_rows">Fileiras do início do Nuvio</string>
+    <string name="ss_src_svc">Serviços de streaming</string>
+    <string name="ss_src_all">TUDO</string>
+    <string name="ss_src_use">Mostrar no protetor de tela</string>
+    <string name="ss_src_none">Ainda não há nada para escolher. Abra o Nuvio Beacon uma vez e tente de novo.</string>
+    <string name="ss_src_amb">Catálogos do Modo Ambiente do Nuvio</string>
 </resources>

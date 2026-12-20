@@ -699,4 +699,12 @@
     <string name="setup_ss_music_sub">Заставка покажет песню: обложку, полосу прогресса и свечение, которое движется с музыкой. Нужна включённая функция «Сейчас играет».</string>
     <string name="setup_ss_shows">Ваши сериалы</string>
     <string name="setup_ss_music_chip">Когда играет музыка</string>
+    <string name="ss_src_shows">Заставка показывает</string>
+    <string name="ss_src_cw">Продолжить просмотр</string>
+    <string name="ss_src_rows">Ряды главной Nuvio</string>
+    <string name="ss_src_svc">Стриминговые сервисы</string>
+    <string name="ss_src_all">ВСЕ</string>
+    <string name="ss_src_use">Показывать в заставке</string>
+    <string name="ss_src_none">Пока не из чего выбрать. Откройте Nuvio Beacon и попробуйте снова.</string>
+    <string name="ss_src_amb">Каталоги фонового режима Nuvio</string>
 </resources>

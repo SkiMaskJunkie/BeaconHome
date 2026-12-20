@@ -676,4 +676,12 @@
     <string name="setup_ss_music_sub">स्क्रीनसेवर गाना दिखाता है: कवर, प्रोग्रेस बार और संगीत के साथ हिलती चमक। अभी चल रहा है चालू होना चाहिए।</string>
     <string name="setup_ss_shows">आपके शो</string>
     <string name="setup_ss_music_chip">संगीत चलते समय</string>
+    <string name="ss_src_shows">स्क्रीन सेवर में दिखेगा</string>
+    <string name="ss_src_cw">देखना जारी रखें</string>
+    <string name="ss_src_rows">Nuvio होम की पंक्तियाँ</string>
+    <string name="ss_src_svc">स्ट्रीमिंग सेवाएँ</string>
+    <string name="ss_src_all">सभी</string>
+    <string name="ss_src_use">स्क्रीन सेवर में दिखाएँ</string>
+    <string name="ss_src_none">अभी चुनने को कुछ नहीं है। एक बार Nuvio Beacon खोलें और फिर कोशिश करें।</string>
+    <string name="ss_src_amb">Nuvio एम्बिएंट मोड के कैटलॉग</string>
 </resources>
