@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Prism (YouTube Music)
+
+**Dec 20** · Download Prism, a YouTube Music app, from Updates & downloads
+
+- It sits right under SmartTube Beacon and installs the newest Prism from its GitHub page
+- Once installed, the row checks for a newer Prism and says Update when one is out
+
 ## Music in the screensaver: your choice
 
 **Dec 20** · Choose whether the screensaver switches to the song while music plays
