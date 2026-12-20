@@ -684,4 +684,5 @@
     <string name="ss_src_use">स्क्रीन सेवर में दिखाएँ</string>
     <string name="ss_src_none">अभी चुनने को कुछ नहीं है। एक बार Nuvio Beacon खोलें और फिर कोशिश करें।</string>
     <string name="ss_src_amb">Nuvio एम्बिएंट मोड के कैटलॉग</string>
+    <string name="ss_src_music">अभी चल रहा संगीत</string>
 </resources>

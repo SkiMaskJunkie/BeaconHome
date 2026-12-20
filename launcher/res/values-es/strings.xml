@@ -695,4 +695,5 @@
     <string name="ss_src_use">Mostrar en el salvapantallas</string>
     <string name="ss_src_none">Aún no hay nada que elegir. Abre Nuvio Beacon una vez y vuelve a intentarlo.</string>
     <string name="ss_src_amb">Catálogos del modo ambiente de Nuvio</string>
+    <string name="ss_src_music">Música en reproducción</string>
 </resources>

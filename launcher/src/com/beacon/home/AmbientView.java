@@ -339,8 +339,12 @@ final class AmbientView extends FrameLayout {
 
     void start() {
         running = true;
-        if (np == null) np = new NowPlaying(getContext(), this::showMusic, 200);
-        np.start();
+        // Screensaver > Screensaver shows > Now playing: off keeps the artwork up while music plays.
+        // Only the screensaver's own listener; the Now playing pill on Home is separate and unaffected.
+        if (SsSources.on(getContext(), SsSources.P_MUSIC)) {
+            if (np == null) np = new NowPlaying(getContext(), this::showMusic, 200);
+            np.start();
+        } else if (np != null) { np.stop(); showMusic(null); }
         wall.resume();
         tickClock.run();
         loadWeather();

@@ -3558,6 +3558,10 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 () -> t(SsSources.on(this, SsSources.P_AMB) ? R.string.on_caps : R.string.off_caps),
                 () -> prefs.edit().putBoolean(SsSources.P_AMB, !SsSources.on(this, SsSources.P_AMB)).apply()),
                 lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
+        into.addView(valueRow(Icon.SPEAKER, t(R.string.ss_src_music),
+                () -> t(SsSources.on(this, SsSources.P_MUSIC) ? R.string.on_caps : R.string.off_caps),
+                () -> prefs.edit().putBoolean(SsSources.P_MUSIC, !SsSources.on(this, SsSources.P_MUSIC)).apply()),
+                lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
         into.addView(valueRow(Icon.APPS, t(R.string.ss_src_svc), () -> {
             List<String> keys = new ArrayList<>();
             for (Streaming.Service sv : SsSources.services(this)) keys.add(sv.key);

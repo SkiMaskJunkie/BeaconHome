@@ -684,4 +684,5 @@
     <string name="ss_src_use">Mostrar no protetor de tela</string>
     <string name="ss_src_none">Ainda não há nada para escolher. Abra o Nuvio Beacon uma vez e tente de novo.</string>
     <string name="ss_src_amb">Catálogos do Modo Ambiente do Nuvio</string>
+    <string name="ss_src_music">Música tocando agora</string>
 </resources>

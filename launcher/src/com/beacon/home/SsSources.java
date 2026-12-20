@@ -19,13 +19,14 @@ import java.util.Set;
  * falls back to Nuvio's rows and then the streaming services, so it never sits on a blank screen.
  */
 final class SsSources {
-    static final String P_CW = "ss_cw", P_ROWS = "ss_rows", P_SVC = "ss_svc", P_AMB = "ss_nuvio_ambient";
+    static final String P_CW = "ss_cw", P_ROWS = "ss_rows", P_SVC = "ss_svc", P_AMB = "ss_nuvio_ambient", P_MUSIC = "ss_music";
     static final String P_ROWS_OFF = "ss_rows_off", P_SVC_OFF = "ss_svc_off";
     private static final String SEP = "\u001f";
 
     private SsSources() {}
 
-    static boolean on(Context c, String key) { return U.prefs(c).getBoolean(key, true); }
+    /** On by default: Continue watching, Now playing music, Nuvio Ambient Mode catalogs (and Nuvio rows). Streaming services start off. */
+    static boolean on(Context c, String key) { return U.prefs(c).getBoolean(key, !P_SVC.equals(key)); }
 
     static Set<String> off(Context c, String key) {
         String raw = U.prefs(c).getString(key, "");

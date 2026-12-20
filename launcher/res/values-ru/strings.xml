@@ -707,4 +707,5 @@
     <string name="ss_src_use">Показывать в заставке</string>
     <string name="ss_src_none">Пока не из чего выбрать. Откройте Nuvio Beacon и попробуйте снова.</string>
     <string name="ss_src_amb">Каталоги фонового режима Nuvio</string>
+    <string name="ss_src_music">Играющая музыка</string>
 </resources>

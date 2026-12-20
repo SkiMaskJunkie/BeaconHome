@@ -695,4 +695,5 @@
     <string name="ss_src_use">Show in screensaver</string>
     <string name="ss_src_none">Nothing to choose from yet. Open Nuvio Beacon once and try again.</string>
     <string name="ss_src_amb">Nuvio Ambient Mode catalogs</string>
+    <string name="ss_src_music">Now playing music</string>
 </resources>

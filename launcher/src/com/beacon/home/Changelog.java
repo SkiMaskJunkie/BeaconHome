@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Music in the screensaver: your choice", "Dec 20", "Choose whether the screensaver switches to the song while music plays", null,
+                    Icon.SPEAKER, "Menu > Screensaver > Screensaver shows > Now playing music. Off: the artwork keeps going while music plays",
+                    Icon.CHECK, "The Now playing button on Home works as before either way"),
             new Entry("Choose what the screensaver shows", "Dec 20", "Pick the sources the screensaver draws its artwork from", null,
                     Icon.MOON, "Menu > Screensaver > Screensaver shows: switch Continue watching, Nuvio Ambient Mode catalogs and Streaming services on or off",
                     Icon.NUVIO, "Nuvio Ambient Mode catalogs shows the same titles as Nuvio Beacon's own Ambient Mode: the catalogs you pick in Nuvio's Settings > Ambient Mode. Needs the latest Nuvio Beacon",

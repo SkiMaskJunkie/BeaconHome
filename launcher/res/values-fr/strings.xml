@@ -686,4 +686,5 @@
     <string name="ss_src_use">Afficher dans l’économiseur</string>
     <string name="ss_src_none">Rien à choisir pour l’instant. Ouvrez Nuvio Beacon une fois, puis réessayez.</string>
     <string name="ss_src_amb">Catalogues du mode Ambiance de Nuvio</string>
+    <string name="ss_src_music">Musique en cours</string>
 </resources>

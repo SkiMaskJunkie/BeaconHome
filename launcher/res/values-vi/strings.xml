@@ -677,4 +677,5 @@
     <string name="ss_src_use">Hiện trong bảo vệ màn hình</string>
     <string name="ss_src_none">Chưa có gì để chọn. Hãy mở Nuvio Beacon một lần rồi thử lại.</string>
     <string name="ss_src_amb">Danh mục Chế độ nền của Nuvio</string>
+    <string name="ss_src_music">Nhạc đang phát</string>
 </resources>

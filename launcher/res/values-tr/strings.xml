@@ -684,4 +684,5 @@
     <string name="ss_src_use">Ekran koruyucuda göster</string>
     <string name="ss_src_none">Henüz seçilecek bir şey yok. Nuvio Beacon’ı bir kez açıp tekrar deneyin.</string>
     <string name="ss_src_amb">Nuvio Ortam Modu katalogları</string>
+    <string name="ss_src_music">Çalan müzik</string>
 </resources>

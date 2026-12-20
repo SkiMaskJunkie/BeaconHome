@@ -684,4 +684,5 @@
     <string name="ss_src_use">Im Bildschirmschoner zeigen</string>
     <string name="ss_src_none">Noch nichts zur Auswahl. Öffne Nuvio Beacon einmal und versuche es erneut.</string>
     <string name="ss_src_amb">Kataloge des Nuvio-Ambient-Modus</string>
+    <string name="ss_src_music">Aktuelle Musik</string>
 </resources>
