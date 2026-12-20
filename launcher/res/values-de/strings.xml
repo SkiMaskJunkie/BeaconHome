@@ -193,7 +193,6 @@
     <string name="page_weather">Wetter</string>
     <string name="pick_another">Wähle oben eine andere Kategorie oder Sprache</string>
     <string name="pin_home">An Startbildschirm anheften</string>
-    <string name="pin_limit">Nur %1$d Apps auf dem Startbildschirm erlaubt · löse eine, um eine andere hinzuzufügen</string>
     <string name="profiles_nb">Nuvio-Beacon-Profile</string>
     <string name="profiles_nuvio">Nuvio-Profile</string>
     <string name="projector_settings">Projektoreinstellungen</string>
@@ -419,7 +418,6 @@
     <string name="cws_none">Andere Apps erscheinen hier, sobald sie etwas zu ihrem Weiterschauen hinzufügen</string>
     <string name="cws_sub_mix">Nuvio + %d weitere Apps</string>
     <string name="shortcut_added_home">%1$s zum Startbildschirm hinzugefügt</string>
-    <string name="shortcut_added_apps">%1$s zu Alle Apps hinzugefügt · die Startleiste ist voll</string>
     <string name="remove_shortcut">Verknüpfung entfernen</string>
     <string name="inputs">TV-Eingänge</string>
     <string name="inputs_none">Dieses Gerät hat keine TV-Eingänge zum Umschalten</string>

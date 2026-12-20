@@ -193,7 +193,6 @@
     <string name="page_weather">Thời tiết</string>
     <string name="pick_another">Chọn danh mục hoặc ngôn ngữ khác ở trên cùng</string>
     <string name="pin_home">Ghim vào Màn hình chính</string>
-    <string name="pin_limit">Chỉ được %1$d ứng dụng trên Màn hình chính · bỏ ghim một ứng dụng để thêm ứng dụng khác</string>
     <string name="profiles_nb">Hồ sơ Nuvio Beacon</string>
     <string name="profiles_nuvio">Hồ sơ Nuvio</string>
     <string name="projector_settings">Cài đặt máy chiếu</string>
@@ -415,7 +414,6 @@
     <string name="cws_none">Ứng dụng khác sẽ hiện ở đây khi chúng thêm nội dung vào Xem tiếp của mình</string>
     <string name="cws_sub_mix">Nuvio + %d ứng dụng khác</string>
     <string name="shortcut_added_home">Đã thêm %1$s vào Màn hình chính</string>
-    <string name="shortcut_added_apps">Đã thêm %1$s vào Tất cả ứng dụng · hàng Màn hình chính đã đầy</string>
     <string name="remove_shortcut">Xóa lối tắt</string>
     <string name="inputs">Đầu vào TV</string>
     <string name="inputs_none">Thiết bị này không có đầu vào TV nào để chuyển</string>

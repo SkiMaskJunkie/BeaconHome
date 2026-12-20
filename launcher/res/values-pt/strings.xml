@@ -193,7 +193,6 @@
     <string name="page_weather">Clima</string>
     <string name="pick_another">Escolha outra categoria ou outro idioma lá em cima</string>
     <string name="pin_home">Fixar no Início</string>
-    <string name="pin_limit">Só %1$d apps podem ficar no Início · desafixe um para adicionar outro</string>
     <string name="profiles_nb">Perfis do Nuvio Beacon</string>
     <string name="profiles_nuvio">Perfis do Nuvio</string>
     <string name="projector_settings">Configurações do projetor</string>
@@ -419,7 +418,6 @@
     <string name="cws_none">Outros apps aparecem aqui quando adicionam algo ao próprio Continuar assistindo</string>
     <string name="cws_sub_mix">Nuvio + %d outros apps</string>
     <string name="shortcut_added_home">%1$s adicionado ao Início</string>
-    <string name="shortcut_added_apps">%1$s adicionado a Todos os apps · a fileira do Início está cheia</string>
     <string name="remove_shortcut">Remover atalho</string>
     <string name="inputs">Entradas de TV</string>
     <string name="inputs_none">Este dispositivo não tem entradas de TV para alternar</string>

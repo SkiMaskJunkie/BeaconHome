@@ -5045,13 +5045,19 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dockArrowHooked = true;
             getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> paintDockArrow());
         }
-        // Both styles are centred on the screen; a row too wide to fit (many pinned apps) goes back to the left edge and scrolls.
+        // Both styles are centred on the screen. A dock too wide to fit between the screen margins (any number of apps can be
+        // pinned) lines up on the left margin instead, like the streaming row, and scrolls right. The scroller's padding is
+        // that margin, less the dock's own padding, so the first app sits where the first streaming tile does and the last
+        // one stops the same distance from the right edge.
         if ((appCircle || appCards) && appsRow.getParent() instanceof View) {
+            final View hs = (View) appsRow.getParent();
+            final int m = Math.max(0, V.dp(EDGE) - V.dp(appCards ? CARD_PAD : 5));
+            hs.setPadding(m, hs.getPaddingTop(), m, hs.getPaddingBottom());
             final FrameLayout.LayoutParams cp = (FrameLayout.LayoutParams) appsRow.getLayoutParams();
             cp.gravity = Gravity.CENTER_HORIZONTAL;
             appsRow.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> {
-                View hs = (View) appsRow.getParent();
-                int want = appsRow.getWidth() > hs.getWidth() ? Gravity.START : Gravity.CENTER_HORIZONTAL;
+                int room = hs.getWidth() - hs.getPaddingLeft() - hs.getPaddingRight();
+                int want = appsRow.getWidth() > room ? Gravity.START : Gravity.CENTER_HORIZONTAL;
                 if (hs.getWidth() > 0 && cp.gravity != want) { cp.gravity = want; appsRow.requestLayout(); }
             });
         }
@@ -6975,7 +6981,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
 
         private int aim(int left) {
-            int max = Math.max(0, getChildAt(0).getWidth() - getWidth());
+            // The scroller's own padding (the docks' margin) counts: the row can scroll that much further.
+            int max = Math.max(0, getChildAt(0).getWidth() + getPaddingLeft() + getPaddingRight() - getWidth());
             return Math.max(0, Math.min(max, left - V.dp(EDGE)));
         }
 
@@ -6993,7 +7000,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 glide.cancel();
             }
             final int from = getScrollX();
-            if (aim(f.getLeft()) == from) return;
+            if (aim(getChildAt(0).getLeft() + f.getLeft()) == from) return;
             glideTo = f;
             final android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
             a.setDuration(220);
@@ -7001,7 +7008,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             a.addUpdateListener(an -> {
                 View g = selected();
                 if (g == null) { an.cancel(); return; }
-                int to = aim(g.getLeft());   // where it is now: pills may have opened or closed since the start
+                int to = aim(getChildAt(0).getLeft() + g.getLeft());   // where it is now: pills may have opened or closed since the start
                 scrollTo(Math.round(from + (to - from) * (Float) an.getAnimatedValue()), 0);
             });
             glide = a;
@@ -7013,7 +7020,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (!live || glide != null && glide.isRunning()) return;
             View f = selected();
             if (f == null || !f.isLaidOut()) return;
-            int to = aim(f.getLeft());
+            int to = aim(getChildAt(0).getLeft() + f.getLeft());
             if (to != getScrollX()) scrollTo(to, 0);
         }
 

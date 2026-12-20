@@ -200,7 +200,6 @@
     <string name="pick_another">Elige otra categoría u otro idioma arriba</string>
     <string name="pin">PIN</string>
     <string name="pin_home">Fijar en Inicio</string>
-    <string name="pin_limit">Solo se permiten %1$d apps en Inicio · quita una para añadir otra</string>
     <string name="profiles_nb">Perfiles de Nuvio Beacon</string>
     <string name="profiles_nuvio">Perfiles de Nuvio</string>
     <string name="projector_settings">Ajustes del proyector</string>
@@ -430,7 +429,6 @@
     <string name="cws_none">Otras apps aparecen aquí cuando añaden algo a su propio Seguir viendo</string>
     <string name="cws_sub_mix">Nuvio + %d apps más</string>
     <string name="shortcut_added_home">%1$s añadido a Inicio</string>
-    <string name="shortcut_added_apps">%1$s añadido a Todas las apps · la fila de Inicio está llena</string>
     <string name="remove_shortcut">Quitar acceso directo</string>
     <string name="inputs">Entradas de TV</string>
     <string name="inputs_none">Este dispositivo no tiene entradas de TV a las que cambiar</string>

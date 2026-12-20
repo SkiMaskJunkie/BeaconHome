@@ -193,7 +193,6 @@
     <string name="page_weather">Hava durumu</string>
     <string name="pick_another">Üstten başka bir kategori ya da dil seçin</string>
     <string name="pin_home">Ana ekrana sabitle</string>
-    <string name="pin_limit">Ana ekranda en fazla %1$d uygulama olabilir · başka eklemek için birini kaldırın</string>
     <string name="profiles_nb">Nuvio Beacon profilleri</string>
     <string name="profiles_nuvio">Nuvio profilleri</string>
     <string name="projector_settings">Projektör ayarları</string>
@@ -419,7 +418,6 @@
     <string name="cws_none">Diğer uygulamalar kendi İzlemeye devam et listelerine bir şey ekleyince burada görünür</string>
     <string name="cws_sub_mix">Nuvio + %d uygulama daha</string>
     <string name="shortcut_added_home">%1$s ana ekrana eklendi</string>
-    <string name="shortcut_added_apps">%1$s Tüm uygulamalar\'a eklendi · ana ekran sırası dolu</string>
     <string name="remove_shortcut">Kısayolu kaldır</string>
     <string name="inputs">TV girişleri</string>
     <string name="inputs_none">Bu cihazda geçiş yapılacak TV girişi yok</string>

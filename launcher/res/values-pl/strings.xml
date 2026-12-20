@@ -193,7 +193,6 @@
     <string name="page_weather">Pogoda</string>
     <string name="pick_another">Wybierz u góry inną kategorię lub inny język</string>
     <string name="pin_home">Przypnij do ekranu głównego</string>
-    <string name="pin_limit">Na ekranie głównym może być najwyżej %1$d aplikacji · odepnij jedną, aby dodać inną</string>
     <string name="profiles_nb">Profile Nuvio Beacon</string>
     <string name="profiles_nuvio">Profile Nuvio</string>
     <string name="projector_settings">Ustawienia projektora</string>
@@ -427,7 +426,6 @@
     <string name="cws_none">Inne aplikacje pojawią się tu, gdy dodadzą coś do własnego Oglądaj dalej</string>
     <string name="cws_sub_mix">Nuvio + %d inne aplikacje</string>
     <string name="shortcut_added_home">Dodano %1$s do ekranu głównego</string>
-    <string name="shortcut_added_apps">Dodano %1$s do Wszystkich aplikacji · rząd na ekranie głównym jest pełny</string>
     <string name="remove_shortcut">Usuń skrót</string>
     <string name="inputs">Wejścia TV</string>
     <string name="inputs_none">To urządzenie nie ma wejść TV do przełączenia</string>

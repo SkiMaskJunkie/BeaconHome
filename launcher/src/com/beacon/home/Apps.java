@@ -268,17 +268,12 @@ final class Apps {
 
     static boolean isPinned(Context c, List<App> all, String pkg) { return pins(c, all).contains(pkg); }
 
-    /** The most apps that can sit on the Home row (all dock styles): past this the icons get too small. */
-    static final int MAX_PINNED = 10;
-
-    /** Pins an app; returns false (and changes nothing) when the Home row already holds MAX_PINNED. */
-    static boolean pin(Context c, List<App> all, String pkg) {
+    /** Pins an app to the end of the Home row. There's no limit: a dock wider than the screen starts at the left edge and scrolls. */
+    static void pin(Context c, List<App> all, String pkg) {
         List<String> l = pins(c, all);
-        if (l.contains(pkg)) return true;
-        if (pinned(c, all).size() >= MAX_PINNED) return false;
+        if (l.contains(pkg)) return;
         l.add(pkg);
         savePins(c, l);
-        return true;
     }
 
     static void unpin(Context c, List<App> all, String pkg) {

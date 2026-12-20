@@ -193,7 +193,6 @@
     <string name="page_weather">Cuaca</string>
     <string name="pick_another">Pilih kategori atau bahasa lain di atas</string>
     <string name="pin_home">Sematkan ke Beranda</string>
-    <string name="pin_limit">Maksimal %1$d aplikasi di Beranda · lepas satu untuk menambah yang lain</string>
     <string name="profiles_nb">Profil Nuvio Beacon</string>
     <string name="profiles_nuvio">Profil Nuvio</string>
     <string name="projector_settings">Setelan proyektor</string>
@@ -415,7 +414,6 @@
     <string name="cws_none">Aplikasi lain muncul di sini setelah menambahkan sesuatu ke Lanjutkan menonton mereka</string>
     <string name="cws_sub_mix">Nuvio + %d aplikasi lagi</string>
     <string name="shortcut_added_home">%1$s ditambahkan ke Beranda</string>
-    <string name="shortcut_added_apps">%1$s ditambahkan ke Semua aplikasi · baris Beranda penuh</string>
     <string name="remove_shortcut">Hapus pintasan</string>
     <string name="inputs">Input TV</string>
     <string name="inputs_none">Perangkat ini tidak punya input TV untuk dipilih</string>

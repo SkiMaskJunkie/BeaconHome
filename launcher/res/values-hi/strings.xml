@@ -193,7 +193,6 @@
     <string name="page_weather">मौसम</string>
     <string name="pick_another">ऊपर से कोई दूसरी श्रेणी या भाषा चुनें</string>
     <string name="pin_home">होम पर पिन करें</string>
-    <string name="pin_limit">होम पर सिर्फ़ %1$d ऐप रख सकते हैं · दूसरा जोड़ने के लिए एक अनपिन करें</string>
     <string name="profiles_nb">Nuvio Beacon प्रोफ़ाइल</string>
     <string name="profiles_nuvio">Nuvio प्रोफ़ाइल</string>
     <string name="projector_settings">प्रोजेक्टर सेटिंग</string>
@@ -419,7 +418,6 @@
     <string name="cws_none">दूसरे ऐप्स यहाँ तब दिखेंगे जब वे अपने देखना जारी रखें में कुछ जोड़ेंगे</string>
     <string name="cws_sub_mix">Nuvio + %d और ऐप्स</string>
     <string name="shortcut_added_home">%1$s होम में जोड़ा गया</string>
-    <string name="shortcut_added_apps">%1$s सभी ऐप्स में जोड़ा गया · होम की पंक्ति भरी है</string>
     <string name="remove_shortcut">शॉर्टकट हटाएं</string>
     <string name="inputs">TV इनपुट</string>
     <string name="inputs_none">इस डिवाइस में बदलने के लिए कोई TV इनपुट नहीं है</string>

@@ -8,7 +8,7 @@ import android.widget.Toast;
 
 /**
  * Android opens this when an app asks to add a shortcut to the home screen (for example Artemis' "Create shortcut"
- * for a Steam game). beacon takes it straight away, puts it in All apps and, when there's room, on the Home row.
+ * for a Steam game). beacon takes it straight away, puts it in All apps and on the Home row.
  * Apps only ask when beacon is the TV's default Home app.
  */
 public class ConfirmPinActivity extends Activity {
@@ -28,9 +28,9 @@ public class ConfirmPinActivity extends Activity {
         CharSequence l = si.getShortLabel();
         String label = l == null || l.length() == 0 ? si.getId() : l.toString();
         U.prefs(this).edit().remove("hide_" + key).apply(); // added again after being hidden: show it
-        boolean onHome = Apps.pin(this, Apps.load(getApplicationContext()), key); // false when the Home row is full
+        Apps.pin(this, Apps.load(getApplicationContext()), key);
         Shortcuts.bump(this);
-        Toast.makeText(this, L.s(this, onHome ? R.string.shortcut_added_home : R.string.shortcut_added_apps, label),
+        Toast.makeText(this, L.s(this, R.string.shortcut_added_home, label),
                 Toast.LENGTH_LONG).show();
     }
 }

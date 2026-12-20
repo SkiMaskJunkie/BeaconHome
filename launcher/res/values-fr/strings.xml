@@ -193,7 +193,6 @@
     <string name="page_weather">Météo</string>
     <string name="pick_another">Choisissez une autre catégorie ou langue en haut</string>
     <string name="pin_home">Épingler sur l’accueil</string>
-    <string name="pin_limit">%1$d applis maximum sur l’accueil · retirez-en une pour en ajouter une autre</string>
     <string name="profiles_nb">Profils Nuvio Beacon</string>
     <string name="profiles_nuvio">Profils Nuvio</string>
     <string name="projector_settings">Réglages du projecteur</string>
@@ -421,7 +420,6 @@
     <string name="cws_none">Les autres apps apparaissent ici dès qu’elles ajoutent quelque chose à leur propre reprise de lecture</string>
     <string name="cws_sub_mix">Nuvio + %d autres apps</string>
     <string name="shortcut_added_home">%1$s ajouté à l’accueil</string>
-    <string name="shortcut_added_apps">%1$s ajouté à Toutes les applis · la rangée d’accueil est pleine</string>
     <string name="remove_shortcut">Supprimer le raccourci</string>
     <string name="inputs">Entrées TV</string>
     <string name="inputs_none">Cet appareil n\'a aucune entrée TV vers laquelle basculer</string>

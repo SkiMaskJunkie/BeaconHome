@@ -200,7 +200,6 @@
     <string name="pick_another">Pick another category or language at the top</string>
     <string name="pin">PIN</string>
     <string name="pin_home">Pin to Home</string>
-    <string name="pin_limit">Only %1$d apps allowed on Home · unpin one to add another</string>
     <string name="profiles_nb">Nuvio Beacon profiles</string>
     <string name="profiles_nuvio">Nuvio profiles</string>
     <string name="projector_settings">Projector settings</string>
@@ -430,7 +429,6 @@
     <string name="cws_none">Other apps show up here once they add something to their own Continue watching</string>
     <string name="cws_sub_mix">Nuvio + %d more apps</string>
     <string name="shortcut_added_home">Added %1$s to Home</string>
-    <string name="shortcut_added_apps">Added %1$s to All apps · the Home row is full</string>
     <string name="remove_shortcut">Remove shortcut</string>
     <string name="inputs">TV inputs</string>
     <string name="inputs_none">This device has no TV inputs to switch to</string>

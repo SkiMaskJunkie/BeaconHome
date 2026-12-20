@@ -200,7 +200,6 @@
     <string name="pick_another">Выберите другую категорию или язык вверху</string>
     <string name="pin">PIN</string>
     <string name="pin_home">Закрепить на главном экране</string>
-    <string name="pin_limit">На главном экране можно закрепить не больше %1$d приложений · открепите одно, чтобы добавить другое</string>
     <string name="profiles_nb">Профили Nuvio Beacon</string>
     <string name="profiles_nuvio">Профили Nuvio</string>
     <string name="projector_settings">Настройки проектора</string>
@@ -436,7 +435,6 @@
     <string name="cws_none">Другие приложения появятся здесь, когда добавят что-то в своё «Продолжить просмотр»</string>
     <string name="cws_sub_mix">Nuvio + ещё %d прил.</string>
     <string name="shortcut_added_home">%1$s добавлено на главный экран</string>
-    <string name="shortcut_added_apps">%1$s добавлено во Все приложения · ряд на главном экране заполнен</string>
     <string name="remove_shortcut">Удалить ярлык</string>
     <string name="inputs">Входы ТВ</string>
     <string name="inputs_none">На этом устройстве нет входов ТВ для переключения</string>
