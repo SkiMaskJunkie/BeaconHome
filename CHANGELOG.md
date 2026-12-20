@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Choose what the screensaver shows
+
+**Dec 20** · Pick the sources the screensaver draws its artwork from
+
+- Menu > Screensaver > Screensaver shows: switch Continue watching, Nuvio Home rows, Nuvio Ambient Mode catalogs and Streaming services on or off
+- Nuvio Ambient Mode catalogs shows the same titles as Nuvio Beacon's own Ambient Mode: the catalogs you pick in Nuvio's Settings > Ambient Mode. Needs the latest Nuvio Beacon
+- Open Nuvio Home rows or Streaming services to choose which rows or services it uses. Switch everything off and it shows them all, so it's never blank
+
 ## Sharper backdrops
 
 **Dec 20** · The artwork behind Home is now full HD and in full colour
