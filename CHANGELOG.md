@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Remove and carry on
+
+**Dec 21** · Removing a Continue watching title keeps your place in the row
+
+- After Remove or Mark as watched, the selection stays on the next title instead of jumping to the first a few seconds later
+
 ## Steadier Continue watching
 
 **Dec 21** · Coming back to Home no longer makes Continue watching flicker
