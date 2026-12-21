@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Steadier Continue watching", "Dec 21", "Coming back to Home no longer makes Continue watching flicker", null,
+                    Icon.CHECK, "Title logos stay ready, so the row no longer flashes plain titles and jumps in width as you return"),
             new Entry("Selection stays put", "Dec 21", "Coming back to Home from an app keeps the selection where it was", null,
                     Icon.CHECK, "Continue watching updating a few seconds later no longer pulls the selection up to it"),
             new Entry("Lumen Tube", "Dec 21", "Our SmartTube now goes by Lumen Tube", null,

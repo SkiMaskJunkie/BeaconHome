@@ -555,6 +555,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private void freePictures() {
         if (picturesFreed) return;
         svcLogos.clear();
+        if (lowMem) CW_LOGOS.evictAll();   // a roomy box keeps them, so coming back never flashes plain titles
         if (shade != null) shade.dropCache();
         Img.clear();
         View f = getCurrentFocus();
@@ -5553,9 +5554,26 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     private static final int R_CW_ANIM = 0x7f0f01c4;
 
+    /**
+     * Continue watching logos, kept apart from Img's cache, which is emptied whenever Home goes out of sight. Without
+     * them, the row redrawn on coming back (fresh Continue watching, or pictures put back) showed each title as plain
+     * text for a moment and then swapped in its logo, so the pills jumped in width. A dozen small logos: well under 2 MB.
+     */
+    private static final android.util.LruCache<String, Bitmap> CW_LOGOS = new android.util.LruCache<String, Bitmap>(3 * 1024) {
+        @Override protected int sizeOf(String k, Bitmap b) { return Math.max(1, b.getByteCount() / 1024); }
+    };
+
     /** The title's logo, trimmed, at most maxW wide: looked up (TMDB, then by title) when Nuvio didn't send one. */
     private void cwLogo(final Nuvio.Item it, final int maxW, final java.util.function.Consumer<Bitmap> got) {
-        final Runnable show = () -> Img.load(this, Img.sized(it.logo, "w300"), maxW, b -> { if (b != null) got.accept(trimClear(b)); });
+        final String key = it.key() + "@" + maxW;
+        Bitmap kept = CW_LOGOS.get(key);
+        if (kept != null) { got.accept(kept); return; }   // straight in: the row never shows the plain title first
+        final Runnable show = () -> Img.load(this, Img.sized(it.logo, "w300"), maxW, b -> {
+            if (b == null) return;
+            Bitmap c = trimClear(b);
+            CW_LOGOS.put(key, c);
+            got.accept(c);
+        });
         if (!TextUtils.isEmpty(it.logo)) show.run();
         else U.IO.execute(() -> {
             Context ac = getApplicationContext();
