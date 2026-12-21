@@ -311,6 +311,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         started = true;
         // Back from an app (not a wake or a fresh start): the selection the TV put back, usually the app you opened, stays put.
         backFromApp = !wakePending;
+        endCwHold();   // you may have watched something since: the newest title leads again
         if (!helperChecked) { helperChecked = true; NuvioBeaconInstaller.updateHomeButtonIfOld(this); }
         lastInput = System.currentTimeMillis();
         if (picturesFreed) restorePictures();
@@ -619,6 +620,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (Intent.ACTION_SCREEN_OFF.equals(a)) { wakePending = true; wakeTries = 0; U.MAIN.removeCallbacks(wakeCheck); return; }
             wakePending = true;
             backFromApp = false;   // waking up hands the selection back to Continue watching
+            endCwHold();
             U.MAIN.removeCallbacks(wakeCheck);
             U.MAIN.post(wakeCheck);
             // Waking up counts as a refresh: the row starts again from the most recently watched item.
@@ -5250,16 +5252,57 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return true;
     }
 
+    /**
+     * After Remove / Mark as watched, Nuvio rewrites its row over the next few seconds (sometimes more than once). For
+     * this long those updates keep the selection where it is, instead of taking it to the first title.
+     */
+    private static final long CW_HOLD_MS = 60000;
+    private long cwHoldUntil;
+    /** When the last of those actions finished: anything read from Nuvio's row before then is out of date. */
+    private volatile long cwActedAt;
+    /** Titles just removed: left out until the hold ends, in case Nuvio's first rewrite still lists them. */
+    private final java.util.Set<String> cwGone = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private void endCwHold() { cwHoldUntil = 0; cwGone.clear(); }
+
     /** The item is gone from Nuvio's row: drop it here too, keeping the selection in the same place. */
     private void cwActionDone(Nuvio.Item it, boolean ok, String msg) {
         if (!ok) { Toast.makeText(this, t(R.string.nuvio_failed), Toast.LENGTH_SHORT).show(); return; }
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
         if (nuvio == null) return;
-        int at = cwItems.indexOf(it);
-        nuvio.continueWatching.remove(it);
+        cwActedAt = android.os.SystemClock.elapsedRealtime();
+        cwHoldUntil = cwActedAt + CW_HOLD_MS;
+        final String gone = it.key();
+        cwGone.add(gone);
+        nuvio.continueWatching.removeIf(x -> gone.equals(x.key()));
+        nuvio.otherContinue.removeIf(x -> gone.equals(x.key()));
+        // Counted as already shown, so Nuvio's own rewrite without this title isn't news (nor a profile switch).
+        cwSig = cwSigOf(nuvio);
+        detectCwSwitch(nuvio);
+        refillCwInPlace();
+    }
+
+    private List<String> cwItemKeys() {
+        List<String> out = new ArrayList<>();
+        for (Nuvio.Item it : cwItems) out.add(it.key());
+        return out;
+    }
+
+    /** Redraws Continue watching with the selection (or the place Up/Down returns to) staying on the same title, or its neighbour. */
+    private void refillCwInPlace() {
+        List<String> before = cwItemKeys();
+        View f = getCurrentFocus();
+        int at = f != null && f.getParent() == cwRow ? cwRow.indexOfChild(f) : -1;
         fillContinue();
         stopAtEdges(cwRow);
-        if (cwRow.getChildCount() > 0) cwRow.getChildAt(Math.max(0, Math.min(at, cwRow.getChildCount() - 1))).requestFocus();
+        defaultFocusId = cwRow.getChildCount() > 0 ? cwRow.getChildAt(0).getId()
+                : svcRow.getChildCount() > 0 ? svcRow.getChildAt(0).getId() : defaultFocusId;
+        List<String> after = cwItemKeys();
+        rowMemory[0] = CwPlace.find(before, rowMemory[0], after);
+        rememberFirstWall();
+        if (at < 0) return;
+        int to = CwPlace.find(before, at, after);
+        if (to >= 0 && to < cwRow.getChildCount()) cwRow.getChildAt(to).requestFocus();
         else focusDefault();
     }
 
@@ -6661,11 +6704,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         if (cwRow == null || cwRow.getChildCount() == 0) return;
         rowMemory[0] = 0;
         cwFresh = true;
-        if (!cwItems.isEmpty()) {
-            // The fallback backdrop follows the first item too, not the one highlighted before the change.
-            Nuvio.Item first = cwItems.get(0);
-            rememberWall(first, Img.sized(first.art(), wallSize(this)));
-        }
+        rememberFirstWall();
         scrollCwToStart();
         View f = getCurrentFocus();
         boolean onCw = force || f != null && f.getParent() == cwRow;
@@ -6673,6 +6712,13 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean free = !menuOpen && !ambient && rearrangeView == null && hasWindowFocus();
         // Already in the row (a pop-up over it included), or a profile switch: the selection moves to the first item.
         if (onCw || free && (f == null || idle && !backFromApp)) cwRow.post(this::selectFirstCw);
+    }
+
+    /** The fallback backdrop follows the row's first item, not the one highlighted before a change. */
+    private void rememberFirstWall() {
+        if (cwItems.isEmpty()) return;
+        Nuvio.Item first = cwItems.get(0);
+        rememberWall(first, Img.sized(first.art(), wallSize(this)));
     }
 
     private void scrollCwToStart() {
@@ -6757,6 +6803,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private long cwSwitchSettleUntil;
     private boolean cwSwitchFlashed;
 
+    /** What the rows show, as text: the same text means there's nothing to redraw. */
+    private static String cwSigOf(Nuvio.Result r) {
+        StringBuilder sg = new StringBuilder();
+        for (Nuvio.Item it : r.continueWatching) sg.append(it.key()).append('@').append(Math.round(it.progress() * 100)).append(';');
+        sg.append('|');
+        for (Nuvio.Item it : r.otherContinue) sg.append(it.key()).append('@').append(Math.round(it.progress() * 100)).append(';');
+        sg.append('|');
+        for (Nuvio.Item it : r.picks) sg.append(it.key()).append(';');
+        return sg.toString();
+    }
+
     private void loadNuvio() { loadNuvio(false); }
 
     /**
@@ -6765,18 +6822,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      */
     private void loadNuvio(final boolean quiet) {
         nuvioAt = System.currentTimeMillis();
+        if (android.os.SystemClock.elapsedRealtime() >= cwHoldUntil) endCwHold();
         U.IO.execute(() -> {
+            final long readAt = android.os.SystemClock.elapsedRealtime();
             final Nuvio.Result r = Nuvio.load(getApplicationContext());
             Nuvio.applyWallpapers(getApplicationContext(), r, false);
-            final StringBuilder sg = new StringBuilder();
             CwSources.noteSeen(getApplicationContext(), r.otherContinue);
-            for (Nuvio.Item it : r.continueWatching) sg.append(it.key()).append('@').append(Math.round(it.progress() * 100)).append(';');
-            sg.append('|');
-            for (Nuvio.Item it : r.otherContinue) sg.append(it.key()).append('@').append(Math.round(it.progress() * 100)).append(';');
-            sg.append('|');
-            for (Nuvio.Item it : r.picks) sg.append(it.key()).append(';');
-            final String sig = sg.toString();
+            r.continueWatching.removeIf(it -> cwGone.contains(it.key()));
+            r.otherContinue.removeIf(it -> cwGone.contains(it.key()));
+            final String sig = cwSigOf(r);
             final Runnable show = () -> {
+                if (readAt <= cwActedAt) { loadNuvio(quiet); return; } // read before a title was removed: look again
                 if (quiet && sig.equals(cwSig) && nuvio != null) return; // nothing new
                 cwSig = sig;
                 nuvio = r;
@@ -6791,6 +6847,18 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     // The rest of a switch already shown arrives as a plain update: one flash per switch.
                     if (cwSwitchFlashed) switched = false;
                     else if (switched) { cwSwitchFlashed = true; cwSwitchSettleUntil = Math.max(cwSwitchSettleUntil, nowMs + CW_SWITCH_SETTLE_MS); }
+                }
+                if (switched && cwHoldUntil != 0) {
+                    // Another profile's row: a title removed from the last one may well belong in it.
+                    boolean hid = !cwGone.isEmpty();
+                    endCwHold();
+                    if (hid) loadNuvio(true);
+                }
+                if (nowMs < cwHoldUntil && nowMs >= cwSwitchSettleUntil) {
+                    // Nuvio catching up with a title you just removed or marked watched: you stay where you are.
+                    refillCwInPlace();
+                    checkWallSoon(WALL_CHECK_MS);
+                    return;
                 }
                 fillContinue();
                 checkWallSoon(WALL_CHECK_MS);

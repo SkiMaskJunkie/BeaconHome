@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Remove and carry on", "Dec 21", "Removing a Continue watching title keeps your place in the row", null,
+                    Icon.CHECK, "After Remove or Mark as watched, the selection stays on the next title instead of jumping to the first a few seconds later"),
             new Entry("Steadier Continue watching", "Dec 21", "Coming back to Home no longer makes Continue watching flicker", null,
                     Icon.CHECK, "Title logos stay ready, so the row no longer flashes plain titles and jumps in width as you return"),
             new Entry("Selection stays put", "Dec 21", "Coming back to Home from an app keeps the selection where it was", null,
