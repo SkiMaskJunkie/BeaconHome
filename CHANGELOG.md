@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Lumen Tube
+
+**Dec 21** · Our SmartTube now goes by Lumen Tube
+
+- Updates & downloads lists it as Lumen Tube, with its new icon and banner
+
 ## Glass music controls
 
 **Dec 20** · The screensaver's music buttons now sit in one glass capsule
