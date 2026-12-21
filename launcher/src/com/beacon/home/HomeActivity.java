@@ -309,6 +309,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     @Override protected void onStart() {
         super.onStart();
         started = true;
+        // Back from an app (not a wake or a fresh start): the selection the TV put back, usually the app you opened, stays put.
+        backFromApp = !wakePending;
         if (!helperChecked) { helperChecked = true; NuvioBeaconInstaller.updateHomeButtonIfOld(this); }
         lastInput = System.currentTimeMillis();
         if (picturesFreed) restorePictures();
@@ -615,6 +617,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // screen-on broadcast arrives, and its ordinary refresh must not stand in for the wake one.
             if (Intent.ACTION_SCREEN_OFF.equals(a)) { wakePending = true; wakeTries = 0; U.MAIN.removeCallbacks(wakeCheck); return; }
             wakePending = true;
+            backFromApp = false;   // waking up hands the selection back to Continue watching
             U.MAIN.removeCallbacks(wakeCheck);
             U.MAIN.post(wakeCheck);
             // Waking up counts as a refresh: the row starts again from the most recently watched item.
@@ -6624,6 +6627,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
     private long lastKeyAt;
     /** Pressing keys more recently than this means you're finding your way somewhere: Continue watching doesn't take the selection. */
     private static final long CW_BUSY_MS = 6000;
+    /**
+     * Home came back from another app (not a wake or a fresh start, and the TV hasn't slept since). Nuvio rewrites Continue
+     * watching a few seconds after you return from watching something; that update must not pull the selection
+     * off the app you came back to, so the row is only scrolled back to its start.
+     */
+    private boolean backFromApp;
 
     /**
      * Continue watching changed, or the TV woke: the row goes back to its start and its first (most recently
@@ -6645,7 +6654,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         boolean idle = android.os.SystemClock.elapsedRealtime() - lastKeyAt > CW_BUSY_MS;
         boolean free = !menuOpen && !ambient && rearrangeView == null && hasWindowFocus();
         // Already in the row (a pop-up over it included), or a profile switch: the selection moves to the first item.
-        if (onCw || free && (f == null || idle)) cwRow.post(this::selectFirstCw);
+        if (onCw || free && (f == null || idle && !backFromApp)) cwRow.post(this::selectFirstCw);
     }
 
     private void scrollCwToStart() {

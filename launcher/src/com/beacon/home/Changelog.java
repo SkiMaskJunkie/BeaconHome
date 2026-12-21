@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Selection stays put", "Dec 21", "Coming back to Home from an app keeps the selection where it was", null,
+                    Icon.CHECK, "Continue watching updating a few seconds later no longer pulls the selection up to it"),
             new Entry("Lumen Tube", "Dec 21", "Our SmartTube now goes by Lumen Tube", null,
                     Icon.DOWNLOAD, "Updates & downloads lists it as Lumen Tube, with its new icon and banner"),
             new Entry("Glass music controls", "Dec 20", "The screensaver's music buttons now sit in one glass capsule", null,
