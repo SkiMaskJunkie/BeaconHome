@@ -32,6 +32,8 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Lumen Tube", "Dec 21", "Our SmartTube now goes by Lumen Tube", null,
+                    Icon.DOWNLOAD, "Updates & downloads lists it as Lumen Tube, with its new icon and banner"),
             new Entry("Glass music controls", "Dec 20", "The screensaver's music buttons now sit in one glass capsule", null,
                     Icon.SPEAKER, "Previous, Pause and Next share a frosted capsule above the song, clear of the dots",
                     Icon.CHECK, "The white selector slides from button to button as you press Left and Right"),

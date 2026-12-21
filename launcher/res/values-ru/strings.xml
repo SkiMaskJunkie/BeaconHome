@@ -104,7 +104,7 @@
     <string name="hub_ss_sub">%1$s · предпросмотр, смена картинок</string>
     <string name="hub_system_sub">Настройки профиля, память, главный экран, Nuvio, скрытые приложения, язык</string>
     <string name="hub_updates_pending">Доступно обновление beacon · загрузки, список изменений</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, список изменений</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, список изменений</string>
     <string name="installer_failed">Не удалось запустить установщик · выберите, чтобы повторить</string>
     <string name="lang_device">Язык устройства</string>
     <string name="language">Язык</string>
@@ -122,8 +122,8 @@
     <string name="lt_sub">Отдельное приложение с ТВ-гидом</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">Доступно обновление · %1$s (у вас %2$s)</string>
-    <string name="st_download">SmartTube Beacon</string>
-    <string name="st_update">SmartTube Beacon</string>
+    <string name="st_download">Lumen Tube</string>
+    <string name="st_update">Lumen Tube</string>
     <string name="st_sub">YouTube для ТВ без рекламы от yuliskov</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, неофициальное приложение от Yigder</string>

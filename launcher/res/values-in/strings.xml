@@ -100,7 +100,7 @@
     <string name="hub_ss_sub">%1$s · pratinjau, kecepatan gambar</string>
     <string name="hub_system_sub">Setelan profil, memori, layar utama, Nuvio, aplikasi tersembunyi, bahasa</string>
     <string name="hub_updates_pending">Pembaruan beacon tersedia · unduhan, yang baru</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, yang baru</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, yang baru</string>
     <string name="installer_failed">Tidak bisa memulai pemasang · pilih untuk mencoba lagi</string>
     <string name="lang_device">Bahasa perangkat</string>
     <string name="language">Bahasa</string>
@@ -116,8 +116,8 @@
     <string name="lt_sub">Panduan TV langsung yang berdiri sendiri</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">Pembaruan tersedia · %1$s (Anda punya %2$s)</string>
-    <string name="st_download">SmartTube Beacon</string>
-    <string name="st_update">SmartTube Beacon</string>
+    <string name="st_download">Lumen Tube</string>
+    <string name="st_update">Lumen Tube</string>
     <string name="st_sub">YouTube untuk TV tanpa iklan, oleh yuliskov</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, aplikasi tidak resmi dari Yigder</string>

@@ -100,7 +100,7 @@
     <string name="hub_ss_sub">%1$s · xem trước, tốc độ đổi ảnh</string>
     <string name="hub_system_sub">Cài đặt hồ sơ, bộ nhớ, màn hình chính, Nuvio, ứng dụng ẩn, ngôn ngữ</string>
     <string name="hub_updates_pending">Có bản cập nhật beacon · tải xuống, có gì mới</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, có gì mới</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, có gì mới</string>
     <string name="installer_failed">Không mở được trình cài đặt · chọn để thử lại</string>
     <string name="lang_device">Ngôn ngữ thiết bị</string>
     <string name="language">Ngôn ngữ</string>
@@ -116,8 +116,8 @@
     <string name="lt_sub">Ứng dụng lịch truyền hình trực tiếp riêng</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">Có bản cập nhật · %1$s (bạn đang có %2$s)</string>
-    <string name="st_download">SmartTube Beacon</string>
-    <string name="st_update">SmartTube Beacon</string>
+    <string name="st_download">Lumen Tube</string>
+    <string name="st_update">Lumen Tube</string>
     <string name="st_sub">YouTube cho TV không quảng cáo, của yuliskov</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, ứng dụng không chính thức của Yigder</string>

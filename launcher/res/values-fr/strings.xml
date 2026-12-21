@@ -100,7 +100,7 @@
     <string name="hub_ss_sub">%1$s · aperçu, vitesse des images</string>
     <string name="hub_system_sub">Réglages du profil, mémoire, écran d’accueil, Nuvio, applis masquées, langue</string>
     <string name="hub_updates_pending">Mise à jour de beacon disponible · téléchargements, nouveautés</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, SmartTube, nouveautés</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, nouveautés</string>
     <string name="installer_failed">Impossible de lancer l’installation · sélectionnez pour réessayer</string>
     <string name="lang_device">Langue de l’appareil</string>
     <string name="language">Langue</string>
@@ -116,8 +116,8 @@
     <string name="lt_sub">Le guide TV en direct autonome</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">Mise à jour disponible · %1$s (vous avez %2$s)</string>
-    <string name="st_download">SmartTube Beacon</string>
-    <string name="st_update">SmartTube Beacon</string>
+    <string name="st_download">Lumen Tube</string>
+    <string name="st_update">Lumen Tube</string>
     <string name="st_sub">YouTube pour la TV sans publicité, par yuliskov</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, appli non officielle de Yigder</string>
