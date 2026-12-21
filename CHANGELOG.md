@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Steadier Continue watching
+
+**Dec 21** · Coming back to Home no longer makes Continue watching flicker
+
+- Title logos stay ready, so the row no longer flashes plain titles and jumps in width as you return
+
 ## Selection stays put
 
 **Dec 21** · Coming back to Home from an app keeps the selection where it was
