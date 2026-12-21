@@ -675,7 +675,7 @@
     <string name="wn_st_2">Un panel de reproducción flotante, temas de color y cambio rápido de cuenta</string>
     <string name="wn_st_home">Inicio</string>
     <string name="wn_st_player">Reproductor</string>
-    <string name="wn_st_again">¿Tenías SmartTube de beacon? Ahora se llama SmartTube Beacon y es una app nueva, así que la antigua no recibirá actualizaciones. Descárgala de nuevo en Menú, %1$s, %2$s.</string>
+    <string name="wn_st_again">¿Tenías SmartTube de beacon? Ahora se llama Lumen Tube y es una app nueva, así que la antigua no recibirá actualizaciones. Descárgala de nuevo en Menú, %1$s, %2$s.</string>
     <string name="setup_np_kicker">REPRODUCIENDO</string>
     <string name="setup_np_title">¿Mostrar lo que suena?</string>
     <string name="setup_np_sub">Cuando suena música en segundo plano, beacon muestra la portada, la canción y el artista arriba en Inicio, y el salvapantallas se convierte en una vista de música.</string>

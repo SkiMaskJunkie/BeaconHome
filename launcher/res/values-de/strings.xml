@@ -664,7 +664,7 @@
     <string name="wn_st_2">Ein schwebendes Player-Feld, Farbthemen und schneller Kontowechsel</string>
     <string name="wn_st_home">Start</string>
     <string name="wn_st_player">Player</string>
-    <string name="wn_st_again">SmartTube schon über beacon installiert? Es heißt jetzt SmartTube Beacon und ist eine neue App, die alte bekommt keine Updates mehr. Lade es erneut unter Menü, %1$s, %2$s.</string>
+    <string name="wn_st_again">SmartTube schon über beacon installiert? Es heißt jetzt Lumen Tube und ist eine neue App, die alte bekommt keine Updates mehr. Lade es erneut unter Menü, %1$s, %2$s.</string>
     <string name="setup_np_kicker">LÄUFT GERADE</string>
     <string name="setup_np_title">Zeigen, was läuft?</string>
     <string name="setup_np_sub">Läuft Musik im Hintergrund, zeigt beacon Cover, Song und Künstler oben auf dem Startbildschirm, und der Bildschirmschoner wird zur Musikansicht.</string>

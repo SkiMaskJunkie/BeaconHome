@@ -687,7 +687,7 @@
     <string name="wn_st_2">Плавающая панель плеера, цветовые темы и быстрая смена аккаунта</string>
     <string name="wn_st_home">Главная</string>
     <string name="wn_st_player">Плеер</string>
-    <string name="wn_st_again">Уже был SmartTube из beacon? Он переименован в SmartTube Beacon и стал новым приложением, поэтому старое не будет обновляться. Скачайте снова: Меню, %1$s, %2$s.</string>
+    <string name="wn_st_again">Уже был SmartTube из beacon? Он переименован в Lumen Tube и стал новым приложением, поэтому старое не будет обновляться. Скачайте снова: Меню, %1$s, %2$s.</string>
     <string name="setup_np_kicker">СЕЙЧАС ИГРАЕТ</string>
     <string name="setup_np_title">Показывать, что играет?</string>
     <string name="setup_np_sub">Когда в фоне играет музыка, beacon показывает обложку, песню и исполнителя вверху главного экрана, а заставка становится музыкальной.</string>

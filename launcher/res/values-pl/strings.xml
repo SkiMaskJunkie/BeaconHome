@@ -678,7 +678,7 @@
     <string name="wn_st_2">Pływający panel odtwarzacza, motywy kolorów i szybka zmiana konta</string>
     <string name="wn_st_home">Start</string>
     <string name="wn_st_player">Odtwarzacz</string>
-    <string name="wn_st_again">Masz SmartTube z beacon? Zmienił nazwę na SmartTube Beacon i jest teraz nową aplikacją, więc stara nie będzie aktualizowana. Pobierz go ponownie w Menu, %1$s, %2$s.</string>
+    <string name="wn_st_again">Masz SmartTube z beacon? Zmienił nazwę na Lumen Tube i jest teraz nową aplikacją, więc stara nie będzie aktualizowana. Pobierz go ponownie w Menu, %1$s, %2$s.</string>
     <string name="setup_np_kicker">TERAZ ODTWARZANE</string>
     <string name="setup_np_title">Pokazywać, co gra?</string>
     <string name="setup_np_sub">Gdy w tle gra muzyka, beacon pokazuje okładkę, utwór i wykonawcę u góry ekranu głównego, a wygaszacz zmienia się w widok muzyki.</string>

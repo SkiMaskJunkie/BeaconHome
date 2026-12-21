@@ -664,7 +664,7 @@
     <string name="wn_st_2">Um painel de leitor flutuante, temas de cores e troca rápida de conta</string>
     <string name="wn_st_home">Início</string>
     <string name="wn_st_player">Leitor</string>
-    <string name="wn_st_again">Já tinha o SmartTube do beacon? Passou a chamar-se SmartTube Beacon e é uma app nova, por isso a antiga não recebe atualizações. Transfira-a de novo em Menu, %1$s, %2$s.</string>
+    <string name="wn_st_again">Já tinha o SmartTube do beacon? Passou a chamar-se Lumen Tube e é uma app nova, por isso a antiga não recebe atualizações. Transfira-a de novo em Menu, %1$s, %2$s.</string>
     <string name="setup_np_kicker">A TOCAR</string>
     <string name="setup_np_title">Mostrar o que está a tocar?</string>
     <string name="setup_np_sub">Quando há música em segundo plano, o beacon mostra a capa, a música e o artista no topo do Início, e a proteção de ecrã torna-se uma vista de música.</string>

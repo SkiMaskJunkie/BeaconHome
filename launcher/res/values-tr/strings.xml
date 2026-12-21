@@ -664,7 +664,7 @@
     <string name="wn_st_2">Yüzen oynatıcı paneli, renk temaları ve hızlı hesap değiştirme</string>
     <string name="wn_st_home">Ana ekran</string>
     <string name="wn_st_player">Oynatıcı</string>
-    <string name="wn_st_again">SmartTube\'u daha önce beacon\'dan mı yüklediniz? Adı SmartTube Beacon oldu ve artık yeni bir uygulama, eskisi güncelleme almayacak. Menü, %1$s, %2$s içinden yeniden indirin.</string>
+    <string name="wn_st_again">SmartTube\'u daha önce beacon\'dan mı yüklediniz? Adı Lumen Tube oldu ve artık yeni bir uygulama, eskisi güncelleme almayacak. Menü, %1$s, %2$s içinden yeniden indirin.</string>
     <string name="setup_np_kicker">ŞİMDİ ÇALIYOR</string>
     <string name="setup_np_title">Çalanı göster?</string>
     <string name="setup_np_sub">Arka planda müzik çalarken beacon ana ekranın üstünde kapağı, şarkıyı ve sanatçıyı gösterir; ekran koruyucu da müzik görünümüne dönüşür.</string>

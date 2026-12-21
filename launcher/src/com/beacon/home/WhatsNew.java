@@ -152,7 +152,7 @@ final class WhatsNew {
             second = false;
             root.removeAllViews();
             View card = card();
-            FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(V.dp(700), V.dp(392), Gravity.CENTER);
+            FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(V.dp(700), V.dp(420), Gravity.CENTER);
             root.addView(card, cp);
             V.unclipAll(root);
             View f = root.findViewWithTag("primary");
@@ -224,7 +224,7 @@ final class WhatsNew {
                 dl.setColor(0xFFFFD27A);
                 box.addView(dl, lp(V.dp(12), V.dp(12), 0, V.dp(1), V.dp(7), 0));
                 TextView wt = V.text(h, t(cur.warn, t(R.string.page_updates), t(R.string.get_apps)), 9, 600, 0xFFFFE6B0);
-                wt.setLineSpacing(0, 1.25f);
+                wt.setLineSpacing(0, 1.15f);
                 box.addView(wt, new LinearLayout.LayoutParams(0, U.WRAP, 1f));
                 col.addView(box, lp(U.MATCH, U.WRAP, 0, V.dp(3), 0, 0));
             }

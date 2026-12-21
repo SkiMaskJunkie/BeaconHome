@@ -664,7 +664,7 @@
     <string name="wn_st_2">तैरता प्लेयर पैनल, रंग थीम और जल्दी अकाउंट बदलना</string>
     <string name="wn_st_home">होम</string>
     <string name="wn_st_player">प्लेयर</string>
-    <string name="wn_st_again">पहले beacon से SmartTube लिया था? इसका नाम अब SmartTube Beacon है और यह नया ऐप है, इसलिए पुराने को अपडेट नहीं मिलेंगे। मेन्यू, %1$s, %2$s से फिर से डाउनलोड करें।</string>
+    <string name="wn_st_again">पहले beacon से SmartTube लिया था? इसका नाम अब Lumen Tube है और यह नया ऐप है, इसलिए पुराने को अपडेट नहीं मिलेंगे। मेन्यू, %1$s, %2$s से फिर से डाउनलोड करें।</string>
     <string name="setup_np_kicker">अभी चल रहा है</string>
     <string name="setup_np_title">क्या चल रहा है, दिखाएँ?</string>
     <string name="setup_np_sub">जब बैकग्राउंड में संगीत चलता है, beacon होम के ऊपर कवर, गाना और कलाकार दिखाता है, और स्क्रीनसेवर संगीत दृश्य बन जाता है।</string>
