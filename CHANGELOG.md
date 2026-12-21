@@ -4,6 +4,12 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Selection stays put
+
+**Dec 21** · Coming back to Home from an app keeps the selection where it was
+
+- Continue watching updating a few seconds later no longer pulls the selection up to it
+
 ## Lumen Tube
 
 **Dec 21** · Our SmartTube now goes by Lumen Tube
