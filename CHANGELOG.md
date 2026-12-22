@@ -15,8 +15,8 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 
 **Dec 22** · Pills, docks and buttons on Home now blur the artwork behind them
 
-- Works with Frosted glass, Smoke and Slate, on Continue watching, the dock, the beacon menu button and the top right buttons
-- Smoke and Slate are more see-through on Home, so the blur shows
+- Works with Frosted glass and Smoke, on Continue watching, the dock, the beacon menu button and the top right buttons
+- Smoke is now a see-through dark grey-blue, and Slate is solid, matching the rows in its menu
 - Each backdrop is blurred once at a tiny size, so Home stays light on the TV
 - The beacon menu and pop-up menus stay solid, so they're easy to read
 
