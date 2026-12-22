@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Nuvio Beacon + IPTV updates
+
+**Dec 22** · Updates & downloads now shows when a newer Nuvio Beacon + IPTV is out
+
+- The Nuvio Beacon + IPTV row says Update with both version numbers; select it to install
+- A stable version now counts as newer than its own betas
+
 ## Remove and carry on
 
 **Dec 21** · Removing a Continue watching title keeps your place in the row
