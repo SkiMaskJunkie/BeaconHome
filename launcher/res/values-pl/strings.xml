@@ -100,7 +100,7 @@
     <string name="hub_ss_sub">%1$s · podgląd, tempo obrazów</string>
     <string name="hub_system_sub">Ustawienia profilu, pamięć, ekran główny, Nuvio, ukryte aplikacje, język</string>
     <string name="hub_updates_pending">Dostępna aktualizacja beacon · pobieranie, co nowego</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, co nowego</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, co nowego</string>
     <string name="installer_failed">Nie udało się uruchomić instalatora · wybierz, aby ponowić</string>
     <string name="lang_device">Język urządzenia</string>
     <string name="language">Język</string>
@@ -116,8 +116,8 @@
     <string name="lt_sub">Samodzielny przewodnik telewizji na żywo</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">Dostępna aktualizacja · %1$s (masz %2$s)</string>
-    <string name="st_download">Lumen Tube</string>
-    <string name="st_update">Lumen Tube</string>
+    <string name="st_download">LumiTube</string>
+    <string name="st_update">LumiTube</string>
     <string name="st_sub">YouTube na telewizor bez reklam, autor: yuliskov</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, nieoficjalna aplikacja od Yigder</string>
@@ -678,7 +678,7 @@
     <string name="wn_st_2">Pływający panel odtwarzacza, motywy kolorów i szybka zmiana konta</string>
     <string name="wn_st_home">Start</string>
     <string name="wn_st_player">Odtwarzacz</string>
-    <string name="wn_st_again">Masz SmartTube z beacon? Zmienił nazwę na Lumen Tube i jest teraz nową aplikacją, więc stara nie będzie aktualizowana. Pobierz go ponownie w Menu, %1$s, %2$s.</string>
+    <string name="wn_st_again">Masz SmartTube z beacon? Zmienił nazwę na LumiTube i jest teraz nową aplikacją, więc stara nie będzie aktualizowana. Pobierz go ponownie w Menu, %1$s, %2$s.</string>
     <string name="setup_np_kicker">TERAZ ODTWARZANE</string>
     <string name="setup_np_title">Pokazywać, co gra?</string>
     <string name="setup_np_sub">Gdy w tle gra muzyka, beacon pokazuje okładkę, utwór i wykonawcę u góry ekranu głównego, a wygaszacz zmienia się w widok muzyki.</string>

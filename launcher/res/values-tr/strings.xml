@@ -100,7 +100,7 @@
     <string name="hub_ss_sub">%1$s · önizleme, görsel hızı</string>
     <string name="hub_system_sub">Profil ayarları, bellek, ana ekran, Nuvio, gizli uygulamalar, dil</string>
     <string name="hub_updates_pending">beacon güncellemesi var · indirmeler, yenilikler</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, yenilikler</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, yenilikler</string>
     <string name="installer_failed">Yükleyici başlatılamadı · tekrar denemek için seçin</string>
     <string name="lang_device">Cihaz dili</string>
     <string name="language">Dil</string>
@@ -116,8 +116,8 @@
     <string name="lt_sub">Bağımsız canlı TV rehberi</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">Güncelleme var · %1$s (sizdeki %2$s)</string>
-    <string name="st_download">Lumen Tube</string>
-    <string name="st_update">Lumen Tube</string>
+    <string name="st_download">LumiTube</string>
+    <string name="st_update">LumiTube</string>
     <string name="st_sub">Reklamsız TV için YouTube, yuliskov</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, Yigder\'ın resmi olmayan uygulaması</string>
@@ -664,7 +664,7 @@
     <string name="wn_st_2">Yüzen oynatıcı paneli, renk temaları ve hızlı hesap değiştirme</string>
     <string name="wn_st_home">Ana ekran</string>
     <string name="wn_st_player">Oynatıcı</string>
-    <string name="wn_st_again">SmartTube\'u daha önce beacon\'dan mı yüklediniz? Adı Lumen Tube oldu ve artık yeni bir uygulama, eskisi güncelleme almayacak. Menü, %1$s, %2$s içinden yeniden indirin.</string>
+    <string name="wn_st_again">SmartTube\'u daha önce beacon\'dan mı yüklediniz? Adı LumiTube oldu ve artık yeni bir uygulama, eskisi güncelleme almayacak. Menü, %1$s, %2$s içinden yeniden indirin.</string>
     <string name="setup_np_kicker">ŞİMDİ ÇALIYOR</string>
     <string name="setup_np_title">Çalanı göster?</string>
     <string name="setup_np_sub">Arka planda müzik çalarken beacon ana ekranın üstünde kapağı, şarkıyı ve sanatçıyı gösterir; ekran koruyucu da müzik görünümüne dönüşür.</string>

@@ -100,7 +100,7 @@
     <string name="hub_ss_sub">%1$s · Vorschau, Bildwechsel</string>
     <string name="hub_system_sub">Profileinstellungen, Speicher, Startbildschirm, Nuvio, ausgeblendete Apps, Sprache</string>
     <string name="hub_updates_pending">beacon-Update verfügbar · Downloads, Neuigkeiten</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, Neuigkeiten</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, Neuigkeiten</string>
     <string name="installer_failed">Installer konnte nicht gestartet werden · zum Wiederholen auswählen</string>
     <string name="lang_device">Gerätesprache</string>
     <string name="language">Sprache</string>
@@ -116,8 +116,8 @@
     <string name="lt_sub">Das eigenständige Live-TV-Programm</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">Update verfügbar · %1$s (du hast %2$s)</string>
-    <string name="st_download">Lumen Tube</string>
-    <string name="st_update">Lumen Tube</string>
+    <string name="st_download">LumiTube</string>
+    <string name="st_update">LumiTube</string>
     <string name="st_sub">YouTube für den Fernseher ohne Werbung, von yuliskov</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, inoffizielle App von Yigder</string>
@@ -664,7 +664,7 @@
     <string name="wn_st_2">Ein schwebendes Player-Feld, Farbthemen und schneller Kontowechsel</string>
     <string name="wn_st_home">Start</string>
     <string name="wn_st_player">Player</string>
-    <string name="wn_st_again">SmartTube schon über beacon installiert? Es heißt jetzt Lumen Tube und ist eine neue App, die alte bekommt keine Updates mehr. Lade es erneut unter Menü, %1$s, %2$s.</string>
+    <string name="wn_st_again">SmartTube schon über beacon installiert? Es heißt jetzt LumiTube und ist eine neue App, die alte bekommt keine Updates mehr. Lade es erneut unter Menü, %1$s, %2$s.</string>
     <string name="setup_np_kicker">LÄUFT GERADE</string>
     <string name="setup_np_title">Zeigen, was läuft?</string>
     <string name="setup_np_sub">Läuft Musik im Hintergrund, zeigt beacon Cover, Song und Künstler oben auf dem Startbildschirm, und der Bildschirmschoner wird zur Musikansicht.</string>

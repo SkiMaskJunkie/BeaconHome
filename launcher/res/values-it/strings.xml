@@ -100,7 +100,7 @@
     <string name="hub_ss_sub">%1$s · anteprima, velocità immagini</string>
     <string name="hub_system_sub">Impostazioni profilo, memoria, schermata Home, Nuvio, app nascoste, lingua</string>
     <string name="hub_updates_pending">Aggiornamento di beacon disponibile · download, novità</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, novità</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, novità</string>
     <string name="installer_failed">Impossibile avviare l’installazione · seleziona per riprovare</string>
     <string name="lang_device">Lingua del dispositivo</string>
     <string name="language">Lingua</string>
@@ -116,8 +116,8 @@
     <string name="lt_sub">La guida TV in diretta indipendente</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">Aggiornamento disponibile · %1$s (hai %2$s)</string>
-    <string name="st_download">Lumen Tube</string>
-    <string name="st_update">Lumen Tube</string>
+    <string name="st_download">LumiTube</string>
+    <string name="st_update">LumiTube</string>
     <string name="st_sub">YouTube per la TV senza pubblicità, di yuliskov</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, app non ufficiale di Yigder</string>
@@ -666,7 +666,7 @@
     <string name="wn_st_2">Un pannello del player fluttuante, temi a colori e cambio account rapido</string>
     <string name="wn_st_home">Home</string>
     <string name="wn_st_player">Player</string>
-    <string name="wn_st_again">Avevi SmartTube da beacon? Ora si chiama Lumen Tube ed è una nuova app, quindi la vecchia non riceverà aggiornamenti. Scaricala di nuovo da Menu, %1$s, %2$s.</string>
+    <string name="wn_st_again">Avevi SmartTube da beacon? Ora si chiama LumiTube ed è una nuova app, quindi la vecchia non riceverà aggiornamenti. Scaricala di nuovo da Menu, %1$s, %2$s.</string>
     <string name="setup_np_kicker">IN RIPRODUZIONE</string>
     <string name="setup_np_title">Mostrare cosa suona?</string>
     <string name="setup_np_sub">Quando c\'è musica in sottofondo, beacon mostra copertina, brano e artista in alto nella Home, e il salvaschermo diventa una vista musicale.</string>

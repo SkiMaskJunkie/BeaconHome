@@ -104,7 +104,7 @@
     <string name="hub_ss_sub">%1$s · preview, artwork speed</string>
     <string name="hub_system_sub">Profile settings, memory, home screen, Nuvio, hidden apps, language</string>
     <string name="hub_updates_pending">beacon update available · downloads, changelog</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, changelog</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, changelog</string>
     <string name="installer_failed">Couldn\'t start the installer · select to retry</string>
     <string name="lang_device">Device language</string>
     <string name="language">Language</string>
@@ -122,8 +122,8 @@
     <string name="lt_sub">The stand-alone Live TV guide</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">Update available · %1$s (you have %2$s)</string>
-    <string name="st_download">Lumen Tube</string>
-    <string name="st_update">Lumen Tube</string>
+    <string name="st_download">LumiTube</string>
+    <string name="st_update">LumiTube</string>
     <string name="st_sub">YouTube for TV with no ads, by yuliskov</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, unofficial app by Yigder</string>
@@ -675,7 +675,7 @@
     <string name="wn_st_2">A floating player panel, colour themes and quick account switching</string>
     <string name="wn_st_home">Home</string>
     <string name="wn_st_player">Player</string>
-    <string name="wn_st_again">Had SmartTube from beacon before? It\'s been renamed to Lumen Tube and is now a new app, so the old one won\'t get updates. Download it again from Menu, %1$s, %2$s.</string>
+    <string name="wn_st_again">Had SmartTube from beacon before? It\'s been renamed to LumiTube and is now a new app, so the old one won\'t get updates. Download it again from Menu, %1$s, %2$s.</string>
     <string name="setup_np_kicker">NOW PLAYING</string>
     <string name="setup_np_title">Show what\'s playing?</string>
     <string name="setup_np_sub">When music plays in the background, beacon shows its cover, the song and the artist at the top of Home, and the screensaver turns into a music view.</string>

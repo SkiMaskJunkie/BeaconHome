@@ -100,7 +100,7 @@
     <string name="hub_ss_sub">%1$s · xem trước, tốc độ đổi ảnh</string>
     <string name="hub_system_sub">Cài đặt hồ sơ, bộ nhớ, màn hình chính, Nuvio, ứng dụng ẩn, ngôn ngữ</string>
     <string name="hub_updates_pending">Có bản cập nhật beacon · tải xuống, có gì mới</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, có gì mới</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, có gì mới</string>
     <string name="installer_failed">Không mở được trình cài đặt · chọn để thử lại</string>
     <string name="lang_device">Ngôn ngữ thiết bị</string>
     <string name="language">Ngôn ngữ</string>
@@ -116,8 +116,8 @@
     <string name="lt_sub">Ứng dụng lịch truyền hình trực tiếp riêng</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">Có bản cập nhật · %1$s (bạn đang có %2$s)</string>
-    <string name="st_download">Lumen Tube</string>
-    <string name="st_update">Lumen Tube</string>
+    <string name="st_download">LumiTube</string>
+    <string name="st_update">LumiTube</string>
     <string name="st_sub">YouTube cho TV không quảng cáo, của yuliskov</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, ứng dụng không chính thức của Yigder</string>
@@ -657,7 +657,7 @@
     <string name="wn_st_2">Bảng trình phát nổi, chủ đề màu và đổi tài khoản nhanh</string>
     <string name="wn_st_home">Trang chủ</string>
     <string name="wn_st_player">Trình phát</string>
-    <string name="wn_st_again">Đã cài SmartTube từ beacon trước đây? Ứng dụng đã đổi tên thành Lumen Tube và là ứng dụng mới, nên bản cũ sẽ không được cập nhật. Tải lại trong Menu, %1$s, %2$s.</string>
+    <string name="wn_st_again">Đã cài SmartTube từ beacon trước đây? Ứng dụng đã đổi tên thành LumiTube và là ứng dụng mới, nên bản cũ sẽ không được cập nhật. Tải lại trong Menu, %1$s, %2$s.</string>
     <string name="setup_np_kicker">ĐANG PHÁT</string>
     <string name="setup_np_title">Hiện bài đang phát?</string>
     <string name="setup_np_sub">Khi có nhạc phát nền, beacon hiện bìa, bài hát và nghệ sĩ ở đầu màn hình chính, và trình bảo vệ màn hình chuyển thành chế độ xem nhạc.</string>

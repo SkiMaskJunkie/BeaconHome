@@ -100,7 +100,7 @@
     <string name="hub_ss_sub">%1$s · झलक, तस्वीरों की रफ़्तार</string>
     <string name="hub_system_sub">प्रोफ़ाइल सेटिंग, मेमोरी, होम स्क्रीन, Nuvio, छिपे ऐप, भाषा</string>
     <string name="hub_updates_pending">beacon अपडेट उपलब्ध · डाउनलोड, नया क्या है</string>
-    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, Lumen Tube, नया क्या है</string>
+    <string name="hub_updates_sub">beacon, Nuvio Beacon, IPTV, Live TV, LumiTube, नया क्या है</string>
     <string name="installer_failed">इंस्टॉलर शुरू नहीं हो सका · दोबारा कोशिश के लिए चुनें</string>
     <string name="lang_device">डिवाइस की भाषा</string>
     <string name="language">भाषा</string>
@@ -116,8 +116,8 @@
     <string name="lt_sub">अलग Live TV गाइड ऐप</string>
     <string name="lt_update">Live TV</string>
     <string name="lt_update_avail">अपडेट उपलब्ध · %1$s (आपके पास %2$s)</string>
-    <string name="st_download">Lumen Tube</string>
-    <string name="st_update">Lumen Tube</string>
+    <string name="st_download">LumiTube</string>
+    <string name="st_update">LumiTube</string>
     <string name="st_sub">बिना विज्ञापन के TV के लिए YouTube, yuliskov द्वारा</string>
     <string name="pr_title">Prism (YouTube Music)</string>
     <string name="pr_sub">YouTube Music, Yigder का अनौपचारिक ऐप</string>
@@ -664,7 +664,7 @@
     <string name="wn_st_2">तैरता प्लेयर पैनल, रंग थीम और जल्दी अकाउंट बदलना</string>
     <string name="wn_st_home">होम</string>
     <string name="wn_st_player">प्लेयर</string>
-    <string name="wn_st_again">पहले beacon से SmartTube लिया था? इसका नाम अब Lumen Tube है और यह नया ऐप है, इसलिए पुराने को अपडेट नहीं मिलेंगे। मेन्यू, %1$s, %2$s से फिर से डाउनलोड करें।</string>
+    <string name="wn_st_again">पहले beacon से SmartTube लिया था? इसका नाम अब LumiTube है और यह नया ऐप है, इसलिए पुराने को अपडेट नहीं मिलेंगे। मेन्यू, %1$s, %2$s से फिर से डाउनलोड करें।</string>
     <string name="setup_np_kicker">अभी चल रहा है</string>
     <string name="setup_np_title">क्या चल रहा है, दिखाएँ?</string>
     <string name="setup_np_sub">जब बैकग्राउंड में संगीत चलता है, beacon होम के ऊपर कवर, गाना और कलाकार दिखाता है, और स्क्रीनसेवर संगीत दृश्य बन जाता है।</string>

@@ -51,9 +51,9 @@ final class NuvioBeaconInstaller {
      * rebuilt every 6 hours and signed with beacon's key. Each release has arm64-v8a, armeabi-v7a, x86 and universal
      * APKs, picked by processor. Its tags are v{SmartTube version}-beacon.{build}. Since Dec 15 its app id is
      * org.smarttube.beacon ("SmartTube beacon"), so it installs next to the official SmartTube (org.smarttube.stable).
-     * Shown in beacon as Lumen Tube (its new name and logo, Dec 21).
+     * Shown in beacon as LumiTube (its new name and logo, Dec 21).
      */
-    static final Target SMARTTUBE = new Target("antgash/SmartTube-Beacon", "org.smarttube.beacon", "Lumen Tube", "smarttube.apk");
+    static final Target SMARTTUBE = new Target("antgash/SmartTube-Beacon", "org.smarttube.beacon", "LumiTube", "smarttube.apk");
 
     /**
      * Prism (Yigder/Prism): an unofficial YouTube Music app with a TV mode, someone else's repo and signing key. Its
