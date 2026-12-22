@@ -36,8 +36,8 @@ final class V {
     static int GLASS = 0x14FFFFFF;
     static int GLASS_STRONG = 0x1FFFFFFF;
     static int LINE = 0x29FFFFFF;
-    /** Home row pills (Continue watching, Pill dock): in Frosted glass and Slate the stronger surface plus 5% (17% white,
-     *  77% slate) so they stay readable over bright art; Smoke keeps its normal fill. */
+    /** Home row pills (Continue watching, Pill dock): in Frosted glass and Slate a little more than the stronger surface
+     *  (17% white, 55% slate) so they stay readable over bright art; Smoke keeps its normal fill (45%). */
     static int ROW = 0x2BFFFFFF;
     /** Menu rows sit one step lighter than the panel; the panel itself is built from MENU_PANEL. */
     static int MENU_ROW = 0x14FFFFFF;
@@ -78,10 +78,10 @@ final class V {
     static void loadTheme(Context c) {
         glowFocus = U.prefs(c).getBoolean("focus_glow", true);
         surface = U.prefs(c).getInt("surface", 0);
-        if (surface == 1) { GLASS = 0x9C17171C; GLASS_STRONG = 0xB017171C; LINE = 0; MENU_ROW = 0xFF24242A; }          // smoke
-        else if (surface == 2) { GLASS = 0xA62E3544; GLASS_STRONG = 0xB8363E4E; LINE = 0; MENU_ROW = 0xFF3C4455; }      // slate (semi-transparent)
+        if (surface == 1) { GLASS = 0x7317171C; GLASS_STRONG = 0x8017171C; LINE = 0; MENU_ROW = 0xFF24242A; }          // smoke
+        else if (surface == 2) { GLASS = 0x7A2E3544; GLASS_STRONG = 0x85363E4E; LINE = 0; MENU_ROW = 0xFF3C4455; }      // slate (semi-transparent)
         else { GLASS = 0x14FFFFFF; GLASS_STRONG = 0x1FFFFFFF; LINE = 0x29FFFFFF; }
-        ROW = surface == 1 ? GLASS : surface == 2 ? 0xC4363E4E : 0x2BFFFFFF;
+        ROW = surface == 1 ? GLASS : surface == 2 ? 0x8C363E4E : 0x2BFFFFFF;
         String id = U.prefs(c).getString("theme", "ember");
         for (String[] t : THEMES) if (t[0].equals(id)) { BG = Color.parseColor(t[2]); themeAccent = Color.parseColor(t[3]); break; }
         if ("nuvio".equals(themeMode(c))) { // follow the active Nuvio profile's colour (remembered from the last time it was read)

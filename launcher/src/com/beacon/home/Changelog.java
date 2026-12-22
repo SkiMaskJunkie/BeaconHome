@@ -34,6 +34,7 @@ final class Changelog {
     static final Entry[] ENTRIES = {
             new Entry("Blurred surfaces", "Dec 22", "Pills, docks and buttons on Home now blur the artwork behind them", null,
                     Icon.EYE, "Works with Frosted glass, Smoke and Slate, on Continue watching, the dock, the beacon menu button and the top right buttons",
+                    Icon.SLIDERS, "Smoke and Slate are more see-through on Home, so the blur shows",
                     Icon.CHECK, "Each backdrop is blurred once at a tiny size, so Home stays light on the TV",
                     Icon.GEAR, "The beacon menu and pop-up menus stay solid, so they're easy to read"),
             new Entry("Nuvio Beacon + IPTV updates", "Dec 22", "Updates & downloads now shows when a newer Nuvio Beacon + IPTV is out", null,
