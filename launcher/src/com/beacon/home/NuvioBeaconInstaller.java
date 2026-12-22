@@ -42,7 +42,7 @@ final class NuvioBeaconInstaller {
     }
 
     static final Target NUVIO = new Target(REPO, U.NUVIO_BEACON, "Nuvio Beacon", "nuvio-beacon.apk");
-    /** Nuvio + IPTV with beacon's changes (antgash/NuvioBeacon-IPTV); it updates itself once installed. */
+    /** Nuvio + IPTV with beacon's changes (antgash/NuvioBeacon-IPTV). */
     static final Target NUVIO_IPTV = new Target("antgash/NuvioBeacon-IPTV", U.NUVIO_BEACON_IPTV, "Nuvio Beacon + IPTV", "nuvio-beacon-iptv.apk");
     /** The stand-alone Live TV app (antgash/LiveTV); each release has a single LiveTV.apk. */
     static final Target LIVE_TV = new Target("antgash/LiveTV", "com.horizon.livetv", "Live TV", "livetv.apk", "LiveTV.apk");
@@ -288,16 +288,30 @@ final class NuvioBeaconInstaller {
         }
     }
 
-    /** True when a release tag (v1.0.27) is a later version than the installed version name (1.0.25). */
+    /**
+     * True when a release tag (v1.0.27) is a later version than the installed version name (1.0.25). A stable version
+     * is later than its own betas: 1.2.0+beacon.1 comes after 1.2.0-beta.6.2+beacon.3.
+     */
     static boolean newer(String tag, String installed) {
         if (TextUtils.isEmpty(tag)) return false;
         if (TextUtils.isEmpty(installed)) return true;
-        String[] a = tag.replaceAll("^[^0-9]+", "").split("[^0-9]+"), b = installed.replaceAll("^[^0-9]+", "").split("[^0-9]+");
+        String a = tag.replaceAll("^[^0-9]+", ""), b = installed.replaceAll("^[^0-9]+", "");
+        String coreA = a.split("[-+]", 2)[0], coreB = b.split("[-+]", 2)[0];
+        int core = compareNumbers(coreA, coreB);
+        if (core != 0) return core > 0;
+        boolean betaA = a.startsWith("-", coreA.length()), betaB = b.startsWith("-", coreB.length());
+        if (betaA != betaB) return betaB;
+        return compareNumbers(a, b) > 0;
+    }
+
+    /** Compares the numbers in two versions from left to right; a missing one counts as 0. */
+    private static int compareNumbers(String x, String y) {
+        String[] a = x.split("[^0-9]+"), b = y.split("[^0-9]+");
         for (int i = 0; i < Math.max(a.length, b.length); i++) {
-            long x = i < a.length ? num(a[i]) : 0, y = i < b.length ? num(b[i]) : 0;
-            if (x != y) return x > y;
+            int c = Long.compare(i < a.length ? num(a[i]) : 0, i < b.length ? num(b[i]) : 0);
+            if (c != 0) return c;
         }
-        return false;
+        return 0;
     }
 
     private static long num(String s) { try { return Long.parseLong(s); } catch (Throwable x) { return 0; } }

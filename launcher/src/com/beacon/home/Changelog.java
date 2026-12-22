@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Nuvio Beacon + IPTV updates", "Dec 22", "Updates & downloads now shows when a newer Nuvio Beacon + IPTV is out", null,
+                    Icon.DOWNLOAD, "The Nuvio Beacon + IPTV row says Update with both version numbers; select it to install",
+                    Icon.CHECK, "A stable version now counts as newer than its own betas"),
             new Entry("Remove and carry on", "Dec 21", "Removing a Continue watching title keeps your place in the row", null,
                     Icon.CHECK, "After Remove or Mark as watched, the selection stays on the next title instead of jumping to the first a few seconds later"),
             new Entry("Steadier Continue watching", "Dec 21", "Coming back to Home no longer makes Continue watching flicker", null,

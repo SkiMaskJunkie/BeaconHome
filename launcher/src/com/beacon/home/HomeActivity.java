@@ -2924,20 +2924,59 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         });
     }
 
-    private TextView nbiSub;
+    private TextView nbiSub, nbiMark;
     private String nbiState;
-    private boolean nbiBusy;
+    private boolean nbiBusy, nbiChecking;
+    /** The newest Nuvio Beacon + IPTV release seen on GitHub, and when it was looked up (checked again after 10 minutes). */
+    private NuvioBeaconInstaller.Release nbiLatest;
+    private long nbiCheckedAt;
 
     private void setNbiState(String t) {
         nbiState = t;
         if (nbiSub != null) nbiSub.setText(t);
     }
 
-    /** Downloads and installs Nuvio Beacon + IPTV when it isn't installed yet; once it is, it updates itself. */
+    private boolean nbiUpdateReady() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV);
+        return have != null && nbiLatest != null && NuvioBeaconInstaller.newer(nbiLatest.tag, have);
+    }
+
+    /** Title, subtitle and the right-hand mark for the Nuvio Beacon + IPTV row: Download, Update (with versions) or up to date. */
+    private void refreshNbiRow() {
+        String have = NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV);
+        boolean update = nbiUpdateReady();
+        if (nbiMark != null) nbiMark.setText(have == null ? "" : t(update ? R.string.mark_update : R.string.mark_installed));
+        if (nbiBusy) return;
+        if (have == null) setNbiState(t(R.string.nbi_sub));
+        else if (update) setNbiState(t(R.string.lt_update_avail, nbiLatest.tag.replaceFirst("^v", ""), have));
+        else if (nbiChecking) setNbiState(t(R.string.ver_checking, have));
+        else if (nbiLatest != null) setNbiState(t(R.string.ver_uptodate, have));
+        else setNbiState(t(R.string.ver_select, have));
+    }
+
+    /** Looks up the newest Nuvio Beacon + IPTV release in the background when Nuvio Beacon + IPTV is installed and the last look is stale. */
+    private void checkNbiUpdate(boolean force) {
+        final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.NUVIO_IPTV;
+        if (nbiBusy || nbiChecking || NuvioBeaconInstaller.installed(this, t) == null) return;
+        if (!force && nbiLatest != null && System.currentTimeMillis() - nbiCheckedAt < 10 * 60 * 1000) return;
+        nbiChecking = true;
+        refreshNbiRow();
+        NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
+            nbiChecking = false;
+            if (ok && r != null) { nbiLatest = r; nbiCheckedAt = System.currentTimeMillis(); }
+            refreshNbiRow();
+            if (!ok && force && !nbiBusy) setNbiState(t(R.string.github_retry));
+        });
+    }
+
+    /** Not installed: downloads and installs it. Installed: installs the newer release if there is one, else checks again. */
     private void downloadNuvioBeaconIptv() {
         final NuvioBeaconInstaller.Target t = NuvioBeaconInstaller.NUVIO_IPTV;
-        if (nbiBusy || NuvioBeaconInstaller.installed(this, t) != null) return;
+        if (nbiBusy || nbiChecking) return;
+        String have = NuvioBeaconInstaller.installed(this, t);
+        if (have != null && !nbiUpdateReady()) { checkNbiUpdate(true); return; }
         nbiBusy = true;
+        if (have != null) { installNbi(t, nbiLatest); return; }
         setNbiState(t(R.string.checking_github));
         NuvioBeaconInstaller.latest(this, t, (r, ok) -> {
             if (!ok || r == null) {
@@ -2945,11 +2984,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                 setNbiState(t(!ok ? R.string.github_retry : R.string.no_build));
                 return;
             }
-            setNbiState(t(R.string.downloading, 0));
-            NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setNbiState(t(R.string.downloading, pct)), msg -> {
-                nbiBusy = false;
-                setNbiState(msg);
-            });
+            nbiLatest = r;
+            nbiCheckedAt = System.currentTimeMillis();
+            installNbi(t, r);
+        });
+    }
+
+    private void installNbi(NuvioBeaconInstaller.Target t, NuvioBeaconInstaller.Release r) {
+        setNbiState(t(R.string.downloading, 0));
+        NuvioBeaconInstaller.downloadAndInstall(this, t, r, pct -> setNbiState(t(R.string.downloading, pct)), msg -> {
+            nbiBusy = false;
+            setNbiState(msg);
         });
     }
 
@@ -3559,12 +3604,12 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         trail(nb, nbMark, U.WRAP, U.WRAP);
         menuRefreshers.add(() -> nbMark.setText(NuvioBeaconInstaller.installed(this) != null ? t(R.string.mark_installed) : ""));
         into.addView(nb, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
-        if (!nbiBusy) nbiState = t(R.string.nbi_sub);
-        LinearLayout nbi = menuButton(Icon.DOWNLOAD, t(R.string.nbi_download), nbiState, this::downloadNuvioBeaconIptv);
+        LinearLayout nbi = menuButton(Icon.DOWNLOAD, t(R.string.nbi_download), nbiBusy ? nbiState : t(R.string.nbi_sub), this::downloadNuvioBeaconIptv);
         nbiSub = (TextView) ((LinearLayout) nbi.getChildAt(1)).getChildAt(1);
-        final TextView nbiMark = V.text(this, NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : "", 10, 800, V.TEXT);
+        nbiMark = V.text(this, "", 10, 800, V.TEXT);
         trail(nbi, nbiMark, U.WRAP, U.WRAP);
-        menuRefreshers.add(() -> nbiMark.setText(NuvioBeaconInstaller.installed(this, NuvioBeaconInstaller.NUVIO_IPTV) != null ? t(R.string.mark_installed) : ""));
+        refreshNbiRow();
+        menuRefreshers.add(this::refreshNbiRow);
         into.addView(nbi, lp(U.MATCH, V.dp(48), 0, 0, 0, 8));
         LinearLayout lt = menuButton(Icon.DOWNLOAD, t(R.string.lt_download), ltBusy ? ltState : t(R.string.lt_sub), this::downloadLiveTv);
         ltTitle = (TextView) ((LinearLayout) lt.getChildAt(1)).getChildAt(0);
@@ -3801,6 +3846,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             // Every download in one section: Nuvio Beacon, + IPTV, Live TV, then the YouTube apps
             menuPanel.addView(section("apps", Icon.DOWNLOAD, t(R.string.get_apps), () -> t(R.string.get_apps_sub), this::addGetAppsRows),
                     lp(U.MATCH, U.WRAP, 0, 0, 0, 8));
+            checkNbiUpdate(false);
             checkLiveTvUpdate(false);
             checkSmartTubeUpdate(false);
             checkPrismUpdate(false);
