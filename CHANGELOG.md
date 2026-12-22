@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Readable white logos
+
+**Dec 22** · Titles like X-Men '97 no longer turn into a white blob in Continue watching
+
+- White logos with letters on a solid block now keep the letters white and turn the block see-through
+- Logos that already read well stay as they were
+
 ## Blurred surfaces
 
 **Dec 22** · Pills, docks and buttons on Home now blur the artwork behind them
