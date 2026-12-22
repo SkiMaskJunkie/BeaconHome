@@ -311,7 +311,8 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         started = true;
         // Back from an app (not a wake or a fresh start): the selection the TV put back, usually the app you opened, stays put.
         backFromApp = !wakePending;
-        endCwHold();   // you may have watched something since: the newest title leads again
+        cwLead = wakePending;
+        endCwHold();
         if (!helperChecked) { helperChecked = true; NuvioBeaconInstaller.updateHomeButtonIfOld(this); }
         lastInput = System.currentTimeMillis();
         if (picturesFreed) restorePictures();
@@ -620,6 +621,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             if (Intent.ACTION_SCREEN_OFF.equals(a)) { wakePending = true; wakeTries = 0; U.MAIN.removeCallbacks(wakeCheck); return; }
             wakePending = true;
             backFromApp = false;   // waking up hands the selection back to Continue watching
+            cwLead = true;
             endCwHold();
             U.MAIN.removeCallbacks(wakeCheck);
             U.MAIN.post(wakeCheck);
@@ -686,7 +688,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         lastInput = System.currentTimeMillis();
-        if (e.getAction() == KeyEvent.ACTION_DOWN) lastKeyAt = android.os.SystemClock.elapsedRealtime();
+        if (e.getAction() == KeyEvent.ACTION_DOWN) { lastKeyAt = android.os.SystemClock.elapsedRealtime(); cwLead = false; }
         if (ambient) {
             if (ambientView != null && ambientView.musicKey(e)) return true; // music on screen: OK opens its controls
             if (e.getAction() == KeyEvent.ACTION_DOWN) {
@@ -1910,6 +1912,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     U.MAIN.postDelayed(() -> { if (cwNoticeAt < asked && p.name != null && p.name.equals(cwOwner)) showCwNotice(); }, 6000);
                     nuvioAt = 0;
                     cwSwitchSettleUntil = android.os.SystemClock.elapsedRealtime() + CW_SWITCH_SETTLE_MS;
+                    cwLead = true;
                     cwSwitchFlashed = false;   // a new switch gets its own flash
                     loadNuvio(true);
                 } else if ("pin_required".equals(r)) {
@@ -5299,10 +5302,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         return true;
     }
 
-    /**
-     * After Remove / Mark as watched, Nuvio rewrites its row over the next few seconds (sometimes more than once). For
-     * this long those updates keep the selection where it is, instead of taking it to the first title.
-     */
+    /** After Remove / Mark as watched, Nuvio rewrites its row over the next few seconds (sometimes more than once): it gets this long to catch up. */
     private static final long CW_HOLD_MS = 60000;
     private long cwHoldUntil;
     /** When the last of those actions finished: anything read from Nuvio's row before then is out of date. */
@@ -5326,34 +5326,43 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         // Counted as already shown, so Nuvio's own rewrite without this title isn't news (nor a profile switch).
         cwSig = cwSigOf(nuvio);
         detectCwSwitch(nuvio);
-        refillCwInPlace();
+        fillContinue();
+        rememberFirstWall();
     }
 
-    private List<String> cwItemKeys() {
+    /** What's in the row, in order: every title's key, or just its show (the same for all its episodes). */
+    private List<String> cwItemKeys(boolean show) {
         List<String> out = new ArrayList<>();
-        for (Nuvio.Item it : cwItems) out.add(it.key());
+        for (Nuvio.Item it : cwItems) out.add(show ? it.pkg + "|" + it.title : it.key());
         return out;
     }
 
-    /** Redraws Continue watching with the selection (or the place Up/Down returns to) staying on the same title, or its neighbour. */
-    private void refillCwInPlace() {
-        List<String> before = cwItemKeys();
+    /**
+     * Redraws Continue watching. The selection (or the place Up/Down returns to) stays on the title it was on, wherever
+     * that title is now, or goes to its neighbour if it's gone.
+     */
+    private void fillContinue() {
+        List<String> before = cwItemKeys(false), showsBefore = cwItemKeys(true);
         View f = getCurrentFocus();
         int at = f != null && f.getParent() == cwRow ? cwRow.indexOfChild(f) : -1;
-        fillContinue();
+        // While the row is empty Android would hand the selection to some other button for a moment, changing the
+        // big picture on the way: nothing takes it until the row is back.
+        int focusability = ui.getDescendantFocusability();
+        if (at >= 0) ui.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        try { drawContinue(); } finally { ui.setDescendantFocusability(focusability); }
         stopAtEdges(cwRow);
         defaultFocusId = cwRow.getChildCount() > 0 ? cwRow.getChildAt(0).getId()
-                : svcRow.getChildCount() > 0 ? svcRow.getChildAt(0).getId() : defaultFocusId;
-        List<String> after = cwItemKeys();
-        rowMemory[0] = CwPlace.find(before, rowMemory[0], after);
-        rememberFirstWall();
+                : svcRow != null && svcRow.getChildCount() > 0 ? svcRow.getChildAt(0).getId() : defaultFocusId;
+        List<String> after = cwItemKeys(false), showsAfter = cwItemKeys(true);
+        rowMemory[0] = CwPlace.find(before, showsBefore, rowMemory[0], after, showsAfter);
         if (at < 0) return;
-        int to = CwPlace.find(before, at, after);
+        int to = CwPlace.find(before, showsBefore, at, after, showsAfter);
+        if (to < 0 && cwRow.getChildCount() > 0) to = 0;   // the sign-in card
         if (to >= 0 && to < cwRow.getChildCount()) cwRow.getChildAt(to).requestFocus();
         else focusDefault();
     }
 
-    private void fillContinue() {
+    private void drawContinue() {
         cwRow.removeAllViews();
         cwItems.clear();
         if (nuvio != null) for (Nuvio.Item it : CwSources.mix(this, nuvio.continueWatching, nuvio.otherContinue)) { if (cwItems.size() < cwMax()) cwItems.add(it); }
@@ -6744,18 +6753,30 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
      * off the app you came back to, so the row is only scrolled back to its start.
      */
     private boolean backFromApp;
-
     /**
-     * Continue watching changed, or the TV woke: the row goes back to its start and its first (most recently
-     * watched) item is highlighted. If you're busy in another row, the top bar or a menu, the selection stays
-     * with you and the row is just scrolled back, so Up/Down lands on the first item.
+     * The TV woke (or beacon just started) or the profile changed, and no key has been pressed since: updates to
+     * Continue watching take the selection to the newest title. Once you press a key they leave it where it is.
      */
-    private void cwToFirst(boolean force) {
-        if (cwRow == null || cwRow.getChildCount() == 0) return;
+    private boolean cwLead = true;
+    /** The last read found Nuvio's list empty, and it's being looked at once more. */
+    private boolean cwEmptySeen;
+
+    /** The row goes back to its start, so Up/Down lands on its first (most recently watched) item. */
+    private void cwRowToStart() {
         rowMemory[0] = 0;
         cwFresh = true;
         rememberFirstWall();
         scrollCwToStart();
+    }
+
+    /**
+     * The TV woke, or the profile changed: the row goes back to its start and its first (most recently
+     * watched) item is highlighted. If you're busy in another row, the top bar or a menu, the selection stays
+     * with you and the row is just scrolled back.
+     */
+    private void cwToFirst(boolean force) {
+        if (cwRow == null || cwRow.getChildCount() == 0) return;
+        cwRowToStart();
         View f = getCurrentFocus();
         boolean onCw = force || f != null && f.getParent() == cwRow;
         boolean idle = android.os.SystemClock.elapsedRealtime() - lastKeyAt > CW_BUSY_MS;
@@ -6884,6 +6905,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             final Runnable show = () -> {
                 if (readAt <= cwActedAt) { loadNuvio(quiet); return; } // read before a title was removed: look again
                 if (quiet && sig.equals(cwSig) && nuvio != null) return; // nothing new
+                // Nuvio can empty its list for a moment while rewriting it. Look again before believing it, so the
+                // row doesn't vanish and take the selection with it.
+                if (!r.continueWatching.isEmpty()) cwEmptySeen = false;
+                else if (quiet && !cwEmptySeen && nuvio != null && !nuvio.continueWatching.isEmpty()) {
+                    cwEmptySeen = true;
+                    U.MAIN.removeCallbacks(nuvioReload);
+                    U.MAIN.postDelayed(nuvioReload, 2500);
+                    return;
+                }
                 cwSig = sig;
                 nuvio = r;
                 // Redrawing the row drops the selection and puts it back: that's beacon moving it, not you, so no tick.
@@ -6904,21 +6934,15 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
                     endCwHold();
                     if (hid) loadNuvio(true);
                 }
-                if (nowMs < cwHoldUntil && nowMs >= cwSwitchSettleUntil) {
-                    // Nuvio catching up with a title you just removed or marked watched: you stay where you are.
-                    refillCwInPlace();
-                    checkWallSoon(WALL_CHECK_MS);
-                    return;
-                }
-                fillContinue();
+                if (switched) cwLead = true;
+                fillContinue();   // leaves the selection on the title you're on
+                rememberFirstWall();
                 checkWallSoon(WALL_CHECK_MS);
-                stopAtEdges(cwRow);
-                defaultFocusId = cwRow.getChildCount() > 0 ? cwRow.getChildAt(0).getId()
-                        : svcRow.getChildCount() > 0 ? svcRow.getChildAt(0).getId() : defaultFocusId;
                 if (switched) flashCw();
-                // Any change to the row brings it back to its first item, the one watched most recently.
-                // A profile switch (and the rest of its rows arriving) always takes the selection to the new profile's first title.
-                cwToFirst(onCw || switched || nowMs < cwSwitchSettleUntil);
+                // Another profile's titles, or the TV just woke and you haven't touched it: the newest title is selected.
+                if (cwLead) cwToFirst(onCw || switched || nowMs < cwSwitchSettleUntil);
+                // You're elsewhere on Home: the row waits at its start, unless it's only catching up with a title you removed.
+                else if (!onCw && nowMs >= cwHoldUntil) cwRowToStart();
             };
             U.MAIN.post(show);
             // episodes not seen before: fetch their series wallpaper, then refresh once

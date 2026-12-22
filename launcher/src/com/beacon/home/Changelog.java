@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("No more jumping to the front", "Dec 22", "Continue watching refreshes around you", null,
+                    Icon.CHECK, "When the row updates, the selection stays on the title you're on, even if that title moves",
+                    Icon.CHECK, "Waking the TV or switching profile still starts at the title watched most recently"),
             new Entry("Readable white logos", "Dec 22", "Titles like X-Men '97 no longer turn into a white blob in Continue watching", null,
                     Icon.EYE, "White logos with letters on a solid block now keep the letters white and turn the block see-through",
                     Icon.CHECK, "Logos that already read well stay as they were"),
