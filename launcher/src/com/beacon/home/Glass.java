@@ -83,9 +83,10 @@ final class Glass {
             half.recycle();
             int[] px = new int[BW * BH], tmp = new int[BW * BH];
             small.getPixels(px, 0, BW, 0, 0, BW, BH);
-            boxBlur(px, tmp, BW, BH, 4);
-            boxBlur(px, tmp, BW, BH, 4);
+            // three passes come close to a Gaussian of about 28 screen pixels on a 1080p TV
             boxBlur(px, tmp, BW, BH, 3);
+            boxBlur(px, tmp, BW, BH, 2);
+            boxBlur(px, tmp, BW, BH, 2);
             small.setPixels(px, 0, BW, 0, 0, BW, BH);
             return small;
         } catch (Throwable t) {
