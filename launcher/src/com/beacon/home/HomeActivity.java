@@ -4255,7 +4255,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(U.MATCH, U.MATCH);
         tlp.setMargins(V.dp(8 * k), V.dp(4 * k), V.dp(8 * k), V.dp(11 * k));
         t.addView(tx, tlp);
-        if (titles > 0) cwLogo(it, logoW, c -> {
+        if (titles > 0) cwLogo(it, logoW, titles == 1, c -> {
             // Fit the logo in its box, keeping its shape; the title text stays until (and unless) a logo turns up.
             int lw = Math.min(logoW, Math.round(logoH * (c.getWidth() / (float) c.getHeight())));
             int lh = Math.round(lw * (c.getHeight() / (float) c.getWidth()));
@@ -5498,7 +5498,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         tx.addView(logo, new LinearLayout.LayoutParams(maxW, logoH));
         tx.addView(s, lp(tw, U.WRAP, 0, 3 * S, 0, 0));
         s.setPadding(0, 0, 0, 0);
-        cwLogo(it, maxW, c -> {
+        cwLogo(it, maxW, !colour, c -> {
             int w = Math.min(maxW, Math.round(logoH * (c.getWidth() / (float) c.getHeight())));
             int h = Math.round(w * (c.getHeight() / (float) c.getWidth()));
             logo.setImageBitmap(c);
@@ -5653,14 +5653,17 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         @Override protected int sizeOf(String k, Bitmap b) { return Math.max(1, b.getByteCount() / 1024); }
     };
 
-    /** The title's logo, trimmed, at most maxW wide: looked up (TMDB, then by title) when Nuvio didn't send one. */
-    private void cwLogo(final Nuvio.Item it, final int maxW, final java.util.function.Consumer<Bitmap> got) {
-        final String key = it.key() + "@" + maxW;
+    /**
+     * The title's logo, trimmed, at most maxW wide: looked up (TMDB, then by title) when Nuvio didn't send one.
+     * White: it will be painted one flat colour, so logos that would turn into a blob are shaded first.
+     */
+    private void cwLogo(final Nuvio.Item it, final int maxW, final boolean white, final java.util.function.Consumer<Bitmap> got) {
+        final String key = it.key() + "@" + maxW + (white ? "w" : "");
         Bitmap kept = CW_LOGOS.get(key);
         if (kept != null) { got.accept(kept); return; }   // straight in: the row never shows the plain title first
         final Runnable show = () -> Img.load(this, Img.sized(it.logo, "w300"), maxW, b -> {
             if (b == null) return;
-            Bitmap c = trimClear(b);
+            Bitmap c = white ? LogoShade.apply(trimClear(b)) : trimClear(b);
             CW_LOGOS.put(key, c);
             got.accept(c);
         });

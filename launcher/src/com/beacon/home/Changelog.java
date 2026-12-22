@@ -32,6 +32,9 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Readable white logos", "Dec 22", "Titles like X-Men '97 no longer turn into a white blob in Continue watching", null,
+                    Icon.EYE, "White logos with letters on a solid block now keep the letters white and turn the block see-through",
+                    Icon.CHECK, "Logos that already read well stay as they were"),
             new Entry("Blurred surfaces", "Dec 22", "Pills, docks and buttons on Home now blur the artwork behind them", null,
                     Icon.EYE, "Works with Frosted glass, Smoke and Slate, on Continue watching, the dock, the beacon menu button and the top right buttons",
                     Icon.SLIDERS, "Smoke and Slate are more see-through on Home, so the blur shows",
