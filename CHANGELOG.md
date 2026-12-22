@@ -4,6 +4,14 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## Blurred surfaces
+
+**Dec 22** · Pills, docks and buttons on Home now blur the artwork behind them
+
+- Works with Frosted glass, Smoke and Slate, on Continue watching, the dock, the beacon menu button and the top right buttons
+- Each backdrop is blurred once at a tiny size, so Home stays light on the TV
+- The beacon menu and pop-up menus stay solid, so they're easy to read
+
 ## Nuvio Beacon + IPTV updates
 
 **Dec 22** · Updates & downloads now shows when a newer Nuvio Beacon + IPTV is out
