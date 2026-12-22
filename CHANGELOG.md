@@ -22,11 +22,11 @@ _This page is made automatically from [Changelog.java](launcher/src/com/beacon/h
 
 - Continue watching updating a few seconds later no longer pulls the selection up to it
 
-## Lumen Tube
+## LumiTube
 
-**Dec 21** · Our SmartTube now goes by Lumen Tube
+**Dec 21** · Our SmartTube now goes by LumiTube
 
-- Updates & downloads lists it as Lumen Tube, with its new icon and banner
+- Updates & downloads lists it as LumiTube, with its new icon and banner
 
 ## Glass music controls
 
