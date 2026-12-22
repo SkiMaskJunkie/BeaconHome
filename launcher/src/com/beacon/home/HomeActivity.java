@@ -848,6 +848,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             wall = new HeroWall(this);
             wall.setDriftMs(24000);
             wall.setStill(lowMem);
+            wall.enableGlass();
             root.addView(wall, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));
         } else {
             player = new ScenePlayer(this);
@@ -5073,7 +5074,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
             dockLabel.setSingleLine(true);
             dockLabel.setGravity(Gravity.CENTER);
             dockLabel.setPadding(V.dp(11), 0, V.dp(11), 0);
-            dockLabel.setBackground(V.shape(V.GLASS_STRONG, 10, V.LINE));
+            dockLabel.setBackground(V.glass(V.GLASS_STRONG, 10, V.LINE));
             dockLabel.setVisibility(View.INVISIBLE);
             // The label floats over the gap above the dock (block and box must not clip it).
             FrameLayout.LayoutParams dl = new FrameLayout.LayoutParams(U.WRAP, V.dp(18), Gravity.TOP | Gravity.START);
@@ -6138,7 +6139,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         t.setFocusableInTouchMode(true);
         t.setLayoutParams(new LinearLayout.LayoutParams(tw, th));
         V.round(t, 12);
-        t.setBackground(V.shape(V.GLASS, 12, V.LINE));
+        t.setBackground(V.glass(V.GLASS, 12, V.LINE));
         Icon plus = new Icon(this, Icon.PLUS);
         plus.setColor(V.TEXT);
         t.addView(plus, new FrameLayout.LayoutParams(V.dp(22), V.dp(22), Gravity.CENTER));
@@ -6526,11 +6527,11 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         }
         if (appCards) {
             appsRow.setPadding(V.dp(CARD_PAD), V.dp(CARD_PAD), V.dp(CARD_PAD), V.dp(CARD_PAD));
-            appsRow.setBackground(V.shape(V.GLASS_STRONG, 15, V.LINE));
+            appsRow.setBackground(V.glass(V.GLASS_STRONG, 15, V.LINE));
         }
         if (appCircle) {
             appsRow.setPadding(V.dp(5), V.dp(5), V.dp(5), V.dp(5));
-            appsRow.setBackground(V.shape(V.GLASS_STRONG, 20, V.LINE));
+            appsRow.setBackground(V.glass(V.GLASS_STRONG, 20, V.LINE));
         }
         for (final Apps.App a : pins) {
             if (appCards) {
@@ -6812,7 +6813,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         sheet.setOrientation(LinearLayout.HORIZONTAL);
         sheet.setGravity(Gravity.CENTER_VERTICAL);
         sheet.setPadding(V.dp(14), 0, V.dp(18), 0);
-        sheet.setBackground(V.shape(V.GLASS, 25, V.LINE));
+        sheet.setBackground(V.glass(V.GLASS, 25, V.LINE));
         Icon ic = new Icon(this, Icon.BEACON);
         ic.setColor(V.accent());
         sheet.addView(ic, new LinearLayout.LayoutParams(V.dp(13), V.dp(13)));

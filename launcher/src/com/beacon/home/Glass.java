@@ -3,231 +3,241 @@ package com.beacon.home;
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
 import android.graphics.Canvas;
-import android.graphics.ColorFilter;
-import android.graphics.ColorMatrix;
-import android.graphics.ColorMatrixColorFilter;
-import android.graphics.LinearGradient;
+import android.graphics.Color;
 import android.graphics.Matrix;
 import android.graphics.Paint;
-import android.graphics.PixelFormat;
-import android.graphics.Rect;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.view.View;
+import android.view.ViewParent;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 /**
- * "Liquid glass" panels for Android 11, which has no live blur. A few times a second we take a
- * tiny copy of the background (video frame or artwork), blur it, and every glass panel paints the
- * part of it that sits behind the panel, then adds tint, sheen and a bright rim.
+ * The blur behind Home's pills, docks and buttons. The TV chips beacon runs on have no cheap live blur, so nothing is
+ * blurred while drawing: each backdrop is shrunk to a tiny picture and blurred once, off the main thread, and every
+ * surface paints the piece of it that sits behind itself, under its own fill. To the GPU that's one small picture per
+ * pill. With no backdrop up, surfaces look as they do without blur.
+ * Used by the HeroWall that has it switched on (Home's); surfaces in dialogs and other screens never blur.
  */
 final class Glass {
-    interface Source {
-        boolean capture(Bitmap dst, Canvas canvas);
-    }
-
+    /** The blurred copy covers the whole screen at this size; 10 screen pixels to one on a 1080p TV. */
     static final int BW = 192, BH = 108;
 
-    private static Source source;
-    private static Bitmap work, blurred, spare;
-    private static Canvas workCanvas;
-    private static int[] px, tmp;
-    private static boolean running;
-    private static boolean enabled = true;
-    private static final List<WeakReference<View>> hosts = new ArrayList<>();
-    private static int periodMs = 200;
+    /** The one on screen (Home's), or null. */
+    private static Glass current;
 
-    private static final Runnable loop = new Runnable() {
-        @Override public void run() {
-            if (!running) return;
-            update();
-            U.MAIN.postDelayed(this, periodMs);
+    private final View wall;
+    private final Canvas canvas = new Canvas();
+    private final Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+    private final Paint shadePaint = new Paint();
+    private final Matrix m = new Matrix();
+    private Bitmap shade;            // Home's dark fades, at this size
+    private Bitmap shown, spare;     // swapped on every update, so a picture being drawn is never written to
+    private final List<Backing> backings = new ArrayList<>();
+    private final float[] at = new float[3], wallAt = new float[3];
+
+    Glass(View wall) {
+        this.wall = wall;
+        shadePaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_ATOP));
+    }
+
+    void attach() {
+        current = this;
+        wall.getViewTreeObserver().addOnPreDrawListener(follow);
+    }
+
+    void detach() {
+        wall.getViewTreeObserver().removeOnPreDrawListener(follow);
+        if (current == this) current = null;
+        backings.clear();
+    }
+
+    /** Before each frame: a surface that moved (its row scrolled, it grew with focus) paints its new piece. */
+    private final android.view.ViewTreeObserver.OnPreDrawListener follow = () -> {
+        if (shown == null) return true;
+        Iterator<Backing> it = backings.iterator();
+        while (it.hasNext()) {
+            Backing b = it.next();
+            View v = b.host();
+            if (v == null || !v.isAttachedToWindow()) { it.remove(); b.listed = false; continue; }
+            locate(v, at);
+            if (at[0] != b.x || at[1] != b.y || at[2] != b.scale) v.invalidate();
         }
+        return true;
     };
 
-    static void setSource(Source s) { source = s; }
+    // ------------------------------------------------------------------ the blurred picture
 
-    static void setEnabled(boolean e) {
-        enabled = e;
-        invalidateAll();
-    }
-
-    static void start() {
-        if (running) return;
-        running = true;
-        U.MAIN.post(loop);
-    }
-
-    static void stop() {
-        running = false;
-        U.MAIN.removeCallbacks(loop);
-    }
-
-    /** Slow down while nothing glassy is on screen (ambient mode). */
-    static void setPeriod(int ms) { periodMs = ms; }
-
-    static void update() {
-        if (source == null || !enabled) return;
-        if (work == null) {
-            work = Bitmap.createBitmap(BW, BH, Bitmap.Config.ARGB_8888);
-            workCanvas = new Canvas(work);
-            px = new int[BW * BH];
-            tmp = new int[BW * BH];
-        }
-        boolean ok;
+    /** A small blurred copy of a backdrop, cropped to the screen's shape like the backdrop itself. Not on the main thread. */
+    static Bitmap blur(Bitmap src) {
         try {
-            ok = source.capture(work, workCanvas);
+            Bitmap half = fill(src, BW * 2, BH * 2);
+            Bitmap small = fill(half, BW, BH);
+            half.recycle();
+            int[] px = new int[BW * BH], tmp = new int[BW * BH];
+            small.getPixels(px, 0, BW, 0, 0, BW, BH);
+            boxBlur(px, tmp, BW, BH, 4);
+            boxBlur(px, tmp, BW, BH, 4);
+            boxBlur(px, tmp, BW, BH, 3);
+            small.setPixels(px, 0, BW, 0, 0, BW, BH);
+            return small;
         } catch (Throwable t) {
-            ok = false;
-        }
-        if (!ok) return;
-        work.getPixels(px, 0, BW, 0, 0, BW, BH);
-        boxBlur(px, tmp, BW, BH, 7);
-        boxBlur(px, tmp, BW, BH, 7);
-        boxBlur(px, tmp, BW, BH, 6);
-        Bitmap out = spare;
-        if (out == null) out = Bitmap.createBitmap(BW, BH, Bitmap.Config.ARGB_8888);
-        out.setPixels(px, 0, BW, 0, 0, BW, BH);
-        spare = blurred;
-        blurred = out;
-        invalidateAll();
-    }
-
-    static void register(View v) {
-        hosts.add(new WeakReference<>(v));
-    }
-
-    static void invalidateAll() {
-        Iterator<WeakReference<View>> it = hosts.iterator();
-        while (it.hasNext()) {
-            View v = it.next().get();
-            if (v == null) { it.remove(); continue; }
-            if (v.isShown() && v.getAlpha() > 0.01f) v.invalidate();
+            return null;   // no blur for this picture
         }
     }
 
-    static void clearHosts() { hosts.clear(); }
+    private static Bitmap fill(Bitmap src, int w, int h) {
+        Bitmap out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        float s = Math.max(w / (float) src.getWidth(), h / (float) src.getHeight());
+        Matrix m = new Matrix();
+        m.setScale(s, s);
+        m.postTranslate((w - src.getWidth() * s) / 2f, (h - src.getHeight() * s) / 2f);
+        new Canvas(out).drawBitmap(src, m, new Paint(Paint.FILTER_BITMAP_FLAG));
+        return out;
+    }
 
-    /** Separable box blur on ARGB pixels, in place. */
+    /** Starts the next picture; layers go on with {@link #layer} and {@link #end} puts it on screen. */
+    void begin() {
+        if (spare == null) spare = Bitmap.createBitmap(BW, BH, Bitmap.Config.ARGB_8888);
+        canvas.setBitmap(spare);
+        canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
+    }
+
+    /** One blurred backdrop, moved and faded exactly like the full-size view showing it. */
+    void layer(Bitmap blurred, View full) {
+        float k = BW / (float) Math.max(1, wall.getWidth());
+        m.setScale(full.getScaleX(), full.getScaleY(), full.getPivotX() * k, full.getPivotY() * k);
+        m.postTranslate(full.getTranslationX() * k, full.getTranslationY() * k);
+        paint.setAlpha(Math.round(255 * full.getAlpha()));
+        canvas.drawBitmap(blurred, m, paint);
+    }
+
+    void end() {
+        if (shade == null) shade = bakeShade();
+        canvas.drawBitmap(shade, 0, 0, shadePaint);
+        Bitmap next = spare;
+        spare = shown;
+        shown = next;
+        for (Backing b : backings) {
+            View v = b.host();
+            // scrolled out of sight: it repaints when it moves back in
+            if (v != null && b.x < wall.getWidth() && b.x + v.getWidth() * b.scale > 0) v.invalidate();
+        }
+    }
+
+    /** Back to surfaces without blur. */
+    void clear() {
+        shown = null;
+        for (Backing b : backings) { View v = b.host(); if (v != null) v.invalidate(); }
+    }
+
+    private static Bitmap bakeShade() {
+        int[] px = new int[BW * BH];
+        for (int y = 0; y < BH; y++) for (int x = 0; x < BW; x++)
+            px[y * BW + x] = Math.round(255 * Shade.heroAlpha(x + 0.5f, y + 0.5f, BW, BH)) << 24;
+        return Bitmap.createBitmap(px, BW, BH, Bitmap.Config.ARGB_8888);
+    }
+
+    /** Separable box blur on opaque ARGB pixels, in place. */
     private static void boxBlur(int[] p, int[] t, int w, int h, int r) {
-        int div = r * 2 + 1;
-        for (int y = 0; y < h; y++) {
-            int off = y * w;
-            int ra = 0, rr = 0, rg = 0, rb = 0;
-            for (int i = -r; i <= r; i++) {
-                int c = p[off + Math.min(w - 1, Math.max(0, i))];
-                ra += c >>> 24; rr += (c >> 16) & 255; rg += (c >> 8) & 255; rb += c & 255;
-            }
-            for (int x = 0; x < w; x++) {
-                t[off + x] = ((ra / div) << 24) | ((rr / div) << 16) | ((rg / div) << 8) | (rb / div);
-                int in = p[off + Math.min(w - 1, x + r + 1)];
-                int outc = p[off + Math.max(0, x - r)];
-                ra += (in >>> 24) - (outc >>> 24);
-                rr += ((in >> 16) & 255) - ((outc >> 16) & 255);
-                rg += ((in >> 8) & 255) - ((outc >> 8) & 255);
-                rb += (in & 255) - (outc & 255);
-            }
+        for (int y = 0; y < h; y++) blurLine(p, y * w, 1, w, t, r);
+        for (int x = 0; x < w; x++) blurLine(p, x, w, h, t, r);
+    }
+
+    private static void blurLine(int[] p, int off, int step, int n, int[] t, int r) {
+        int div = r * 2 + 1, rr = 0, rg = 0, rb = 0;
+        for (int i = 0; i < n; i++) t[i] = p[off + i * step];
+        for (int i = -r; i <= r; i++) {
+            int c = t[Math.min(n - 1, Math.max(0, i))];
+            rr += (c >> 16) & 255; rg += (c >> 8) & 255; rb += c & 255;
         }
-        for (int x = 0; x < w; x++) {
-            int ra = 0, rr = 0, rg = 0, rb = 0;
-            for (int i = -r; i <= r; i++) {
-                int c = t[Math.min(h - 1, Math.max(0, i)) * w + x];
-                ra += c >>> 24; rr += (c >> 16) & 255; rg += (c >> 8) & 255; rb += c & 255;
-            }
-            for (int y = 0; y < h; y++) {
-                p[y * w + x] = ((ra / div) << 24) | ((rr / div) << 16) | ((rg / div) << 8) | (rb / div);
-                int in = t[Math.min(h - 1, y + r + 1) * w + x];
-                int outc = t[Math.max(0, y - r) * w + x];
-                ra += (in >>> 24) - (outc >>> 24);
-                rr += ((in >> 16) & 255) - ((outc >> 16) & 255);
-                rg += ((in >> 8) & 255) - ((outc >> 8) & 255);
-                rb += (in & 255) - (outc & 255);
-            }
+        for (int i = 0; i < n; i++) {
+            p[off + i * step] = 0xFF000000 | ((rr / div) << 16) | ((rg / div) << 8) | (rb / div);
+            int in = t[Math.min(n - 1, i + r + 1)], out = t[Math.max(0, i - r)];
+            rr += ((in >> 16) & 255) - ((out >> 16) & 255);
+            rg += ((in >> 8) & 255) - ((out >> 8) & 255);
+            rb += (in & 255) - (out & 255);
         }
     }
 
-    /** Background drawable for a glass panel. */
-    static final class Panel extends Drawable {
-        private final View host;
-        private final float radius;
-        private int tint;
-        private float rimStrength = 1f;
-        private final Paint glassPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        private final Paint tintPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint sheenPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final RectF rect = new RectF();
-        private final Matrix m = new Matrix();
-        private final int[] loc = new int[2];
-        private Bitmap shaderBitmap;
-        private BitmapShader shader;
-        private int lastH = -1;
+    // ------------------------------------------------------------------ surfaces
 
-        Panel(View host, float radiusUnits, int tint) {
-            this.host = host;
-            this.radius = U.f(radiusUnits);
-            this.tint = tint;
-            ColorMatrix cm = new ColorMatrix();
-            cm.setSaturation(1.35f);
-            ColorMatrix bright = new ColorMatrix(new float[] {
-                    0.92f, 0, 0, 0, 6,
-                    0, 0.92f, 0, 0, 6,
-                    0, 0, 0.92f, 0, 8,
-                    0, 0, 0, 1, 0});
-            cm.postConcat(bright);
-            glassPaint.setColorFilter(new ColorMatrixColorFilter(cm));
-            rimPaint.setStyle(Paint.Style.STROKE);
-            rimPaint.setStrokeWidth(Math.max(1f, U.f(1.1f)));
-            register(host);
+    /** Where a view's top left corner is in its window, and how much it's scaled (its own scale and its parents'). */
+    private static void locate(View v, float[] out) {
+        float x = 0, y = 0, s = 1;
+        while (true) {
+            float sx = v.getScaleX();
+            x = (x - v.getPivotX()) * sx + v.getPivotX() + v.getLeft() + v.getTranslationX();
+            y = (y - v.getPivotY()) * v.getScaleY() + v.getPivotY() + v.getTop() + v.getTranslationY();
+            s *= sx;
+            ViewParent p = v.getParent();
+            if (!(p instanceof View)) break;
+            v = (View) p;
+            x -= v.getScrollX();
+            y -= v.getScrollY();
+        }
+        out[0] = x; out[1] = y; out[2] = s;
+    }
+
+    /** The blurred piece behind one drawable that is a view's background. */
+    static final class Backing {
+        private final Drawable owner;
+        private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final Matrix place = new Matrix();
+        private Bitmap of;
+        private BitmapShader shader;
+        private float x, y, scale;
+        private boolean listed;
+        private Glass in;
+
+        Backing(Drawable owner) { this.owner = owner; }
+
+        private View host() {
+            Object c = owner.getCallback();
+            return c instanceof View ? (View) c : null;
         }
 
-        void setGlassTint(int t) { tint = t; invalidateSelf(); }
-        void setRim(float s) { rimStrength = s; lastH = -1; invalidateSelf(); }
+        void draw(Canvas c, RectF r, float radius) {
+            Glass g = current;
+            View v = host();
+            if (g == null || v == null || v.getRootView() != g.wall.getRootView()) return;
+            if (!listed || in != g) { g.backings.add(this); listed = true; in = g; }
+            locate(v, g.at);
+            x = g.at[0]; y = g.at[1]; scale = g.at[2];
+            if (g.shown == null || scale <= 0) return;
+            if (of != g.shown) {
+                of = g.shown;
+                shader = new BitmapShader(of, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            }
+            locate(g.wall, g.wallAt);
+            place.setScale(g.wall.getWidth() / (float) BW, g.wall.getHeight() / (float) BH);
+            place.postTranslate(g.wallAt[0] - x, g.wallAt[1] - y);
+            place.postScale(1f / scale, 1f / scale);
+            shader.setLocalMatrix(place);
+            p.setShader(shader);
+            c.drawRoundRect(r, radius, radius, p);
+        }
+    }
+
+    /** A see-through surface with the blur under its fill. */
+    static final class Surface extends GradientDrawable {
+        private final Backing back = new Backing(this);
+        private final RectF r = new RectF();
+        private final float radius;
+
+        Surface(float radius) { this.radius = radius; setCornerRadius(radius); }
 
         @Override public void draw(Canvas c) {
-            Rect b = getBounds();
-            rect.set(b);
-            if (rect.width() <= 0 || rect.height() <= 0) return;
-            Bitmap bl = blurred;
-            if (enabled && bl != null) {
-                if (shaderBitmap != bl) {
-                    shaderBitmap = bl;
-                    shader = new BitmapShader(bl, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
-                    glassPaint.setShader(shader);
-                }
-                host.getLocationInWindow(loc);
-                float hs = host.getScaleX() == 0 ? 1 : host.getScaleX();
-                float vs = host.getScaleY() == 0 ? 1 : host.getScaleY();
-                m.setScale(U.W / (float) BW, U.H / (float) BH);
-                m.postTranslate(-loc[0], -loc[1]);
-                m.postScale(1f / hs, 1f / vs);
-                shader.setLocalMatrix(m);
-                c.drawRoundRect(rect, radius, radius, glassPaint);
-            }
-            tintPaint.setColor(enabled && bl != null ? tint : U.mix(tint, 0xE0101216, 0.6f));
-            c.drawRoundRect(rect, radius, radius, tintPaint);
-            if (lastH != b.height()) {
-                lastH = b.height();
-                sheenPaint.setShader(new LinearGradient(0, b.top, 0, b.bottom,
-                        new int[] {0x24FFFFFF, 0x08FFFFFF, 0x00FFFFFF, 0x0AFFFFFF},
-                        new float[] {0f, 0.35f, 0.7f, 1f}, Shader.TileMode.CLAMP));
-                rimPaint.setShader(new LinearGradient(0, b.top, 0, b.bottom,
-                        new int[] {U.alpha(0xFFFFFFFF, 0.55f * rimStrength), U.alpha(0xFFFFFFFF, 0.12f * rimStrength), U.alpha(0xFFFFFFFF, 0.22f * rimStrength)},
-                        new float[] {0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
-            }
-            c.drawRoundRect(rect, radius, radius, sheenPaint);
-            float inset = rimPaint.getStrokeWidth() / 2f;
-            rect.inset(inset, inset);
-            c.drawRoundRect(rect, radius - inset, radius - inset, rimPaint);
+            r.set(getBounds());
+            back.draw(c, r, Math.min(radius, Math.min(r.width(), r.height()) / 2f));
+            super.draw(c);
         }
-
-        @Override public void setAlpha(int alpha) {}
-        @Override public void setColorFilter(ColorFilter cf) {}
-        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 }

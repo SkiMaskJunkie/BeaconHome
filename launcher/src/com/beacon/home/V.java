@@ -152,6 +152,15 @@ final class V {
         return g;
     }
 
+    /** A surface-coloured shape (V.GLASS, GLASS_STRONG, ROW) that sits right on Home's backdrop: blurs what's behind it. */
+    static GradientDrawable glass(int fill, float radiusDp, int stroke) {
+        if (Color.alpha(fill) == 255) return shape(fill, radiusDp, stroke); // solid: nothing shows through
+        GradientDrawable g = new Glass.Surface(dpf(radiusDp));
+        g.setColor(fill);
+        if (stroke != 0) g.setStroke(Math.max(1, dp(1)), stroke);
+        return g;
+    }
+
     static void round(View v, final float radiusDp) {
         v.setOutlineProvider(new ViewOutlineProvider() {
             @Override public void getOutline(View view, Outline o) {
@@ -184,7 +193,8 @@ final class V {
         p.setPadding(dp(padStart), 0, dp(padEnd), 0);
         p.setFocusable(true);
         p.setFocusableInTouchMode(true);
-        p.setBackground(shape(fill, heightDp / 2f, LINE));
+        p.setDefaultFocusHighlightEnabled(false); // Android's own highlight is a square box behind the round pill
+        p.setBackground(glass(fill, heightDp / 2f, LINE));
         p.setElevation(0.01f);
         p.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(heightDp)));
         final float r = heightDp / 2f;
@@ -198,10 +208,10 @@ final class V {
 
     static void stylePill(ViewGroup p, boolean focused, float radiusDp, Runnable extra, int fillColor) {
         if (!glowFocus) {
-            p.setBackground(focused ? shape(TEXT, radiusDp, 0) : shape(fillColor, radiusDp, LINE));
+            p.setBackground(focused ? shape(TEXT, radiusDp, 0) : glass(fillColor, radiusDp, LINE));
             tint(p, focused ? INK : TEXT);
         } else {
-            p.setBackground(focused ? glowShape(radiusDp, fillColor) : shape(fillColor, radiusDp, LINE));
+            p.setBackground(focused ? glowShape(radiusDp, fillColor) : glass(fillColor, radiusDp, LINE));
             tint(p, TEXT);
             if (focused) tintIcons(p, accent());
             glow(p, focused);
@@ -255,6 +265,8 @@ final class V {
         private final android.graphics.RectF rect = new android.graphics.RectF();
         private final android.graphics.Path path = new android.graphics.Path();
 
+        private final Glass.Backing back = new Glass.Backing(this);
+
         private final int mode; // 0 ring + halo, 1 ring only, 2 halo only
 
         Glow(float radiusDp, float fillAlpha) { this(radiusDp, fillAlpha, 0); }
@@ -294,7 +306,10 @@ final class V {
                 c.restore();
             }
             if (mode == 2) return;
-            if (base.getColor() != 0) c.drawRoundRect(rect, r, r, base);
+            if (base.getColor() != 0) {
+                if (base.getAlpha() < 255) back.draw(c, rect, Math.min(r, Math.min(rect.width(), rect.height()) / 2f));
+                c.drawRoundRect(rect, r, r, base);
+            }
             if (fillAlpha > 0f) c.drawRoundRect(rect, r, r, fill);
             c.drawRoundRect(rect, r, r, ring);
         }
@@ -418,11 +433,12 @@ final class V {
         b.setFocusable(true);
         b.setFocusableInTouchMode(true);
         b.setContentDescription(label);
-        b.setBackground(shape(GLASS_STRONG, 15, 0));
+        b.setDefaultFocusHighlightEnabled(false);
+        b.setBackground(glass(GLASS_STRONG, 15, 0));
         b.addView(icon, U.flp(dp(17), dp(17), Gravity.CENTER)); // glyph fills more of the 30dp button
         icon.setColor(TEXT);
         b.setOnFocusChangeListener((v, has) -> {
-            b.setBackground(shape(has ? TEXT : GLASS_STRONG, 15, 0));
+            b.setBackground(glass(has ? TEXT : GLASS_STRONG, 15, 0));
             icon.setColor(has ? INK : TEXT);
             b.animate().scaleX(has ? 1.1f : 1f).scaleY(has ? 1.1f : 1f).setDuration(150).start();
         });

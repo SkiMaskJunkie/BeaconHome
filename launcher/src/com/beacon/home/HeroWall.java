@@ -3,7 +3,6 @@ package com.beacon.home;
 import android.animation.ObjectAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.view.View;
@@ -12,7 +11,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 /** Full-screen artwork that slowly drifts (Ken Burns) and cross-fades between titles. */
-final class HeroWall extends FrameLayout implements Glass.Source {
+final class HeroWall extends FrameLayout {
     private final ImageView[] iv = new ImageView[2];
     private final ObjectAnimator[] drift = new ObjectAnimator[2];
     private int front = -1;
@@ -51,6 +50,7 @@ final class HeroWall extends FrameLayout implements Glass.Source {
         removeCallbacks(driftTick);
         if (on) {
             for (ImageView v : iv) { v.setScaleX(1f); v.setScaleY(1f); v.setTranslationX(0); v.setTranslationY(0); }
+            post(glassTick);
         } else if (!paused && driftView != null) {
             driftStart = System.currentTimeMillis();
             post(driftTick);
@@ -90,12 +90,14 @@ final class HeroWall extends FrameLayout implements Glass.Source {
         removeCallbacks(driftTick);
         if (!paused && !still) post(driftTick);
         front = next;
+        blurFor(next, b);
         if (old >= 0) {
             final ImageView o = iv[old];
             postDelayed(() -> {
                 if (front != old) {
                     o.setAlpha(0f);
                     o.setImageDrawable(null); // let the old picture's memory go
+                    blurs[old] = null;
                     if (drift[old] != null) drift[old].cancel();
                 }
             }, fd + 60);
@@ -137,21 +139,62 @@ final class HeroWall extends FrameLayout implements Glass.Source {
         paused = false;
         removeCallbacks(driftTick);
         if (driftView != null && !still) post(driftTick);
+        removeCallbacks(glassTick);
+        post(glassTick);
     }
 
-    @Override
-    public boolean capture(Bitmap dst, Canvas canvas) {
-        if (getWidth() == 0) return false;
-        canvas.drawColor(Color.BLACK);
-        canvas.save();
-        canvas.scale(dst.getWidth() / (float) getWidth(), dst.getHeight() / (float) getHeight());
-        try {
-            draw(canvas);
-        } catch (Throwable t) {
-            canvas.restore();
-            return false;
+    // ------------------------------------------------------------------ blur behind Home's surfaces
+
+    /** While a new picture fades in the blur follows every other frame; the slow drift needs far fewer steps. */
+    private static final long GLASS_FADE_MS = 33, GLASS_DRIFT_MS = 330;
+
+    private Glass glass;
+    private final Bitmap[] blurs = new Bitmap[2];   // small blurred copy of the picture in each view
+    private final int[] blurSeq = new int[2];
+
+    /** Home's wall: pills and buttons over it blur it (see Glass). Call before it's added to the screen. */
+    void enableGlass() { glass = new Glass(this); }
+
+    /** Blurs the picture just put in view i, on its own thread (the shared pool can be busy with downloads for seconds). */
+    private void blurFor(final int i, final Bitmap b) {
+        if (glass == null) return;
+        blurs[i] = null;
+        final int sq = ++blurSeq[i];
+        Thread t = new Thread(() -> {
+            final Bitmap small = Glass.blur(b);
+            U.MAIN.post(() -> {
+                if (sq != blurSeq[i]) return;
+                blurs[i] = small;
+                if (small == null) { glass.clear(); return; }   // couldn't be made: no blur rather than the last picture's
+                removeCallbacks(glassTick);
+                glassTick.run();
+            });
+        }, "glass");
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
+    }
+
+    private final Runnable glassTick = new Runnable() {
+        @Override public void run() {
+            if (glass == null || front < 0 || blurs[front] == null || getWidth() == 0) return;
+            int old = 1 - front;
+            glass.begin();
+            if (blurs[old] != null && iv[old].getDrawable() != null) glass.layer(blurs[old], iv[old]);
+            glass.layer(blurs[front], iv[front]);
+            glass.end();
+            removeCallbacks(this);
+            if (iv[front].getAlpha() < 1f) postDelayed(this, GLASS_FADE_MS);
+            else if (!paused && !still) postDelayed(this, GLASS_DRIFT_MS);
         }
-        canvas.restore();
-        return true;
+    };
+
+    @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        if (glass != null) glass.attach();
+    }
+
+    @Override protected void onDetachedFromWindow() {
+        if (glass != null) glass.detach();
+        super.onDetachedFromWindow();
     }
 }

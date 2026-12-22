@@ -32,6 +32,10 @@ final class Changelog {
     static final String FULL_URL = "https://github.com/antgash/BeaconHome/blob/main/CHANGELOG.md";
 
     static final Entry[] ENTRIES = {
+            new Entry("Blurred surfaces", "Dec 22", "Pills, docks and buttons on Home now blur the artwork behind them", null,
+                    Icon.EYE, "Works with Frosted glass, Smoke and Slate, on Continue watching, the dock, the beacon menu button and the top right buttons",
+                    Icon.CHECK, "Each backdrop is blurred once at a tiny size, so Home stays light on the TV",
+                    Icon.GEAR, "The beacon menu and pop-up menus stay solid, so they're easy to read"),
             new Entry("Nuvio Beacon + IPTV updates", "Dec 22", "Updates & downloads now shows when a newer Nuvio Beacon + IPTV is out", null,
                     Icon.DOWNLOAD, "The Nuvio Beacon + IPTV row says Update with both version numbers; select it to install",
                     Icon.CHECK, "A stable version now counts as newer than its own betas"),

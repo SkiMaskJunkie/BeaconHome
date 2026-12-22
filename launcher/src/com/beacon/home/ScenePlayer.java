@@ -4,7 +4,6 @@ import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Canvas;
 import android.graphics.Color;
 import android.media.MediaPlayer;
 import android.util.Log;
@@ -23,7 +22,7 @@ import java.util.List;
  * Scene changes cross through the next scene's poster: poster fades in, video swaps underneath,
  * poster fades out once the new video is rendering.
  */
-final class ScenePlayer extends FrameLayout implements SurfaceHolder.Callback, Glass.Source {
+final class ScenePlayer extends FrameLayout implements SurfaceHolder.Callback {
     interface Listener {
         void onScene(Scene scene, int index, int count);
         void onProgress(float fraction);
@@ -244,5 +243,4 @@ final class ScenePlayer extends FrameLayout implements SurfaceHolder.Callback, G
         poster.setAlpha(1f);
     }
 
-    @Override public boolean capture(Bitmap dst, Canvas canvas) { return false; }
 }
