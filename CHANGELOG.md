@@ -4,6 +4,13 @@ Every beacon update, newest first. The launcher's Menu > Updates & downloads sho
 
 _This page is made automatically from [Changelog.java](launcher/src/com/beacon/home/Changelog.java), so please don't edit it by hand._
 
+## No more jumping to the front
+
+**Dec 22** · Continue watching refreshes around you
+
+- When the row updates, the selection stays on the title you're on, even if that title moves
+- Waking the TV or switching profile still starts at the title watched most recently
+
 ## Readable white logos
 
 **Dec 22** · Titles like X-Men '97 no longer turn into a white blob in Continue watching
