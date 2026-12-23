@@ -254,7 +254,6 @@ public class GuideActivity extends Activity {
     protected void onRestart() {
         super.onRestart();
         if (mode != GRID) setMode(GRID);
-        schedulePreview(600);
     }
 
     // ------------------------------------------------------------------ layout
@@ -1920,7 +1919,6 @@ public class GuideActivity extends Activity {
         updateInfo();
         U.MAIN.removeCallbacks(infoTask);
         U.MAIN.postDelayed(infoTask, 350);
-        if (mode == GRID) schedulePreview(1500);
     }
 
     private void loadFullForFocus() {
@@ -2080,7 +2078,19 @@ public class GuideActivity extends Activity {
             if (e.isCanceled()) return true;
             if (mode == PLAYER) { setMode(OVERLAY); onFocusChanged(); }
             else if (rows.isEmpty()) focusChips();
-            else { Ch c = grid.sel(); if (c != null) watch(c); }
+            else {
+                Ch c = grid.sel();
+                if (c != null) {
+                    boolean ext = M3uGuide.CC.equals(c.cc) && prefs.getBoolean(P_EXT_PLAYER, false);
+                    if (mode == GRID && !ext && playing != c) {
+                        play(c, 0);
+                        noteWatched(c);
+                        grid.invalidate();
+                    } else {
+                        watch(c);
+                    }
+                }
+            }
             return true;
         }
         return super.onKeyUp(code, e);
