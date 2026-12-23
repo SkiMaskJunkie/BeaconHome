@@ -133,6 +133,8 @@ public class GuideActivity extends Activity {
     /** Favourites in their order: newest added at the end, or as rearranged (shared with the other app). */
     private List<String> favOrder = new ArrayList<>();
     private String cat = "news", lang = "eng", country = "us", srcF = "working";
+    private boolean m3uMode;
+    private final Map<String, String> m3uGroups = new HashMap<>();
     private final Map<String, String[]> countries = new LinkedHashMap<>(); // cc -> {flag, name, channels, guide}
     private int loadToken;
     static final Map<String, String> LANGS = new LinkedHashMap<>();
@@ -186,6 +188,7 @@ public class GuideActivity extends Activity {
         favs = new HashSet<>(prefs.getStringSet(P_FAV, new HashSet<>()));
         favOrder = FavSync.order(this);
         country = prefs.getString(P_CC, "us");
+        m3uMode = M3uGuide.isMode(prefs);
         srcF = prefs.getString(P_SRC_F, "working");
         loadFilters();
         build();
@@ -464,12 +467,22 @@ public class GuideActivity extends Activity {
     private File cacheFile(String name) { return new File(getCacheDir(), "guide_" + name + ".json"); }
 
     private void loadFilters() {
+        if (m3uMode) {
+            cat = prefs.getString(P_CAT + "_" + M3uGuide.CC, "all");
+            lang = "all";
+            return;
+        }
         String defLang = "in".equals(country) ? "hin" : ("us".equals(country) || "uk".equals(country) || "ca".equals(country) || "au".equals(country) ? "eng" : "all");
         cat = prefs.getString(P_CAT + "_" + country, "news");
         lang = prefs.getString(P_LANG + "_" + country, defLang);
     }
 
     private void load() {
+        if (m3uMode) {
+            loadM3u(false);
+            loadCountriesOnly();
+            return;
+        }
         final String cc = country;
         final int token = ++loadToken;
         U.IO.execute(() -> {
@@ -491,18 +504,7 @@ public class GuideActivity extends Activity {
                 U.MAIN.post(() -> { if (token == loadToken && all.isEmpty()) iTitle.setText(t(R.string.channels_failed)); });
             }
             if (countries.isEmpty()) {
-                try {
-                    JSONObject o = new JSONObject(data("countries.json"));
-                    final Map<String, String[]> m = new LinkedHashMap<>();
-                    List<String> keys = new ArrayList<>();
-                    for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) keys.add(it.next());
-                    Collections.sort(keys, (x, y) -> o.optJSONObject(y).optInt("channels") - o.optJSONObject(x).optInt("channels"));
-                    for (String k : keys) {
-                        JSONObject c = o.optJSONObject(k);
-                        m.put(k, new String[] {c.optString("flag"), c.optString("name"), String.valueOf(c.optInt("channels")), String.valueOf(c.optInt("guide"))});
-                    }
-                    U.MAIN.post(() -> { countries.putAll(m); updateChips(); });
-                } catch (Exception ignored) {}
+                fetchCountries();
             }
             if (catNames.isEmpty()) {
                 try {
@@ -513,6 +515,104 @@ public class GuideActivity extends Activity {
                 } catch (Exception ignored) {}
             }
         });
+    }
+
+    private void loadCountriesOnly() {
+        if (!countries.isEmpty()) return;
+        U.IO.execute(this::fetchCountries);
+    }
+
+    private void fetchCountries() {
+        try {
+            JSONObject o = new JSONObject(data("countries.json"));
+            final Map<String, String[]> m = new LinkedHashMap<>();
+            List<String> keys = new ArrayList<>();
+            for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) keys.add(it.next());
+            Collections.sort(keys, (x, y) -> o.optJSONObject(y).optInt("channels") - o.optJSONObject(x).optInt("channels"));
+            for (String k : keys) {
+                JSONObject c = o.optJSONObject(k);
+                m.put(k, new String[] {c.optString("flag"), c.optString("name"), String.valueOf(c.optInt("channels")), String.valueOf(c.optInt("guide"))});
+            }
+            U.MAIN.post(() -> { countries.putAll(m); updateChips(); });
+        } catch (Exception ignored) {}
+    }
+
+    private void loadM3u(final boolean forceRefresh) {
+        final String m3uUrl = M3uGuide.m3uUrl(prefs);
+        final String epgUrl = M3uGuide.epgUrl(prefs);
+        final int token = ++loadToken;
+        updateChips();
+        if (m3uUrl.isEmpty()) {
+            all.clear(); rows.clear(); grid.setRows(rows);
+            iTitle.setText("Set up Dispatcharr M3U");
+            iMeta.setText("Select the top-left chip to add your M3U and optional XMLTV EPG URLs.");
+            iDesc.setText(""); iNext.setText(""); iChan.setText(""); iLogo.setImageDrawable(null);
+            iBar.setVisibility(View.INVISIBLE);
+            chipCount.setText("0 channels");
+            return;
+        }
+        iTitle.setText(forceRefresh ? "Refreshing M3U playlist..." : "Loading M3U playlist...");
+        final File fm = M3uGuide.m3uCache(this);
+        final File fe = M3uGuide.epgCache(this);
+        U.IO.execute(() -> {
+            // Instant load from cache first (unless explicitly refreshing)
+            if (!forceRefresh && fm.exists()) {
+                try {
+                    final M3uGuide.Parsed cached = M3uGuide.parseM3u(M3uGuide.readFile(fm));
+                    if (!epgUrl.isEmpty() && fe.exists()) M3uGuide.attachXmltv(fe, cached.channels);
+                    U.MAIN.post(() -> { if (token == loadToken && m3uMode) applyM3u(cached); });
+                } catch (Exception e) {
+                    Log.w(TAG, "m3u cache read failed", e);
+                }
+            }
+            try {
+                M3uGuide.download(m3uUrl, fm);
+                final M3uGuide.Parsed parsed = M3uGuide.parseM3u(M3uGuide.readFile(fm));
+                if (!epgUrl.isEmpty()) {
+                    try {
+                        M3uGuide.download(epgUrl, fe);
+                        M3uGuide.attachXmltv(fe, parsed.channels);
+                    } catch (Exception e) {
+                        Log.w(TAG, "epg download failed", e);
+                        if (fe.exists()) M3uGuide.attachXmltv(fe, parsed.channels);
+                    }
+                }
+                U.MAIN.post(() -> { if (token == loadToken && m3uMode) applyM3u(parsed); });
+            } catch (Exception e) {
+                Log.w(TAG, "m3u download failed", e);
+                U.MAIN.post(() -> {
+                    if (token == loadToken && m3uMode) {
+                        if (all.isEmpty()) {
+                            iTitle.setText("Could not load M3U playlist");
+                            iMeta.setText(e.getMessage() != null ? e.getMessage() : m3uUrl);
+                            iDesc.setText("Check your Dispatcharr URL in M3U / EPG settings.");
+                        } else {
+                            Toast.makeText(this, "Refresh failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    private void applyM3u(M3uGuide.Parsed parsed) {
+        Ch keepFocus = grid.sel();
+        all.clear();
+        all.addAll(parsed.channels);
+        m3uGroups.clear();
+        m3uGroups.putAll(parsed.groups);
+        if (pendingCh == null && keepFocus != null) pendingCh = keepFocus.key();
+        if (pendingCh == null) { pendingCh = prefs.getString(P_LAST, null); softPending = true; }
+        srcF = "all";
+        loadFilters();
+        applyGroup();
+        focusPending();
+        if (all.isEmpty()) {
+            iTitle.setText("No channels in M3U playlist");
+            iMeta.setText("Check your Dispatcharr M3U URL.");
+            iDesc.setText(""); iNext.setText(""); iChan.setText(""); iLogo.setImageDrawable(null);
+            iBar.setVisibility(View.INVISIBLE);
+        }
     }
 
     private static void write(File f, String s) {
@@ -582,6 +682,7 @@ public class GuideActivity extends Activity {
             int i = k.indexOf(':');
             if (i <= 0) continue;
             String cc = k.substring(0, i);
+            if (M3uGuide.CC.equals(cc)) continue;
             Long at = favAt.get(cc);
             if (!cc.equals(country) && (at == null || nowMs - at > 30 * 60 * 1000L)) need.add(cc);
         }
@@ -637,6 +738,8 @@ public class GuideActivity extends Activity {
 
     /** Flag in front of a channel from another country. */
     private String flag(Ch c) {
+        if (m3uMode && M3uGuide.CC.equals(c.cc)) return "";
+        if (M3uGuide.CC.equals(c.cc)) return "📡 ";
         if (c.cc.equals(country)) return "";
         String[] f = countries.get(c.cc);
         return (f != null && !TextUtils.isEmpty(f[0]) ? f[0] : c.cc.toUpperCase(Locale.ROOT)) + " ";
@@ -700,6 +803,7 @@ public class GuideActivity extends Activity {
     private boolean matchSrc(Ch c, String k) {
         if ("all".equals(k)) return true;
         if ("working".equals(k)) return c.works;
+        if ("guide".equals(k)) return c.guide;
         for (String x : c.srcs) if (x.equals(k)) return true;
         return false;
     }
@@ -752,6 +856,14 @@ public class GuideActivity extends Activity {
     }
 
     private void updateChips() {
+        if (m3uMode) {
+            chipCc.setText("📡  Dispatcharr M3U  ▾");
+            chipCat.setText(catName(cat) + "  ▾");
+            chipLang.setVisibility(View.GONE);
+            chipSrc.setText(("guide".equals(srcF) ? "With guide" : "All channels") + "  ▾");
+            return;
+        }
+        chipLang.setVisibility(View.VISIBLE);
         String[] c = countries.get(country);
         chipCc.setText((c != null ? c[0] + "  " + c[1] : country.toUpperCase(Locale.ROOT)) + "  ▾");
         chipCat.setText(catName(cat) + "  ▾");
@@ -772,6 +884,10 @@ public class GuideActivity extends Activity {
     private String catName(String k) {
         if ("all".equals(k)) return t(R.string.all_categories);
         if ("fav".equals(k)) return t(R.string.favourites);
+        if (m3uMode) {
+            String g = m3uGroups.get(k);
+            if (g != null && !g.isEmpty()) return g;
+        }
         String n = catNames.get(k);
         return n != null ? n : Character.toUpperCase(k.charAt(0)) + k.substring(1);
     }
@@ -811,7 +927,7 @@ public class GuideActivity extends Activity {
         else opts.put("all", total);
         List<Map.Entry<String, Integer>> l = new ArrayList<>(cnt.entrySet());
         Collections.sort(l, (a, b) -> b.getValue() - a.getValue());
-        if (isCat) {
+        if (isCat && !m3uMode) {
             // some categories are left out of the picker, and a few are listed straight after News
             List<Map.Entry<String, Integer>> kept = new ArrayList<>();
             for (Map.Entry<String, Integer> e : l) if (!HIDDEN_CATS.contains(e.getKey())) kept.add(e);
@@ -845,11 +961,12 @@ public class GuideActivity extends Activity {
             r.addView(c);
             r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
             r.setOnClickListener(v -> {
-                if (isCat) { cat = e.getKey(); prefs.edit().putString(P_CAT + "_" + country, cat).apply(); }
+                final String catKey = m3uMode ? M3uGuide.CC : country;
+                if (isCat) { cat = e.getKey(); prefs.edit().putString(P_CAT + "_" + catKey, cat).apply(); }
                 else {
                     lang = e.getKey(); prefs.edit().putString(P_LANG + "_" + country, lang).apply();
                     // favourites show every language; choosing one means leaving them
-                    if ("fav".equals(cat)) { cat = "all"; prefs.edit().putString(P_CAT + "_" + country, cat).apply(); }
+                    if ("fav".equals(cat)) { cat = "all"; prefs.edit().putString(P_CAT + "_" + catKey, cat).apply(); }
                 }
                 Ch keep = grid.sel();
                 applyGroup();
@@ -1124,6 +1241,34 @@ public class GuideActivity extends Activity {
 
     private void openSources() {
         drop.removeAllViews();
+        if (m3uMode) {
+            int total = all.size(), withGuide = 0;
+            for (Ch c : all) if (c.guide) withGuide++;
+            View focusMe = null;
+            String[][] opts = {{"all", "All channels", String.valueOf(total)}, {"guide", "With guide", String.valueOf(withGuide)}};
+            for (final String[] o : opts) {
+                final LinearLayout r = new LinearLayout(this);
+                r.setGravity(Gravity.CENTER_VERTICAL);
+                r.setPadding(V.dp(12), V.dp(9), V.dp(12), V.dp(9));
+                r.setFocusable(true);
+                boolean on = o[0].equals(srcF);
+                r.addView(V.text(this, (on ? "✓  " : "") + o[1], 13, 700, on ? V.accent() : V.TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
+                r.addView(V.text(this, o[2], 11, 600, 0x80FFFFFF));
+                r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+                r.setOnClickListener(v -> {
+                    srcF = o[0];
+                    applyGroup();
+                    closeDrop();
+                    onFocusChanged();
+                });
+                drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
+                if (on) focusMe = r;
+            }
+            addActionDropRow("↻  Refresh playlist", () -> { closeDrop(); loadM3u(true); });
+            addActionDropRow("⚙  M3U / EPG settings...", () -> { closeDrop(); openM3uSettings(); });
+            showDrop(chipSrc, drop.getChildCount(), focusMe);
+            return;
+        }
         LinkedHashMap<String, Integer> opts = new LinkedHashMap<>();
         int total = 0, ok = 0;
         Map<String, Integer> cnt = new HashMap<>();
@@ -1169,16 +1314,55 @@ public class GuideActivity extends Activity {
         showDrop(chipSrc, drop.getChildCount(), focusMe);
     }
 
+    private void addActionDropRow(String label, final Runnable action) {
+        final LinearLayout r = new LinearLayout(this);
+        r.setGravity(Gravity.CENTER_VERTICAL);
+        r.setPadding(V.dp(12), V.dp(9), V.dp(12), V.dp(9));
+        r.setFocusable(true);
+        r.addView(V.text(this, label, 13, 700, V.TEXT), new LinearLayout.LayoutParams(0, -2, 1f));
+        r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+        r.setOnClickListener(v -> action.run());
+        drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
+    }
+
     private void openCountries() {
         drop.removeAllViews();
         View focusMe = null;
+
+        // Dispatcharr / Custom M3U switcher
+        final LinearLayout mr = new LinearLayout(this);
+        mr.setGravity(Gravity.CENTER_VERTICAL);
+        mr.setPadding(V.dp(12), V.dp(9), V.dp(12), V.dp(9));
+        mr.setFocusable(true);
+        TextView mn = V.text(this, (m3uMode ? "✓  " : "") + "📡  Dispatcharr M3U", 13, 700, m3uMode ? V.accent() : V.TEXT);
+        mr.addView(mn, new LinearLayout.LayoutParams(0, -2, 1f));
+        mr.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
+        mr.setOnClickListener(v -> {
+            closeDrop();
+            if (M3uGuide.m3uUrl(prefs).isEmpty()) {
+                openM3uSettings();
+                return;
+            }
+            if (!m3uMode) {
+                m3uMode = true;
+                prefs.edit().putBoolean(M3uGuide.P_MODE, true).apply();
+                all.clear(); rows.clear(); grid.setRows(rows);
+                updateChips();
+                loadM3u(false);
+            }
+        });
+        drop.addView(mr, new LinearLayout.LayoutParams(-1, -2));
+        if (m3uMode) focusMe = mr;
+
+        addActionDropRow("⚙  M3U / EPG settings...", () -> { closeDrop(); openM3uSettings(); });
+
         for (final Map.Entry<String, String[]> e : countries.entrySet()) {
             final String[] c = e.getValue();
             final LinearLayout r = new LinearLayout(this);
             r.setGravity(Gravity.CENTER_VERTICAL);
             r.setPadding(V.dp(12), V.dp(9), V.dp(12), V.dp(9));
             r.setFocusable(true);
-            boolean on = e.getKey().equals(country);
+            boolean on = !m3uMode && e.getKey().equals(country);
             TextView n = V.text(this, (on ? "✓  " : "") + c[0] + "  " + c[1], 13, 700, on ? V.accent() : V.TEXT);
             n.setSingleLine(true);
             n.setEllipsize(TextUtils.TruncateAt.END);
@@ -1187,9 +1371,10 @@ public class GuideActivity extends Activity {
             r.setOnFocusChangeListener((v, has) -> v.setBackground(has ? V.shape(0x29FFFFFF, 10, 0) : null));
             r.setOnClickListener(v -> {
                 closeDrop();
-                if (e.getKey().equals(country)) return;
+                if (!m3uMode && e.getKey().equals(country)) return;
+                m3uMode = false;
                 country = e.getKey();
-                prefs.edit().putString(P_CC, country).apply();
+                prefs.edit().putBoolean(M3uGuide.P_MODE, false).putString(P_CC, country).apply();
                 loadFilters();
                 all.clear(); rows.clear(); grid.setRows(rows);
                 iTitle.setText(t(R.string.loading_x, c[1])); iMeta.setText(""); iDesc.setText(""); iNext.setText(""); iChan.setText("");
@@ -1199,8 +1384,100 @@ public class GuideActivity extends Activity {
             drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
             if (on) focusMe = r;
         }
-        if (countries.isEmpty()) return;
-        showDrop(chipCc, countries.size(), focusMe);
+        showDrop(chipCc, drop.getChildCount(), focusMe);
+    }
+
+    /** QR code (phone on same Wi-Fi) + manual entry for Dispatcharr M3U and optional XMLTV EPG URLs. */
+    private void openM3uSettings() {
+        final String curM3u = M3uGuide.m3uUrl(prefs);
+        final String curEpg = M3uGuide.epgUrl(prefs);
+        final android.app.AlertDialog[] dlg = new android.app.AlertDialog[1];
+        final PhoneEntry pe = new PhoneEntry("Dispatcharr M3U", "Save", "Saved! Check your TV.",
+                new PhoneEntry.Field[] {
+                        new PhoneEntry.Field("m3u", "M3U Playlist URL (e.g. http://192.168.1.50:9191/output/m3u)", false, curM3u),
+                        new PhoneEntry.Field("epg", "XMLTV EPG URL (optional, e.g. http://192.168.1.50:9191/output/epg)", false, curEpg),
+                }, f -> {
+                    if (dlg[0] != null) dlg[0].dismiss();
+                    saveM3uSettings(f.get("m3u"), f.get("epg"));
+                });
+        String url = pe.start(this);
+        Bitmap qr = url == null ? null : Qr.bitmap(url, V.dp(220));
+        if (qr == null) {
+            pe.stop();
+            editM3uManual(curM3u, curEpg);
+            return;
+        }
+        android.graphics.drawable.BitmapDrawable qd = new android.graphics.drawable.BitmapDrawable(getResources(), qr);
+        qd.setFilterBitmap(false);
+        qd.setAntiAlias(false);
+        ImageView iv = new ImageView(this);
+        iv.setImageDrawable(qd);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(V.dp(20), V.dp(8), V.dp(20), V.dp(4));
+        box.addView(iv, new LinearLayout.LayoutParams(qr.getWidth(), qr.getHeight()));
+        box.addView(V.dim(V.text(this, url, 11, 500, V.TEXT), 0.7f), lp(-2, -2, 0, 8, 0, 0));
+        final TextView st = V.text(this, "Waiting for phone...", 12, 500, V.TEXT);
+        st.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.addView(st, lp(-2, -2, 0, 6, 0, 0));
+        pe.onOpened(() -> st.setText("Phone connected — paste your URLs and tap Save."));
+        dlg[0] = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Dispatcharr M3U & EPG")
+                .setMessage("Scan with your phone on the same Wi-Fi to paste your Dispatcharr URLs, or enter them manually.")
+                .setView(box)
+                .setNeutralButton("Enter manually", (d, w) -> editM3uManual(curM3u, curEpg))
+                .setNegativeButton("Cancel", null)
+                .setOnDismissListener(d -> pe.stop())
+                .create();
+        dlg[0].show();
+        android.widget.Button man = dlg[0].getButton(android.content.DialogInterface.BUTTON_NEUTRAL);
+        if (man != null) man.requestFocus();
+    }
+
+    private void editM3uManual(String curM3u, String curEpg) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(V.dp(20), V.dp(8), V.dp(20), V.dp(4));
+        final android.widget.EditText m3uIn = new android.widget.EditText(this);
+        m3uIn.setSingleLine(true);
+        m3uIn.setHint("http://192.168.1.50:9191/output/m3u");
+        m3uIn.setText(curM3u);
+        final android.widget.EditText epgIn = new android.widget.EditText(this);
+        epgIn.setSingleLine(true);
+        epgIn.setHint("http://192.168.1.50:9191/output/epg (optional)");
+        epgIn.setText(curEpg);
+        box.addView(V.text(this, "M3U Playlist URL", 12, 700, V.TEXT));
+        box.addView(m3uIn, lp(-1, -2, 0, 2, 0, 12));
+        box.addView(V.text(this, "XMLTV EPG URL (optional)", 12, 700, V.TEXT));
+        box.addView(epgIn, lp(-1, -2, 0, 2, 0, 4));
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Dispatcharr M3U & EPG")
+                .setView(box)
+                .setPositiveButton("Save", (d, w) -> saveM3uSettings(m3uIn.getText().toString(), epgIn.getText().toString()))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void saveM3uSettings(String m3u, String epg) {
+        String cleanM3u = m3u == null ? "" : m3u.trim();
+        String cleanEpg = epg == null ? "" : epg.trim();
+        if (cleanM3u.isEmpty()) {
+            Toast.makeText(this, "Please enter an M3U playlist URL", Toast.LENGTH_LONG).show();
+            return;
+        }
+        prefs.edit()
+                .putString(M3uGuide.P_M3U_URL, cleanM3u)
+                .putString(M3uGuide.P_EPG_URL, cleanEpg)
+                .putBoolean(M3uGuide.P_MODE, true)
+                .apply();
+        m3uMode = true;
+        M3uGuide.m3uCache(this).delete();
+        M3uGuide.epgCache(this).delete();
+        all.clear(); rows.clear(); grid.setRows(rows);
+        updateChips();
+        loadM3u(true);
     }
 
     private void closeDrop() {
@@ -1239,9 +1516,10 @@ public class GuideActivity extends Activity {
         });
         if ("fav".equals(cat) && mode == GRID && fav && rows.size() > 1 && rows.contains(c)) menuItem("⇅  " + t(R.string.rearrange), () -> startFavMove(c));
         menuItem(t(R.string.watch_full), () -> watch(c));
-        menuItem(t(R.string.open_in_nuvio), () -> openInNuvio(c));
+        if (!M3uGuide.CC.equals(c.cc)) menuItem(t(R.string.open_in_nuvio), () -> openInNuvio(c));
         menuItem(t(R.string.menu_category), () -> { focusChips(); openDrop(chipCat); });
-        menuItem(t(R.string.menu_language), () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
+        if (!m3uMode) menuItem(t(R.string.menu_language), () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
+        if (m3uMode) menuItem("M3U / EPG settings...", this::openM3uSettings);
         if (c.streams != null && c.streams.length() > 1)
             menuItem(t(R.string.try_another, c.streams.length()), () -> { if (playing == c) nextStream(); else play(c, 1); });
         menu.setVisibility(View.VISIBLE);
@@ -1319,6 +1597,17 @@ public class GuideActivity extends Activity {
         try { video.stopPlayback(); } catch (Exception ignored) {}
         // Android's built-in player starts HLS on the lowest quality and rarely steps up,
         // so pick the sharpest variant (up to 1080p) ourselves and play that directly.
+        // Skip the playlist probe for non-HLS Dispatcharr streams (e.g. MPEG-TS) so tuning is instant.
+        final boolean probeHls = !M3uGuide.CC.equals(c.cc) || url.toLowerCase(Locale.ROOT).contains(".m3u8");
+        if (!probeHls) {
+            playingQuality = null;
+            try {
+                video.setVideoURI(Uri.parse(url), h);
+                video.start();
+            } catch (Exception e) { nextStream(); }
+            if (mode == PLAYER) showBanner();
+            return;
+        }
         U.IO.execute(() -> {
             String[] best = bestVariant(url, h);
             U.MAIN.post(() -> {
@@ -1446,7 +1735,7 @@ public class GuideActivity extends Activity {
 
     private void loadFullForFocus() {
         final Ch c = grid.sel();
-        if (c == null || c.full || !c.guide) return;
+        if (c == null || c.full || !c.guide || M3uGuide.CC.equals(c.cc)) return;
         final String path = "g/" + c.cc + "/" + enc(c.id) + ".json";
         U.IO.execute(() -> {
             try {

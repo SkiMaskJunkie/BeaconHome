@@ -6678,6 +6678,7 @@ public class HomeActivity extends Activity implements SharedPreferences.OnShared
         int at = -1;
         for (int i = 0; i < pins.size(); i++) if (pins.get(i).pkg.equals(a.pkg)) at = i;
         ActionSheet sheet = new ActionSheet(this, a.label).add(t(R.string.open), Icon.PLAY, () -> Apps.launch(this, a));
+        sheet.add("Customize (icon / name)", Icon.SLIDERS, () -> AppCustom.showDialog(this, a, this::loadApps));
         if (pins.size() > 1 && at >= 0) sheet.add(t(R.string.rearrange), Icon.APPS, () -> startRearrange(appsRow, a.pkg));
         sheet.add(t(R.string.unpin_home), Icon.UNPIN, () -> {
             // Selection goes to the next app on the left, else the next on the right, else up to the beacon menu.

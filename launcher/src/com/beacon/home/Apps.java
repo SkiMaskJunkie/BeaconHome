@@ -90,6 +90,7 @@ final class Apps {
         Intent phone = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
         for (ResolveInfo ri : pm.queryIntentActivities(phone, 0)) add(c, pm, prefs, map, ri);
         Shortcuts.addTo(c, pm, map);
+        for (App a : map.values()) AppCustom.apply(c, prefs, a);
         List<App> out = new ArrayList<>(map.values());
         Collections.sort(out, (a, b) -> a.label.compareToIgnoreCase(b.label));
         return out;
@@ -122,6 +123,8 @@ final class Apps {
     private static final android.util.LruCache<String, Bitmap> SMALL = new android.util.LruCache<String, Bitmap>(6 * 1024 * 1024) {
         @Override protected int sizeOf(String k, Bitmap b) { return b.getByteCount(); }
     };
+
+    static void clearBannerCache() { SMALL.evictAll(); }
 
     /**
      * The app's TV banner shrunk to exactly w x h pixels (centre-cropped), for a card of that size.

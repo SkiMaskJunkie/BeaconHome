@@ -186,6 +186,7 @@ public class AllAppsActivity extends Activity {
             if (pinned) sheet.add(L.s(this, R.string.unpin_home), Icon.UNPIN, () -> { Apps.unpin(this, allApps, a.pkg); badge.setVisibility(View.GONE); });
             else sheet.add(L.s(this, R.string.pin_home), Icon.PIN, () -> { Apps.pin(this, allApps, a.pkg); badge.setVisibility(View.VISIBLE); });
             sheet.add(L.s(this, R.string.open), Icon.PLAY, () -> Apps.launch(this, a));
+            sheet.add("Customize (icon / name)", Icon.SLIDERS, () -> AppCustom.showDialog(this, a, this::recreate));
             sheet.add(L.s(this, R.string.app_info), Icon.INFO, () -> Apps.start(this, new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.sourcePkg()))));
             if (a.shortcut != null) sheet.add(L.s(this, R.string.remove_shortcut), Icon.UNPIN, () -> { Shortcuts.remove(this, allApps, a); recreate(); });
             else sheet.add(L.s(this, R.string.hide), Icon.EYE, () -> { prefs.edit().putBoolean("hide_" + a.pkg, true).apply(); recreate(); });
