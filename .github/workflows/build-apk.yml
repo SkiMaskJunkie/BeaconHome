@@ -18,7 +18,7 @@ jobs:
       - name: Build
         env:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
-        run: BUILD_TOOLS=34.0.0 VERSION_CODE=$((100 + ${{ github.run_number }})) VERSION_NAME=3.3.${{ github.run_number }} bash launcher/build.sh
+        run: BUILD_TOOLS=34.0.0 VERSION_CODE=$((1000 + ${{ github.run_number }})) VERSION_NAME=3.3.${{ github.run_number }} bash launcher/build.sh
       - uses: actions/upload-artifact@v4
         with: { name: BeaconHome, path: launcher/build/BeaconHome.apk }
       - name: Publish a test build

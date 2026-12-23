@@ -267,15 +267,56 @@ public class GuideActivity extends Activity {
 
         videoBox = new FrameLayout(this);
         videoBox.setBackgroundColor(0xFF000000);
-        video = new VideoView(this);
+        video = new VideoView(this) {
+            @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
+                try {
+                    super.onLayout(changed, l, t, r, b);
+                } catch (IllegalArgumentException e) {
+                    // Android bug: Cea608CCWidget computes scaleX = Infinity on broadcast streams with empty caption lines.
+                    Log.w(TAG, "Ignoring VideoView subtitle layout crash", e);
+                }
+            }
+            @Override protected void onDraw(Canvas canvas) {
+                try {
+                    super.onDraw(canvas);
+                } catch (IllegalArgumentException e) {
+                    Log.w(TAG, "Ignoring VideoView subtitle draw crash", e);
+                }
+            }
+        };
         videoBox.addView(video, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER));
         status = V.text(this, "", 13, 600, 0xCCFFFFFF);
         status.setGravity(Gravity.CENTER);
         videoBox.addView(status, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
         root.addView(videoBox, new FrameLayout.LayoutParams(1, 1));
-        video.setOnPreparedListener(mp -> { status.setText(""); mp.setLooping(false); });
+        video.setOnPreparedListener(mp -> {
+            status.setText("");
+            mp.setLooping(false);
+            // Disable embedded CEA-608/subtitle tracks to prevent Android's ClosedCaptionWidget Infinity crash.
+            try {
+                MediaPlayer.TrackInfo[] tracks = mp.getTrackInfo();
+                if (tracks != null) {
+                    for (int i = 0; i < tracks.length; i++) {
+                        int type = tracks[i].getTrackType();
+                        if (type == MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_SUBTITLE
+                                || type == MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_TIMEDTEXT) {
+                            try { mp.deselectTrack(i); } catch (Throwable ignored) {}
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {}
+        });
         video.setOnErrorListener((mp, what, extra) -> { nextStream(); return true; });
-        video.setOnCompletionListener(mp -> { if (playing != null) play(playing, streamIdx); });
+        video.setOnCompletionListener(mp -> {
+            final Ch retry = playing;
+            final int idx = streamIdx;
+            final int tok = playToken;
+            if (retry != null) {
+                U.MAIN.postDelayed(() -> {
+                    if (tok == playToken && !isFinishing()) play(retry, idx);
+                }, 1500);
+            }
+        });
         video.setOnInfoListener((mp, what, extra) -> {
             if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) status.setText(t(R.string.buffering));
             else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END || what == MediaPlayer.MEDIA_INFO_VIDEO_RENDERING_START) status.setText("");
