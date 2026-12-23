@@ -58,7 +58,7 @@ import java.util.Set;
  */
 public class GuideActivity extends Activity {
     private static final String TAG = "BeaconGuide";
-    static final String P_SRC = "guide_src", P_FAV = "guide_fav", P_LAST = "guide_last", P_CAT = "guide_cat", P_LANG = "guide_lang", P_CC = "guide_cc", P_SRC_F = "guide_srcf";
+    static final String P_SRC = "guide_src", P_FAV = "guide_fav", P_LAST = "guide_last", P_CAT = "guide_cat", P_LANG = "guide_lang", P_CC = "guide_cc", P_SRC_F = "guide_srcf", P_EXT_PLAYER = "guide_ext_player";
     static final Map<String, String> SOURCES = new LinkedHashMap<>();
     static {
         String[] l = {"samsung","Samsung TV Plus","pluto","Pluto TV","roku","Roku Channel","freetv","Free-TV",
@@ -1306,6 +1306,12 @@ public class GuideActivity extends Activity {
                 if (on) focusMe = r;
             }
             addActionDropRow("↻  Refresh playlist", () -> { closeDrop(); loadM3u(true); });
+            final boolean extOn = prefs.getBoolean(P_EXT_PLAYER, false);
+            addActionDropRow((extOn ? "✓  " : "") + "↗  External player (VLC/MX/Nova)", () -> {
+                prefs.edit().putBoolean(P_EXT_PLAYER, !extOn).apply();
+                closeDrop();
+                Toast.makeText(this, !extOn ? "Channels will open in your external video player" : "Using built-in player", Toast.LENGTH_SHORT).show();
+            });
             addActionDropRow("⚙  M3U / EPG settings...", () -> { closeDrop(); openM3uSettings(); });
             addActionDropRow("🔑  Xtream login...", () -> { closeDrop(); openXtreamSettings(); });
             showDrop(chipSrc, drop.getChildCount(), focusMe);
@@ -1671,6 +1677,7 @@ public class GuideActivity extends Activity {
         });
         if ("fav".equals(cat) && mode == GRID && fav && rows.size() > 1 && rows.contains(c)) menuItem("⇅  " + t(R.string.rearrange), () -> startFavMove(c));
         menuItem(t(R.string.watch_full), () -> watch(c));
+        menuItem("↗  Open in external player", () -> openExternalPlayer(c));
         if (!M3uGuide.CC.equals(c.cc)) menuItem(t(R.string.open_in_nuvio), () -> openInNuvio(c));
         menuItem(t(R.string.menu_category), () -> { focusChips(); openDrop(chipCat); });
         if (!m3uMode) menuItem(t(R.string.menu_language), () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
@@ -1708,7 +1715,34 @@ public class GuideActivity extends Activity {
 
     // ------------------------------------------------------------------ playback
 
+    private void openExternalPlayer(Ch c) {
+        if (c == null || c.streams == null || c.streams.length() == 0) {
+            Toast.makeText(this, t(R.string.no_link), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        JSONObject s = c.streams.optJSONObject(0);
+        if (s == null) return;
+        String url = s.optString("u");
+        if (TextUtils.isEmpty(url)) return;
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(Uri.parse(url), "video/*");
+            i.putExtra("title", c.name);
+            if (s.has("a")) i.putExtra("User-Agent", s.optString("a"));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            stopVideo();
+            startActivity(Intent.createChooser(i, "Play " + c.name + " with..."));
+        } catch (Exception e) {
+            Toast.makeText(this, "No external video player found (install VLC or Nova)", Toast.LENGTH_LONG).show();
+        }
+    }
+
     private void watch(Ch c) {
+        if (M3uGuide.CC.equals(c.cc) && prefs.getBoolean(P_EXT_PLAYER, false)) {
+            openExternalPlayer(c);
+            noteWatched(c);
+            return;
+        }
         if (playing != c || !video.isPlaying()) play(c, 0);
         setMode(PLAYER);
         noteWatched(c);
@@ -2196,17 +2230,21 @@ public class GuideActivity extends Activity {
                 Ch c = list.get(top + i);
                 float y = headH + i * rowH;
                 boolean isSel = top + i == sel;
-                // channel cell
+                // channel cell (clipped so long numbers/names never bleed into neighbours)
+                cv.save();
+                cv.clipRect(padX, y + V.dpf(1), padX + chanW - V.dpf(6), y + rowH - V.dpf(1));
                 r.set(padX, y + V.dpf(2), padX + chanW - V.dpf(6), y + rowH - V.dpf(2));
                 fill.setColor(c == favMoving ? (accent & 0x00FFFFFF) | 0x66000000 : isSel ? 0x2EFFFFFF : (overlay ? 0x14FFFFFF : 0x0DFFFFFF));
                 cv.drawRoundRect(r, V.dpf(8), V.dpf(8), fill);
                 num.setColor(c == playing ? accent : 0x80FFFFFF);
-                cv.drawText(String.valueOf(c.num), padX + V.dpf(8), y + rowH / 2 + V.dpf(4), num);
-                float lx = padX + V.dpf(34);
+                String numStr = String.valueOf(c.num);
+                cv.drawText(numStr, padX + V.dpf(8), y + rowH / 2 + V.dpf(4), num);
+                float numW = num.measureText(numStr);
+                float lx = padX + Math.max(V.dpf(36), numW + V.dpf(14));
                 if (c.logo != null) {
                     Bitmap b = Img.cached(c.logo, V.dp(64));
                     if (b != null) {
-                        float bh = rowH - V.dpf(16), bw = Math.min(V.dpf(44), bh * b.getWidth() / Math.max(1f, b.getHeight()));
+                        float bh = rowH - V.dpf(16), bw = Math.min(V.dpf(42), bh * b.getWidth() / Math.max(1f, b.getHeight()));
                         r.set(lx, y + (rowH - bh) / 2, lx + bw, y + (rowH + bh) / 2);
                         cv.drawBitmap(b, null, r, null);
                     } else if (!loading.contains(c.logo)) {
@@ -2215,18 +2253,27 @@ public class GuideActivity extends Activity {
                         Img.load(GuideActivity.this, u, V.dp(64), bm -> { loading.remove(u); if (bm != null) invalidate(); });
                     }
                 }
-                txt.setColor(isSel ? V.TEXT : 0xD9FFFFFF);
-                String nm = (favs.contains(c.key()) ? "★ " : "") + flag(c) + c.name;
-                cv.drawText(TextUtils.ellipsize(nm, txt, chanW - V.dpf(98), TextUtils.TruncateAt.END).toString(),
-                        lx + V.dpf(50), y + rowH / 2 + V.dpf(4.5f), txt);
+                float txCh = lx + V.dpf(48);
+                float availCh = (padX + chanW - V.dpf(14)) - txCh;
+                if (availCh > V.dpf(12)) {
+                    txt.setColor(isSel ? V.TEXT : 0xD9FFFFFF);
+                    String nm = (favs.contains(c.key()) ? "★ " : "") + flag(c) + c.name;
+                    cv.drawText(TextUtils.ellipsize(nm, txt, availCh, TextUtils.TruncateAt.END).toString(),
+                            txCh, y + rowH / 2 + V.dpf(4.5f), txt);
+                }
+                cv.restore();
 
                 // programmes
                 cv.save();
                 cv.clipRect(gx, y, W - padX, y + rowH);
                 boolean any = false;
+                float prevEndX = -1e9f;
                 for (Prog p : c.progs) {
                     float x1 = gx + (p.s - t0) / 60f * pxMin, x2 = gx + (p.e - t0) / 60f * pxMin;
                     if (x2 < gx || x1 > W - padX) continue;
+                    if (x1 < prevEndX) x1 = prevEndX;
+                    if (x2 <= x1 + V.dpf(4)) continue;
+                    prevEndX = x2;
                     any = true;
                     boolean focused = isSel && p.s <= cursor && p.e > cursor;
                     boolean live = p.s <= n && p.e > n;

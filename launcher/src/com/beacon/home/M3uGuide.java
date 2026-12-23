@@ -410,7 +410,31 @@ final class M3uGuide {
 
         for (GuideActivity.Ch c : channels) {
             if (!c.progs.isEmpty()) {
-                Collections.sort(c.progs, (a, b) -> Long.compare(a.s, b.s));
+                Collections.sort(c.progs, (a, b) -> {
+                    int cmp = Long.compare(a.s, b.s);
+                    return cmp != 0 ? cmp : Long.compare(a.e, b.e);
+                });
+                // Remove duplicate/overlapping entries from XMLTV
+                List<GuideActivity.Prog> clean = new ArrayList<>(c.progs.size());
+                GuideActivity.Prog last = null;
+                for (GuideActivity.Prog pr : c.progs) {
+                    if (last != null && pr.s == last.s && pr.e == last.e
+                            && (pr.t != null && pr.t.equals(last.t))) {
+                        continue;
+                    }
+                    if (last != null && pr.s < last.e) {
+                        if (pr.e <= last.e) continue;
+                        last.e = pr.s;
+                        if (last.e <= last.s) {
+                            clean.set(clean.size() - 1, pr);
+                            last = pr;
+                            continue;
+                        }
+                    }
+                    clean.add(pr);
+                    last = pr;
+                }
+                c.progs = clean;
             }
         }
         return matchedProgs;
