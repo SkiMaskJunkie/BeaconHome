@@ -1304,7 +1304,11 @@ public class GuideActivity extends Activity {
                 drop.addView(r, new LinearLayout.LayoutParams(-1, -2));
                 if (on) focusMe = r;
             }
-            addActionDropRow("↻  Refresh playlist", () -> { closeDrop(); loadM3u(true); });
+            addActionDropRow("↻  Refresh playlist", () -> {
+                closeDrop();
+                Img.clearAll(this);
+                loadM3u(true);
+            });
             final boolean extOn = prefs.getBoolean(P_EXT_PLAYER, false);
             addActionDropRow((extOn ? "✓  " : "") + "↗  External player (VLC/MX/Nova)", () -> {
                 prefs.edit().putBoolean(P_EXT_PLAYER, !extOn).apply();

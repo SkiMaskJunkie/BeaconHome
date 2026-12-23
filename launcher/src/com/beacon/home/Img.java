@@ -43,6 +43,16 @@ final class Img {
 
     static void clear() { mem.evictAll(); }
 
+    /** Clears both the in-memory and disk image caches (e.g., on manual playlist refresh). */
+    static void clearAll(Context c) {
+        mem.evictAll();
+        try {
+            File dir = new File(c.getCacheDir(), "img");
+            File[] fs = dir.listFiles();
+            if (fs != null) for (File f : fs) f.delete();
+        } catch (Throwable ignored) {}
+    }
+
     /** Reduced memory mode keeps at most 8 MB of decoded pictures instead of 20 MB. */
     static void setLowMem(boolean on) { mem.resize(on ? LOW_KB : FULL_KB); }
 
