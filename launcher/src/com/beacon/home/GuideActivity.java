@@ -1919,6 +1919,7 @@ public class GuideActivity extends Activity {
         updateInfo();
         U.MAIN.removeCallbacks(infoTask);
         U.MAIN.postDelayed(infoTask, 350);
+        if (mode == GRID && !(m3uMode && prefs.getBoolean(P_EXT_PLAYER, false))) schedulePreview(3000);
     }
 
     private void loadFullForFocus() {
