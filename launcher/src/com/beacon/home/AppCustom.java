@@ -100,6 +100,29 @@ final class AppCustom {
         Apps.clearBannerCache();
     }
 
+    /** Decodes raw image bytes (from phone upload or download), scales down if oversized, and saves as PNG. */
+    private static void saveImageBytes(byte[] data, File out, int maxDim) throws Exception {
+        Bitmap bm = BitmapFactory.decodeByteArray(data, 0, data.length);
+        if (bm == null) throw new Exception("Not a valid image");
+        int w = bm.getWidth(), h = bm.getHeight();
+        if (w > maxDim || h > maxDim) {
+            float scale = Math.min(maxDim / (float) w, maxDim / (float) h);
+            int nw = Math.max(1, Math.round(w * scale));
+            int nh = Math.max(1, Math.round(h * scale));
+            Bitmap scaled = Bitmap.createScaledBitmap(bm, nw, nh, true);
+            if (scaled != bm) bm.recycle();
+            bm = scaled;
+        }
+        File tmp = new File(out.getParentFile(), out.getName() + ".tmp");
+        try (FileOutputStream fos = new FileOutputStream(tmp)) {
+            bm.compress(Bitmap.CompressFormat.PNG, 95, fos);
+        } finally {
+            bm.recycle();
+        }
+        if (out.exists()) out.delete();
+        if (!tmp.renameTo(out)) throw new Exception("Failed to save image");
+    }
+
     /** Downloads an image URL, scales it down if oversized, and saves it as a local PNG. */
     private static void downloadImage(String rawUrl, File out, int maxDim) throws Exception {
         String url = rawUrl.trim();
@@ -132,25 +155,7 @@ final class AppCustom {
             } finally {
                 con.disconnect();
             }
-            Bitmap bm = BitmapFactory.decodeByteArray(data, 0, data.length);
-            if (bm == null) throw new Exception("Not a valid image");
-            int w = bm.getWidth(), h = bm.getHeight();
-            if (w > maxDim || h > maxDim) {
-                float scale = Math.min(maxDim / (float) w, maxDim / (float) h);
-                int nw = Math.max(1, Math.round(w * scale));
-                int nh = Math.max(1, Math.round(h * scale));
-                Bitmap scaled = Bitmap.createScaledBitmap(bm, nw, nh, true);
-                if (scaled != bm) bm.recycle();
-                bm = scaled;
-            }
-            File tmp = new File(out.getParentFile(), out.getName() + ".tmp");
-            try (FileOutputStream fos = new FileOutputStream(tmp)) {
-                bm.compress(Bitmap.CompressFormat.PNG, 95, fos);
-            } finally {
-                bm.recycle();
-            }
-            if (out.exists()) out.delete();
-            if (!tmp.renameTo(out)) throw new Exception("Failed to save image");
+            saveImageBytes(data, out, maxDim);
             return;
         }
         throw new Exception("Too many redirects");
@@ -168,11 +173,14 @@ final class AppCustom {
         final PhoneEntry pe = new PhoneEntry("Customize " + app.label, "Save", "Saved! Check your TV.",
                 new PhoneEntry.Field[] {
                         new PhoneEntry.Field("name", "Display name", false, curLabel),
-                        new PhoneEntry.Field("icon", "Custom icon image URL (optional)", false, curIconUrl),
-                        new PhoneEntry.Field("banner", "Custom banner image URL (optional, 16:9)", false, curBannerUrl),
-                }, f -> {
+                        new PhoneEntry.Field("icon_file", "Upload icon picture from your phone (optional)", false, "", true),
+                        new PhoneEntry.Field("banner_file", "Upload banner picture from your phone (optional, 16:9)", false, "", true),
+                        new PhoneEntry.Field("icon", "Or custom icon image URL (optional)", false, curIconUrl),
+                        new PhoneEntry.Field("banner", "Or custom banner image URL (optional, 16:9)", false, curBannerUrl),
+                }, (f, files) -> {
                     if (dlg[0] != null) dlg[0].dismiss();
-                    save(act, prefs, app, f.get("name"), f.get("icon"), f.get("banner"), onChanged);
+                    save(act, prefs, app, f.get("name"), f.get("icon"), f.get("banner"),
+                            files.get("icon_file"), files.get("banner_file"), onChanged);
                 });
         String url = pe.start(act);
         Bitmap qr = url == null ? null : Qr.bitmap(url, V.dp(220));
@@ -200,7 +208,7 @@ final class AppCustom {
 
         AlertDialog.Builder b = new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("Customize " + app.label)
-                .setMessage("Scan with your phone on the same Wi-Fi to rename or paste custom icon/banner URLs.")
+                .setMessage("Scan with your phone on the same Wi-Fi to rename, upload a picture from your phone, or paste image URLs.")
                 .setView(box)
                 .setNeutralButton("Enter manually", (d, w) -> showManual(act, prefs, app, curLabel, curIconUrl, curBannerUrl, isCustom, onChanged))
                 .setNegativeButton("Cancel", null)
@@ -260,6 +268,7 @@ final class AppCustom {
                         nameIn.getText().toString(),
                         iconIn.getText().toString(),
                         bannerIn.getText().toString(),
+                        null, null,
                         onChanged))
                 .setNegativeButton("Cancel", null);
         if (isCustom) {
@@ -278,6 +287,8 @@ final class AppCustom {
             String rawName,
             String rawIconUrl,
             String rawBannerUrl,
+            final byte[] iconBytes,
+            final byte[] bannerBytes,
             final Runnable onChanged) {
         final String name = rawName == null ? "" : rawName.trim();
         final String iconUrl = rawIconUrl == null ? "" : rawIconUrl.trim();
@@ -289,33 +300,42 @@ final class AppCustom {
         if (name.isEmpty()) ed.remove(P_LABEL + app.pkg);
         else ed.putString(P_LABEL + app.pkg, name);
 
-        final boolean fetchIcon = !iconUrl.isEmpty() && (!iconUrl.equals(prevIconUrl) || !iconFile(act, app.pkg).exists());
-        final boolean fetchBanner = !bannerUrl.isEmpty() && (!bannerUrl.equals(prevBannerUrl) || !bannerFile(act, app.pkg).exists());
+        final boolean hasIconFile = iconBytes != null && iconBytes.length > 0;
+        final boolean hasBannerFile = bannerBytes != null && bannerBytes.length > 0;
+        final boolean fetchIcon = !hasIconFile && !iconUrl.isEmpty() && (!iconUrl.equals(prevIconUrl) || !iconFile(act, app.pkg).exists());
+        final boolean fetchBanner = !hasBannerFile && !bannerUrl.isEmpty() && (!bannerUrl.equals(prevBannerUrl) || !bannerFile(act, app.pkg).exists());
 
-        if (iconUrl.isEmpty()) {
+        if (!hasIconFile && iconUrl.isEmpty()) {
             ed.remove(P_ICON_URL + app.pkg);
             File ic = iconFile(act, app.pkg);
             if (ic.exists()) ic.delete();
         }
-        if (bannerUrl.isEmpty()) {
+        if (!hasBannerFile && bannerUrl.isEmpty()) {
             ed.remove(P_BANNER_URL + app.pkg);
             File bn = bannerFile(act, app.pkg);
             if (bn.exists()) bn.delete();
         }
         ed.apply();
 
-        if (!fetchIcon && !fetchBanner) {
+        if (!hasIconFile && !hasBannerFile && !fetchIcon && !fetchBanner) {
             Apps.clearBannerCache();
             Toast.makeText(act, "Updated " + (name.isEmpty() ? app.label : name), Toast.LENGTH_SHORT).show();
             if (onChanged != null) onChanged.run();
             return;
         }
 
-        Toast.makeText(act, "Downloading custom image...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(act, (hasIconFile || hasBannerFile) ? "Saving custom image..." : "Downloading custom image...", Toast.LENGTH_SHORT).show();
         final Context ctx = act.getApplicationContext();
         U.IO.execute(() -> {
             String err = null;
-            if (fetchIcon) {
+            if (hasIconFile) {
+                try {
+                    saveImageBytes(iconBytes, iconFile(ctx, app.pkg), 512);
+                    prefs.edit().remove(P_ICON_URL + app.pkg).apply();
+                } catch (Exception e) {
+                    err = "Icon upload: " + e.getMessage();
+                }
+            } else if (fetchIcon) {
                 try {
                     if (!isHttp(iconUrl)) throw new Exception("Icon URL must start with http:// or https://");
                     downloadImage(iconUrl, iconFile(ctx, app.pkg), 512);
@@ -324,7 +344,15 @@ final class AppCustom {
                     err = "Icon: " + e.getMessage();
                 }
             }
-            if (fetchBanner) {
+            if (hasBannerFile) {
+                try {
+                    saveImageBytes(bannerBytes, bannerFile(ctx, app.pkg), 960);
+                    prefs.edit().remove(P_BANNER_URL + app.pkg).apply();
+                } catch (Exception e) {
+                    String m = "Banner upload: " + e.getMessage();
+                    err = err == null ? m : err + " | " + m;
+                }
+            } else if (fetchBanner) {
                 try {
                     if (!isHttp(bannerUrl)) throw new Exception("Banner URL must start with http:// or https://");
                     downloadImage(bannerUrl, bannerFile(ctx, app.pkg), 960);

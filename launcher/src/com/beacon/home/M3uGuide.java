@@ -42,6 +42,10 @@ final class M3uGuide {
     static final String P_MODE = "guide_m3u_mode";
     static final String P_M3U_URL = "guide_m3u_url";
     static final String P_EPG_URL = "guide_epg_url";
+    static final String P_XC_HOST = "guide_xc_host";
+    static final String P_XC_USER = "guide_xc_user";
+    static final String P_XC_PASS = "guide_xc_pass";
+    static final String P_XC_FMT = "guide_xc_fmt";
 
     private static final Pattern ATTR = Pattern.compile("([A-Za-z0-9_-]+)\\s*=\\s*(?:\"([^\"]*)\"|([^\\s,]+))");
     private static final Pattern XMLTV_TS = Pattern.compile("^(\\d{14})(?:\\s*([+-])(\\d{2})(\\d{2}))?");
@@ -53,6 +57,35 @@ final class M3uGuide {
     static boolean isMode(SharedPreferences p) { return p.getBoolean(P_MODE, false); }
     static String m3uUrl(SharedPreferences p) { return p.getString(P_M3U_URL, "").trim(); }
     static String epgUrl(SharedPreferences p) { return p.getString(P_EPG_URL, "").trim(); }
+    static String xcHost(SharedPreferences p) { return p.getString(P_XC_HOST, "").trim(); }
+    static String xcUser(SharedPreferences p) { return p.getString(P_XC_USER, "").trim(); }
+    static String xcPass(SharedPreferences p) { return p.getString(P_XC_PASS, "").trim(); }
+    static String xcFmt(SharedPreferences p) {
+        String f = p.getString(P_XC_FMT, "ts").trim().toLowerCase(Locale.ROOT);
+        return ("m3u8".equals(f) || "hls".equals(f)) ? "m3u8" : "ts";
+    }
+
+    private static String normHost(String host) {
+        String h = host == null ? "" : host.trim();
+        while (h.endsWith("/")) h = h.substring(0, h.length() - 1);
+        if (!h.isEmpty() && !h.toLowerCase(Locale.ROOT).startsWith("http://") && !h.toLowerCase(Locale.ROOT).startsWith("https://")) {
+            h = "http://" + h;
+        }
+        return h;
+    }
+
+    private static String enc(String s) {
+        try { return java.net.URLEncoder.encode(s == null ? "" : s.trim(), "UTF-8"); } catch (Exception e) { return s == null ? "" : s.trim(); }
+    }
+
+    static String buildXtreamM3uUrl(String host, String user, String pass, String fmt) {
+        String f = (fmt != null && (fmt.trim().equalsIgnoreCase("m3u8") || fmt.trim().equalsIgnoreCase("hls"))) ? "m3u8" : "ts";
+        return normHost(host) + "/get.php?username=" + enc(user) + "&password=" + enc(pass) + "&type=m3u_plus&output=" + f;
+    }
+
+    static String buildXtreamEpgUrl(String host, String user, String pass) {
+        return normHost(host) + "/xmltv.php?username=" + enc(user) + "&password=" + enc(pass);
+    }
 
     static File m3uCache(Context c) { return new File(c.getCacheDir(), "guide_dispatcharr.m3u"); }
     static File epgCache(Context c) { return new File(c.getCacheDir(), "guide_dispatcharr.xmltv"); }

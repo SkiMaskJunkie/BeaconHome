@@ -1307,6 +1307,7 @@ public class GuideActivity extends Activity {
             }
             addActionDropRow("↻  Refresh playlist", () -> { closeDrop(); loadM3u(true); });
             addActionDropRow("⚙  M3U / EPG settings...", () -> { closeDrop(); openM3uSettings(); });
+            addActionDropRow("🔑  Xtream login...", () -> { closeDrop(); openXtreamSettings(); });
             showDrop(chipSrc, drop.getChildCount(), focusMe);
             return;
         }
@@ -1396,6 +1397,7 @@ public class GuideActivity extends Activity {
         if (m3uMode) focusMe = mr;
 
         addActionDropRow("⚙  M3U / EPG settings...", () -> { closeDrop(); openM3uSettings(); });
+        addActionDropRow("🔑  Xtream login...", () -> { closeDrop(); openXtreamSettings(); });
 
         for (final Map.Entry<String, String[]> e : countries.entrySet()) {
             final String[] c = e.getValue();
@@ -1521,6 +1523,118 @@ public class GuideActivity extends Activity {
         loadM3u(true);
     }
 
+    /** QR code (phone on same Wi-Fi) + manual entry for Xtream Codes login. */
+    private void openXtreamSettings() {
+        final String curHost = M3uGuide.xcHost(prefs);
+        final String curUser = M3uGuide.xcUser(prefs);
+        final String curPass = M3uGuide.xcPass(prefs);
+        final String curFmt = M3uGuide.xcFmt(prefs);
+        final android.app.AlertDialog[] dlg = new android.app.AlertDialog[1];
+        final PhoneEntry pe = new PhoneEntry("Xtream Login", "Connect", "Saved! Check your TV.",
+                new PhoneEntry.Field[] {
+                        new PhoneEntry.Field("host", "Server URL (e.g. http://192.168.1.50:9191)", false, curHost),
+                        new PhoneEntry.Field("user", "Username", false, curUser),
+                        new PhoneEntry.Field("pass", "Password", true, curPass),
+                        new PhoneEntry.Field("fmt", "Output format (ts or m3u8)", false, curFmt),
+                }, f -> {
+                    if (dlg[0] != null) dlg[0].dismiss();
+                    saveXtreamSettings(f.get("host"), f.get("user"), f.get("pass"), f.get("fmt"));
+                });
+        String url = pe.start(this);
+        Bitmap qr = url == null ? null : Qr.bitmap(url, V.dp(220));
+        if (qr == null) {
+            pe.stop();
+            editXtreamManual(curHost, curUser, curPass, curFmt);
+            return;
+        }
+        android.graphics.drawable.BitmapDrawable qd = new android.graphics.drawable.BitmapDrawable(getResources(), qr);
+        qd.setFilterBitmap(false);
+        qd.setAntiAlias(false);
+        ImageView iv = new ImageView(this);
+        iv.setImageDrawable(qd);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(V.dp(20), V.dp(8), V.dp(20), V.dp(4));
+        box.addView(iv, new LinearLayout.LayoutParams(qr.getWidth(), qr.getHeight()));
+        box.addView(V.dim(V.text(this, url, 11, 500, V.TEXT), 0.7f), lp(-2, -2, 0, 8, 0, 0));
+        final TextView st = V.text(this, "Waiting for phone...", 12, 500, V.TEXT);
+        st.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.addView(st, lp(-2, -2, 0, 6, 0, 0));
+        pe.onOpened(() -> st.setText("Phone connected — enter your Xtream login and tap Connect."));
+        dlg[0] = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Xtream Login")
+                .setMessage("Scan with your phone on the same Wi-Fi to enter your Xtream server, username, and password.")
+                .setView(box)
+                .setNeutralButton("Enter manually", (d, w) -> editXtreamManual(curHost, curUser, curPass, curFmt))
+                .setNegativeButton("Cancel", null)
+                .setOnDismissListener(d -> pe.stop())
+                .create();
+        dlg[0].show();
+        android.widget.Button man = dlg[0].getButton(android.content.DialogInterface.BUTTON_NEUTRAL);
+        if (man != null) man.requestFocus();
+    }
+
+    private void editXtreamManual(String curHost, String curUser, String curPass, String curFmt) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(V.dp(20), V.dp(8), V.dp(20), V.dp(4));
+        final android.widget.EditText hostIn = new android.widget.EditText(this);
+        hostIn.setSingleLine(true);
+        hostIn.setHint("http://192.168.1.50:9191");
+        hostIn.setText(curHost);
+        final android.widget.EditText userIn = new android.widget.EditText(this);
+        userIn.setSingleLine(true);
+        userIn.setHint("Username");
+        userIn.setText(curUser);
+        final android.widget.EditText passIn = new android.widget.EditText(this);
+        passIn.setSingleLine(true);
+        passIn.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        passIn.setHint("Password");
+        passIn.setText(curPass);
+        final android.widget.EditText fmtIn = new android.widget.EditText(this);
+        fmtIn.setSingleLine(true);
+        fmtIn.setHint("ts or m3u8");
+        fmtIn.setText(curFmt);
+        box.addView(V.text(this, "Server URL", 12, 700, V.TEXT));
+        box.addView(hostIn, lp(-1, -2, 0, 2, 0, 8));
+        box.addView(V.text(this, "Username", 12, 700, V.TEXT));
+        box.addView(userIn, lp(-1, -2, 0, 2, 0, 8));
+        box.addView(V.text(this, "Password", 12, 700, V.TEXT));
+        box.addView(passIn, lp(-1, -2, 0, 2, 0, 8));
+        box.addView(V.text(this, "Output format (ts or m3u8)", 12, 700, V.TEXT));
+        box.addView(fmtIn, lp(-1, -2, 0, 2, 0, 4));
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Xtream Login")
+                .setView(box)
+                .setPositiveButton("Connect", (d, w) -> saveXtreamSettings(
+                        hostIn.getText().toString(),
+                        userIn.getText().toString(),
+                        passIn.getText().toString(),
+                        fmtIn.getText().toString()))
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void saveXtreamSettings(String host, String user, String pass, String fmt) {
+        String h = host == null ? "" : host.trim();
+        String u = user == null ? "" : user.trim();
+        String p = pass == null ? "" : pass.trim();
+        String f = (fmt != null && (fmt.trim().equalsIgnoreCase("m3u8") || fmt.trim().equalsIgnoreCase("hls"))) ? "m3u8" : "ts";
+        if (h.isEmpty() || u.isEmpty() || p.isEmpty()) {
+            Toast.makeText(this, "Please fill in server URL, username, and password", Toast.LENGTH_LONG).show();
+            return;
+        }
+        prefs.edit()
+                .putString(M3uGuide.P_XC_HOST, h)
+                .putString(M3uGuide.P_XC_USER, u)
+                .putString(M3uGuide.P_XC_PASS, p)
+                .putString(M3uGuide.P_XC_FMT, f)
+                .apply();
+        saveM3uSettings(M3uGuide.buildXtreamM3uUrl(h, u, p, f), M3uGuide.buildXtreamEpgUrl(h, u, p));
+    }
+
     private void closeDrop() {
         dropBack = null;
         dropScroll.setVisibility(View.GONE);
@@ -1561,6 +1675,7 @@ public class GuideActivity extends Activity {
         menuItem(t(R.string.menu_category), () -> { focusChips(); openDrop(chipCat); });
         if (!m3uMode) menuItem(t(R.string.menu_language), () -> { focusChips(); chipLang.requestFocus(); openDrop(chipLang); });
         if (m3uMode) menuItem("M3U / EPG settings...", this::openM3uSettings);
+        if (m3uMode) menuItem("Xtream login...", this::openXtreamSettings);
         if (c.streams != null && c.streams.length() > 1)
             menuItem(t(R.string.try_another, c.streams.length()), () -> { if (playing == c) nextStream(); else play(c, 1); });
         menu.setVisibility(View.VISIBLE);
